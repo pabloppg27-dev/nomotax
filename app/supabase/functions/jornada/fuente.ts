@@ -11,6 +11,10 @@
 //    Prueba: { "accion": "informe", "prueba": true, "empresa": "nova", "para": "tu@email" , "semana": "2026-11-23" }
 //      → todos los correos de esa empresa solo a «para» (por defecto NOMOTAX_EMISOR_EMAIL), sin registrar nada.
 //
+// 1 bis) Novedad «Ausencias» (correo único, cron de un solo uso de supabase/anuncio-ausencias-nova.sql):
+//      { "accion": "anuncio", "empresa": "nova" }   (+ "prueba": true, "para": "…" → solo a ese email)
+//    A cada trabajador de la empresa con usuario (no a socios ni administradores sin registro de jornada).
+//
 // 2) Avisos de ausencias (desde la app, con la sesión del usuario):
 //      { "accion": "aviso", "ausencia_id": "…", "evento": "nueva" | "resuelta" | "anulada" }
 //    nueva → al propietario y a quien lleva Laboral; resuelta/anulada → al trabajador (con el nombre de quien lo
@@ -32,9 +36,12 @@ import {
   asuntoInformeEquipo,
   asuntoInformeTrabajador,
   esc,
+  asuntoAnuncioAusencias,
+  htmlAnuncioAusencias,
   htmlAviso,
   htmlInformeEquipo,
   htmlInformeTrabajador,
+  textoAnuncioAusencias,
   textoAviso,
   textoInformeEquipo,
   textoInformeTrabajador,
@@ -101,6 +108,7 @@ Deno.serve(async (req) => {
 
   if (!conClave) return json({ error: "No autorizado" }, 401);
   try {
+    if (body.accion === "anuncio") return json(await anuncio(admin, body));
     return json(await informe(admin, body));
   } catch (e) {
     console.error("jornada: informe", e);
@@ -373,6 +381,48 @@ async function informeEmpresa(admin: Cliente, ownerId: string, lunes: string, pa
     sinFichaje,
     enviados,
   };
+}
+
+// ================================================================== 1 bis) Novedad «Ausencias»
+
+async function anuncio(admin: Cliente, body: Record<string, unknown>) {
+  const prueba = body.prueba === true;
+  const paraPrueba = String(body.para ?? Deno.env.get("NOMOTAX_EMISOR_EMAIL") ?? "info@nomotax.io").trim();
+  if (typeof body.empresa !== "string" || !body.empresa.trim()) throw new Error("Di la empresa: { \"empresa\": \"nova\" }");
+  const q = `%${body.empresa.trim().replace(/[%_]/g, "")}%`;
+  const { data: perfiles } = await admin.from("profiles").select("*").or(`nombre.ilike.${q},nombre_comercial.ilike.${q}`);
+  const resultado: unknown[] = [];
+  for (const p of (perfiles ?? []) as Empresa[]) {
+    const [{ data: trabs }, { data: miembros }] = await Promise.all([
+      admin.from("trabajadores").select("*").eq("owner_id", p.id).eq("estado", "alta"),
+      admin.from("miembros").select("user_id, email, nombre, rol, permisos, trabajador_id, fichaje").eq("cuenta_id", p.id).eq("activo", true),
+    ]);
+    const ts = ((trabs ?? []) as (Trab & { vacaciones_dias?: number | null })[]).filter((t) => t.registro_jornada !== false);
+    const ms = (miembros ?? []) as Miembro[];
+    if (!ts.length) continue;
+    const empresa = nombreEmpresa(p);
+    const enviar = await preparaEnvio(admin, p.id, empresa);
+    const responderA = conBuzon(p.email_respuesta) ? p.email_respuesta : conBuzon(p.email) ? p.email : null;
+    const enviados: { para: string; quien: string; error: string | null }[] = [];
+    for (const t of ts) {
+      const m = ms.find((x) => x.trabajador_id === t.id);
+      if (!m || !conBuzon(m.email)) {
+        enviados.push({ para: "-", quien: t.nombre, error: "sin usuario en NomoTax" });
+        continue;
+      }
+      const d = { empresa, nombre: t.nombre, diasContrato: t.vacaciones_dias ?? null, prueba };
+      const r = await enviar({
+        para: prueba ? paraPrueba : m.email,
+        asunto: asuntoAnuncioAusencias(d) + (prueba ? ` → ${m.email}` : ""),
+        html: htmlAnuncioAusencias(d),
+        texto: textoAnuncioAusencias(d),
+        responderA,
+      });
+      enviados.push({ para: m.email, quien: t.nombre, error: r.error });
+    }
+    resultado.push({ empresa, enviados });
+  }
+  return { anuncio: "ausencias", prueba, empresas: resultado };
 }
 
 // ================================================================== 2) Avisos de ausencias

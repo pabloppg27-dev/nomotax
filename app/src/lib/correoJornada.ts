@@ -418,3 +418,73 @@ export function htmlAviso(d: DatosAviso): string {
 
 export const textoAviso = (d: DatosAviso) =>
   [d.titulo, '', d.parrafo.replace(/<[^>]+>/g, ''), '', ...d.detalle.map(([k, v]) => `${k}: ${v}`), '', `${d.boton.texto}: ${d.boton.href}`].join('\n')
+
+// ================================================================== Novedad: apartado «Ausencias» (correo único)
+
+export interface DatosAnuncioAusencias {
+  empresa: string
+  nombre: string
+  /** Días de vacaciones del contrato (ficha), si los hay */
+  diasContrato?: number | null
+  prueba?: boolean
+}
+
+export const asuntoAnuncioAusencias = (d: DatosAnuncioAusencias) =>
+  `${d.prueba ? '[PRUEBA] ' : ''}${pila(d.nombre)}, ya puedes pedir tus vacaciones en NomoTax`
+
+const bloque = (titulo: string, texto: string, fondo: string) => `
+      <tr><td style="padding:0 0 10px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${fondo};border-radius:12px"><tr>
+        <td style="padding:14px 16px;font:14px/1.5 ${F};color:#111110"><strong style="display:block;font-size:15px;margin-bottom:2px">${titulo}</strong>${texto}</td>
+      </tr></table></td></tr>`
+
+export function htmlAnuncioAusencias(d: DatosAnuncioAusencias): string {
+  const nombre = esc(pila(d.nombre))
+  return envoltorio(
+    `${cabecera(d.empresa, 'NOVEDAD EN NOMOTAX')}
+  <tr><td style="padding:28px 28px 6px 28px;font:15px/1.6 ${F};color:#111110">
+    <h1 style="margin:0 0 10px 0;font:600 23px/1.25 ${F}">${nombre}, ya puedes pedir tus vacaciones en NomoTax</h1>
+    <p style="margin:0 0 20px 0;color:#3a3a36">Desde hoy tienes un apartado nuevo, <strong>Ausencias</strong>. Ahí pides tus vacaciones y permisos y comunicas una baja. ${esc(d.empresa)} lo aprueba desde la app y queda todo registrado.</p>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+      ${bloque('Vacaciones', `Eliges los días y ves al momento cuántos días laborables son y cuántos te quedan${d.diasContrato ? ` de los <strong>${d.diasContrato}</strong> de tu contrato` : ''}. Los fines de semana y festivos no cuentan.`, '#eef9cf')}
+      ${bloque('Permisos', 'Matrimonio, mudanza, visita médica, un familiar en el hospital… Te decimos los días que da la ley y puedes adjuntar el justificante.', '#e8eefc')}
+      ${bloque('Bajas', 'Si estás de baja, comunícalo aquí. No hace falta que la aprueben y el parte es opcional: la Seguridad Social ya se lo manda a la empresa.', '#fde7e4')}
+    </table>
+
+    <h2 style="margin:22px 0 8px 0;font:600 17px/1.3 ${F}">Cómo pedir vacaciones</h2>
+    <table role="presentation" cellpadding="0" cellspacing="0" style="font:14px/1.55 ${F};color:#111110">
+      ${paso(1, 'Entra en NomoTax y ve a <strong>Ausencias</strong>.')}
+      ${paso(2, 'Pulsa <strong>«Pedir vacaciones»</strong> y elige el primer y el último día.')}
+      ${paso(3, `${esc(d.empresa)} lo revisa y te llega un correo cuando está aprobado.`)}
+    </table>
+    ${boton(`${APP_URL}/mi-espacio/ausencias`, 'Ir a Ausencias')}
+
+    ${cajaLegal(
+      'Los días de ausencia no se fichan',
+      'Si tienes vacaciones, un permiso o una baja registrados, esos días no tienes que fichar y no te saldrán como «sin fichar». El resto de días, ficha tu entrada y tu salida: los lunes te avisaremos si a tu registro le falta algo.',
+    )}
+  </td></tr>
+  <tr><td style="padding:14px 28px 26px 28px;font:13px/1.6 ${F};color:${GRIS}">
+    ¿Ya te has cogido vacaciones este año? Díselo a ${esc(d.empresa)} para que las apunte y el saldo te salga bien.
+  </td></tr>`,
+    `${esc(d.empresa)} te envía esta novedad con NomoTax.`,
+    d.prueba,
+  )
+}
+
+export const textoAnuncioAusencias = (d: DatosAnuncioAusencias) =>
+  [
+    `Hola ${pila(d.nombre)},`,
+    '',
+    `Desde hoy tienes en NomoTax un apartado nuevo, «Ausencias»: ahí pides tus vacaciones y permisos y comunicas una baja. ${d.empresa} lo aprueba desde la app y queda registrado.`,
+    '',
+    '1. Entra en NomoTax y ve a «Ausencias».',
+    '2. Pulsa «Pedir vacaciones» y elige el primer y el último día.',
+    `3. ${d.empresa} lo revisa y te llega un correo cuando está aprobado.`,
+    '',
+    `${APP_URL}/mi-espacio/ausencias`,
+    '',
+    'Los días de vacaciones, permiso o baja registrados no tienes que fichar. El resto de días, ficha tu entrada y tu salida.',
+    '',
+    `¿Ya te has cogido vacaciones este año? Díselo a ${d.empresa} para que las apunte.`,
+  ].join('\n')

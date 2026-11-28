@@ -6,7 +6,7 @@ import { informeSemana } from '../src/lib/informeJornada'
 import { comunidadDe, festivosDe } from '../src/lib/festivos'
 import type { Fichaje } from '../src/lib/fichaje'
 import type { Ausencia } from '../src/lib/ausencias'
-import { htmlAviso, htmlInformeEquipo, htmlInformeTrabajador } from '../src/lib/correoJornada'
+import { htmlAnuncioAusencias, htmlAviso, htmlInformeEquipo, htmlInformeTrabajador } from '../src/lib/correoJornada'
 
 const lunes = '2026-11-23'
 const festivos = festivosDe(comunidadDe('Barcelona'))
@@ -85,5 +85,6 @@ writeFileSync(
     pie: 'Te llega porque llevas Laboral en Nova Hiring, S.L. · NomoTax',
   }),
 )
+writeFileSync(`${out}/Muestra correo - novedad Ausencias.html`, htmlAnuncioAusencias({ empresa, nombre: 'Pau Raset Valls', diasContrato: 25 }))
 console.log('✓ test-data/Muestra correo jornada - (trabajador incompleto | trabajador completo | propietario | aviso vacaciones).html')
 for (const i of equipo) console.log(`  ${i.nombre}: ${i.estado} · ${i.fichadoMin} de ${i.esperadoMin} min · sin fichar ${i.sinFichar} · sin salida ${i.sinSalida} · correcciones ${i.correcciones}`)
