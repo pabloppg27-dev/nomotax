@@ -196,6 +196,7 @@ interface Trab {
   jornada: string | null;
   horas_semana: number | null;
   centro_id: string | null;
+  registro_jornada?: boolean;
 }
 
 const nombreEmpresa = (p: Empresa) => p.nombre_comercial || p.nombre || "Tu empresa";
@@ -265,7 +266,7 @@ async function informeEmpresa(admin: Cliente, ownerId: string, lunes: string, pa
     await Promise.all([
       admin.from("profiles").select("*").eq("id", ownerId).single(),
       admin.from("perfil_laboral").select("horas_semana_convenio").eq("owner_id", ownerId).maybeSingle(),
-      admin.from("trabajadores").select("id, nombre, estado, fecha_inicio, fecha_baja, jornada, horas_semana, centro_id").eq("owner_id", ownerId).order("nombre"),
+      admin.from("trabajadores").select("*").eq("owner_id", ownerId).order("nombre"),
       admin.from("miembros").select("user_id, email, nombre, rol, permisos, trabajador_id, fichaje").eq("cuenta_id", ownerId).eq("activo", true),
       admin.from("centros_trabajo").select("id, provincia").eq("owner_id", ownerId),
       admin.from("fichajes").select("*").eq("owner_id", ownerId).gte("momento", `${sumarDias(lunes, -1)}T00:00:00Z`).lt("momento", `${sumarDias(domingo, 2)}T00:00:00Z`).order("momento"),
@@ -277,7 +278,10 @@ async function informeEmpresa(admin: Cliente, ownerId: string, lunes: string, pa
   const p = perfil as Empresa;
   const empresa = nombreEmpresa(p);
   const ms = (miembros ?? []) as Miembro[];
-  const ts = ((trabs ?? []) as Trab[]).filter((t) => t.estado === "alta" || (t.estado === "baja" && t.fecha_baja && t.fecha_baja >= lunes));
+  // Socios y administradores marcados sin registro de jornada (trabajadores.registro_jornada = false) no cuentan
+  const ts = ((trabs ?? []) as Trab[]).filter(
+    (t) => t.registro_jornada !== false && (t.estado === "alta" || (t.estado === "baja" && t.fecha_baja && t.fecha_baja >= lunes)),
+  );
   const cs = (centros ?? []) as { id: string; provincia: string | null }[];
   const fs = (fichajes ?? []) as Fichaje[];
   const as = (ausencias ?? []) as Ausencia[];

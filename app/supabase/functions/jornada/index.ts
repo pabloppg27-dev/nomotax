@@ -1580,7 +1580,7 @@ async function informeEmpresa(admin, ownerId, lunes, paraPrueba) {
 	const [{ data: perfil }, { data: perfilLab }, { data: trabs }, { data: miembros }, { data: centros }, { data: fichajes }, { data: ausencias }, { data: locales }, { data: pendFich }] = await Promise.all([
 		admin.from("profiles").select("*").eq("id", ownerId).single(),
 		admin.from("perfil_laboral").select("horas_semana_convenio").eq("owner_id", ownerId).maybeSingle(),
-		admin.from("trabajadores").select("id, nombre, estado, fecha_inicio, fecha_baja, jornada, horas_semana, centro_id").eq("owner_id", ownerId).order("nombre"),
+		admin.from("trabajadores").select("*").eq("owner_id", ownerId).order("nombre"),
 		admin.from("miembros").select("user_id, email, nombre, rol, permisos, trabajador_id, fichaje").eq("cuenta_id", ownerId).eq("activo", true),
 		admin.from("centros_trabajo").select("id, provincia").eq("owner_id", ownerId),
 		admin.from("fichajes").select("*").eq("owner_id", ownerId).gte("momento", `${sumarDias(lunes, -1)}T00:00:00Z`).lt("momento", `${sumarDias(domingo, 2)}T00:00:00Z`).order("momento"),
@@ -1592,7 +1592,7 @@ async function informeEmpresa(admin, ownerId, lunes, paraPrueba) {
 	const p = perfil;
 	const empresa = nombreEmpresa(p);
 	const ms = miembros ?? [];
-	const ts = (trabs ?? []).filter((t) => t.estado === "alta" || t.estado === "baja" && t.fecha_baja && t.fecha_baja >= lunes);
+	const ts = (trabs ?? []).filter((t) => t.registro_jornada !== false && (t.estado === "alta" || t.estado === "baja" && t.fecha_baja && t.fecha_baja >= lunes));
 	const cs = centros ?? [];
 	const fs = fichajes ?? [];
 	const as = ausencias ?? [];

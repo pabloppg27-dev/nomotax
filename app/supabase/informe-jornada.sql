@@ -30,6 +30,13 @@ create policy informes_jornada_ver on public.informes_jornada for select using (
 
 -- El informe lo activa el asesor (el cliente puede ver el perfil laboral, no cambiarlo: laboral.sql)
 
+-- Quien no tiene que registrar jornada (socios y administradores que no son trabajadores por cuenta ajena,
+-- art. 1.3.c ET): no sale en el informe ni en «sin el fichaje activado»
+alter table public.trabajadores add column if not exists registro_jornada boolean not null default true;
+update public.trabajadores t set registro_jornada = false
+  from public.profiles p
+ where t.owner_id = p.id and p.nif = 'B75773119' and t.nombre ilike 'Marc Fortuny%';
+
 -- Primera empresa: NOVA HIRING, S.L.
 insert into public.perfil_laboral (owner_id, informe_jornada)
 select p.id, true from public.profiles p where p.nif = 'B75773119'
