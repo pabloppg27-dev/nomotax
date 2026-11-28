@@ -91,7 +91,7 @@ export const PLANTILLAS: DefPlantilla[] = [
   {
     tipo: 'nomina',
     titulo: 'Nóminas',
-    detalle: 'El correo con el que enviarás cada nómina a tus trabajadores (con el PDF adjunto).',
+    detalle: 'El correo con el que cada trabajador recibe su nómina (con el PDF adjunto) cuando se publican.',
     colAsunto: 'nomina_asunto',
     colMensaje: 'nomina_mensaje',
     variables: [
@@ -104,7 +104,7 @@ export const PLANTILLAS: DefPlantilla[] = [
       mensaje:
         'Hola {trabajador}:\n\nTe adjuntamos tu nómina de {mes}. Si ves cualquier error o tienes alguna duda, responde a este correo y lo revisamos.\n\nUn saludo.',
     },
-    enUso: false,
+    enUso: true,
   },
   {
     tipo: 'presupuesto',

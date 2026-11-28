@@ -395,6 +395,10 @@ export interface Nomina {
   conceptos: { concepto: string; importe: number }[] | null
   ocr: NominaOcr | null
   publicada_at: string | null
+  /** Envío por correo al trabajador y resumen al propietario (supabase/envio-nominas.sql) */
+  enviada_at?: string | null
+  enviada_a?: string | null
+  resumen_enviado_at?: string | null
   created_at: string
 }
 

@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { PDFDocument } from 'pdf-lib'
-import { AlertTriangle, ArrowRight, CheckCircle2, FileText, Loader2, Send, Trash2 } from 'lucide-react'
+import { AlertTriangle, ArrowRight, CheckCircle2, FileText, Loader2, Mail, Send, Trash2 } from 'lucide-react'
 import { useAuth } from '../../lib/auth'
-import { BUCKET, abrirDocumento, errorMessage, supabase } from '../../lib/supabase'
+import { BUCKET, abrirDocumento, errorMessage, invocar, supabase } from '../../lib/supabase'
 import { eur, round2 } from '../../lib/format'
 import { nuevoId } from '../../lib/id'
 import { MESES } from '../../lib/laboral'
@@ -14,7 +14,12 @@ import SelectBuscable from '../../components/SelectBuscable'
 import UploadZone from '../../components/UploadZone'
 import { Badge, Button, Card, Field, PageHeader, Select, confirmar, cx, notify } from '../../components/ui'
 
-type Empresa = Pick<Profile, 'id' | 'nombre' | 'nombre_comercial' | 'email' | 'nif'>
+type Empresa = Pick<Profile, 'id' | 'nombre' | 'nombre_comercial' | 'email' | 'nif' | 'logo_path'>
+/** Respuesta de la función enviar-nominas */
+type ResultadoEnvio = {
+  trabajadores: { enviadas: number; ya_enviadas: number; sin_email: string[]; errores: string[] } | null
+  resumen: { para: string[]; ya_enviado: boolean; error: string | null } | null
+}
 type Fila = { key: string; estado: 'leyendo' | 'listo' | 'error'; error?: string; nomina: Nomina; paginas: number[] }
 type Lote = { archivo: string; estado: 'subiendo' | 'mapa' | 'partiendo' | 'hecho' | 'error'; error?: string; aviso?: string }
 type Pendiente = { owner_id: string; anio: number; mes: number; cuantas: number }
@@ -65,6 +70,10 @@ export default function NominasAsesor() {
   const [lotes, setLotes] = useState<Lote[]>([])
   const [filas, setFilas] = useState<Fila[]>([])
   const [publicando, setPublicando] = useState(false)
+  // Correos al publicar: a cada trabajador su nómina y al propietario el resumen para pagar (función enviar-nominas)
+  const [correoTrabajadores, setCorreoTrabajadores] = useState(true)
+  const [correoResumen, setCorreoResumen] = useState(true)
+  const [envio, setEnvio] = useState<{ ids: string[]; estado: 'enviando' | 'hecho' | 'error'; r?: ResultadoEnvio; error?: string } | null>(null)
 
   const cargarPendientes = useCallback(async () => {
     const { data } = await supabase.from('nominas').select('owner_id, anio, mes').eq('estado', 'borrador')
@@ -80,7 +89,7 @@ export default function NominasAsesor() {
 
   useEffect(() => {
     Promise.all([
-      supabase.from('profiles').select('id, nombre, nombre_comercial, email, nif').eq('role', 'client').order('nombre'),
+      supabase.from('profiles').select('id, nombre, nombre_comercial, email, nif, logo_path').eq('role', 'client').order('nombre'),
       supabase.from('trabajadores').select('owner_id'),
     ]).then(([p, t]) => {
       setEmpresas((p.data as Empresa[]) ?? [])
@@ -93,6 +102,7 @@ export default function NominasAsesor() {
     setTrabajadores([])
     setFilas([])
     setLotes([])
+    setEnvio(null)
     if (!ownerId) return
     supabase
       .from('trabajadores')
@@ -242,6 +252,27 @@ export default function NominasAsesor() {
     setFilas((fs) => fs.map((f) => (ids.includes(f.nomina.id) ? { ...f, nomina: { ...f.nomina, estado: 'publicada' } } : f)))
     notify(`${ids.length} nómina${ids.length === 1 ? '' : 's'} publicada${ids.length === 1 ? '' : 's'}: cada trabajador ya la ve en «Mis nóminas»`)
     cargarPendientes()
+    if (correoTrabajadores || correoResumen) enviarCorreos(ids, correoTrabajadores, correoResumen)
+  }
+
+  /** Correos de las nóminas ya publicadas. La función no repite lo que ya se envió. */
+  const enviarCorreos = async (ids: string[], trabajadores: boolean, resumen: boolean) => {
+    setEnvio({ ids, estado: 'enviando' })
+    try {
+      const { logoParaEnvio } = await import('../../lib/pdf')
+      const logo = await logoParaEnvio(empresas.find((e) => e.id === ownerId)?.logo_path).catch(() => null)
+      const r = await invocar<ResultadoEnvio>('enviar-nominas', { owner_id: ownerId, ids, trabajadores, resumen, logo })
+      setEnvio({ ids, estado: 'hecho', r })
+      const ahora = new Date().toISOString()
+      if (r.resumen && !r.resumen.error) setFilas((fs) => fs.map((f) => (ids.includes(f.nomina.id) ? { ...f, nomina: { ...f.nomina, resumen_enviado_at: f.nomina.resumen_enviado_at ?? ahora } } : f)))
+      // Las enviadas a cada trabajador se marcan al volver a leerlas
+      const { data } = await supabase.from('nominas').select('id, enviada_at, enviada_a').in('id', ids)
+      const leidas = new Map(((data as Pick<Nomina, 'id' | 'enviada_at' | 'enviada_a'>[]) ?? []).map((x) => [x.id, x]))
+      setFilas((fs) => fs.map((f) => (leidas.has(f.nomina.id) ? { ...f, nomina: { ...f.nomina, ...leidas.get(f.nomina.id) } } : f)))
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e)
+      setEnvio({ ids, estado: 'error', error: /not found|404|Failed to send/i.test(msg) ? 'Falta publicar la función enviar-nominas en Supabase' : msg })
+    }
   }
 
   const nombreTrab = (id: string | null) => trabajadores.find((t) => t.id === id)?.nombre
@@ -358,10 +389,25 @@ export default function NominasAsesor() {
                 {sinAsignar ? `${sinAsignar} sin trabajador: elígelo para poder publicarla.` : 'Revisa los importes y publica.'}
               </p>
             </div>
-            <Button icon={<Send className="size-4" />} disabled={ocupado || !listas.length} loading={publicando} onClick={publicar}>
-              Publicar {listas.length || ''}
-            </Button>
+            <div className="flex flex-col items-end gap-2">
+              <Button icon={<Send className="size-4" />} disabled={ocupado || !listas.length} loading={publicando} onClick={publicar}>
+                Publicar {listas.length || ''}
+              </Button>
+              {listas.length > 0 && (
+                <div className="flex flex-col items-end gap-1 text-sm">
+                  <label className="flex items-center gap-2">
+                    <input type="checkbox" className="size-4 accent-ink" checked={correoTrabajadores} onChange={(e) => setCorreoTrabajadores(e.target.checked)} />
+                    Enviar a cada trabajador su nómina
+                  </label>
+                  <label className="flex items-center gap-2">
+                    <input type="checkbox" className="size-4 accent-ink" checked={correoResumen} onChange={(e) => setCorreoResumen(e.target.checked)} />
+                    Enviar al propietario el resumen para pagar
+                  </label>
+                </div>
+              )}
+            </div>
           </div>
+          {envio && <AvisoEnvio envio={envio} onReintentar={() => enviarCorreos(envio.ids, correoTrabajadores, correoResumen)} />}
           <ul className="divide-y divide-line">
             {filas.map((f) => {
               const n = f.nomina
@@ -382,6 +428,11 @@ export default function NominasAsesor() {
                     </span>
                     {f.estado === 'leyendo' && <span className="text-muted">Leyendo importes…</span>}
                     {publicada && <Badge tono="verde">Publicada</Badge>}
+                    {n.enviada_at && (
+                      <span className="inline-flex items-center gap-1 text-muted" title={`Enviada a ${n.enviada_a ?? ''}`}>
+                        <Mail className="size-3.5" /> Enviada
+                      </span>
+                    )}
                     <span className="ml-auto flex gap-1">
                       <button className="rounded-full p-1.5 text-muted hover:bg-ink/5 hover:text-ink" onClick={() => abrirDocumento(n.file_path)} aria-label="Ver PDF" title="Ver PDF">
                         <FileText className="size-4" />
@@ -427,5 +478,55 @@ export default function NominasAsesor() {
         </Card>
       )}
     </>
+  )
+}
+
+/** Resultado de los correos tras publicar */
+function AvisoEnvio({ envio, onReintentar }: { envio: { estado: 'enviando' | 'hecho' | 'error'; r?: ResultadoEnvio; error?: string }; onReintentar: () => void }) {
+  if (envio.estado === 'enviando')
+    return (
+      <p className="flex items-center gap-2 border-b border-line px-4 py-3 text-sm text-muted">
+        <Loader2 className="size-4 animate-spin" /> Enviando los correos…
+      </p>
+    )
+  if (envio.estado === 'error')
+    return (
+      <div className="flex flex-wrap items-center gap-3 border-b border-line bg-rojo/5 px-4 py-3 text-sm">
+        <span className="text-rojo">No se han enviado los correos: {envio.error}</span>
+        <Button variant="secondary" onClick={onReintentar}>
+          Reintentar
+        </Button>
+      </div>
+    )
+  const t = envio.r?.trabajadores
+  const res = envio.r?.resumen
+  const lineas: { texto: string; mal?: boolean }[] = []
+  if (t) {
+    if (t.enviadas) lineas.push({ texto: `${t.enviadas} trabajador${t.enviadas === 1 ? '' : 'es'} ha${t.enviadas === 1 ? '' : 'n'} recibido su nómina por correo.` })
+    if (t.ya_enviadas) lineas.push({ texto: `${t.ya_enviadas} ya se había${t.ya_enviadas === 1 ? '' : 'n'} enviado antes.` })
+    if (t.sin_email.length) lineas.push({ texto: `Sin usuario en NomoTax (no se les envía): ${t.sin_email.join(', ')}.`, mal: true })
+    for (const e of t.errores) lineas.push({ texto: `No enviada a ${e}`, mal: true })
+  }
+  if (res) {
+    if (res.error) lineas.push({ texto: `Resumen para pagar sin enviar: ${res.error}`, mal: true })
+    else if (res.ya_enviado) lineas.push({ texto: 'El resumen para pagar ya se había enviado.' })
+    else lineas.push({ texto: `Resumen para pagar enviado a ${res.para.join(', ')}.` })
+  }
+  const fallo = Boolean(t?.errores.length || res?.error)
+  return (
+    <div className="flex flex-wrap items-start gap-3 border-b border-line bg-verde/5 px-4 py-3 text-sm">
+      <ul className="min-w-0 flex-1 space-y-0.5">
+        {lineas.map((l, i) => (
+          <li key={i} className={l.mal ? 'text-ambar' : ''}>
+            {l.texto}
+          </li>
+        ))}
+      </ul>
+      {fallo && (
+        <Button variant="secondary" onClick={onReintentar}>
+          Reintentar
+        </Button>
+      )}
+    </div>
   )
 }

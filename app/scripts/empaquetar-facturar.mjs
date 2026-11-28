@@ -6,6 +6,7 @@
 //   node scripts/empaquetar-facturar.mjs --muestra   → además, un PDF de ejemplo en test-data/
 //   node scripts/empaquetar-facturar.mjs vista-socio → supabase/functions/vista-socio/index.ts
 //   node scripts/empaquetar-facturar.mjs jornada [--muestra] → supabase/functions/jornada/index.ts (+ correos de ejemplo)
+//   node scripts/empaquetar-facturar.mjs enviar-nominas [--muestra] → supabase/functions/enviar-nominas/index.ts (+ correos de ejemplo)
 
 import { rolldown } from 'rolldown'
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
@@ -23,6 +24,7 @@ const NPM = {
   jspdf: `npm:jspdf@${pkg.dependencies.jspdf}`,
   'jspdf-autotable': `npm:jspdf-autotable@${pkg.dependencies['jspdf-autotable']}`,
   qrcode: `npm:qrcode@${pkg.dependencies.qrcode}`,
+  'pdf-lib': `npm:pdf-lib@${pkg.dependencies['pdf-lib']}`,
 }
 
 const FUNCION = process.argv.slice(2).find((a) => !a.startsWith('--')) ?? 'facturar-planes'
@@ -61,7 +63,7 @@ console.log(`✓ supabase/functions/${FUNCION}/index.ts`)
 
 if (process.argv.includes('--muestra')) {
   // jornada: correos de ejemplo (informe del trabajador, del equipo y avisos) en test-data/
-  const muestra = FUNCION === 'jornada' ? 'muestra-jornada' : 'muestra-factura'
+  const muestra = FUNCION === 'jornada' ? 'muestra-jornada' : FUNCION === 'enviar-nominas' ? 'muestra-nominas' : 'muestra-factura'
   await empaquetar(`scripts/${muestra}.ts`, `node_modules/.cache/${muestra}.mjs`, false)
   execFileSync(process.execPath, [resolve(raiz, `node_modules/.cache/${muestra}.mjs`)], { stdio: 'inherit', cwd: raiz })
 }
