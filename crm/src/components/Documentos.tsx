@@ -33,9 +33,11 @@ export default function Documentos({ destino, ver, recursivo = false, clave }: {
   useEffect(() => { void cargar() }, [cargar])
 
   async function subir(lista: FileList | File[] | null) {
-    if (!lista?.length || !alm) return
+    // Copia YA: el FileList del <input> se vacía al reiniciarlo (e.target.value = '') y tras un await llegaría vacío.
+    const nuevos = Array.from(lista ?? [])
+    if (!nuevos.length || !alm) return
     setSubiendo(true)
-    try { await alm.guardar(await destino(alm), Array.from(lista)); await cargar() }
+    try { await alm.guardar(await destino(alm), nuevos); await cargar() }
     catch (e) { setError((e as Error).message) } finally { setSubiendo(false) }
   }
 
