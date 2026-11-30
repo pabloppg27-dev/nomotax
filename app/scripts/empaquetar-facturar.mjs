@@ -7,6 +7,7 @@
 //   node scripts/empaquetar-facturar.mjs vista-socio → supabase/functions/vista-socio/index.ts
 //   node scripts/empaquetar-facturar.mjs jornada [--muestra] → supabase/functions/jornada/index.ts (+ correos de ejemplo)
 //   node scripts/empaquetar-facturar.mjs enviar-nominas [--muestra] → supabase/functions/enviar-nominas/index.ts (+ correos de ejemplo)
+//   node scripts/empaquetar-facturar.mjs avisar-cliente [--muestra] → supabase/functions/avisar-cliente/index.ts (+ correos de ejemplo)
 
 import { rolldown } from 'rolldown'
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
@@ -63,7 +64,7 @@ console.log(`✓ supabase/functions/${FUNCION}/index.ts`)
 
 if (process.argv.includes('--muestra')) {
   // jornada: correos de ejemplo (informe del trabajador, del equipo y avisos) en test-data/
-  const muestra = FUNCION === 'jornada' ? 'muestra-jornada' : FUNCION === 'enviar-nominas' ? 'muestra-nominas' : 'muestra-factura'
+  const muestra = { jornada: 'muestra-jornada', 'enviar-nominas': 'muestra-nominas', 'avisar-cliente': 'muestra-aviso-cliente' }[FUNCION] ?? 'muestra-factura'
   await empaquetar(`scripts/${muestra}.ts`, `node_modules/.cache/${muestra}.mjs`, false)
   execFileSync(process.execPath, [resolve(raiz, `node_modules/.cache/${muestra}.mjs`)], { stdio: 'inherit', cwd: raiz })
 }

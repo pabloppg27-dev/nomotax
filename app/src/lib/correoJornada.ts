@@ -33,7 +33,7 @@ function chip(tono: Tono, texto: string): string {
   return `<span style="display:inline-block;margin:3px 4px 0 0;padding:2px 8px;border-radius:999px;background:${bg};color:${fg};font:600 11px/1.6 ${F};white-space:nowrap">${esc(texto)}</span>`
 }
 
-function cabecera(empresa: string, etiqueta: string): string {
+export function cabecera(empresa: string, etiqueta: string): string {
   return `
   <tr><td style="background:#111110;padding:24px 28px">
     <table role="presentation" cellpadding="0" cellspacing="0"><tr>
@@ -64,12 +64,12 @@ const cajaLegal = (titulo: string, texto: string) => `
       <strong style="display:block;margin-bottom:4px;color:#111110;font-size:14px">${titulo}</strong>${texto}
     </td></tr></table>`
 
-const boton = (href: string, texto: string) => `
+export const boton = (href: string, texto: string) => `
   <table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 8px 0"><tr><td style="background:#111110;border-radius:999px">
     <a href="${href}" style="display:inline-block;padding:14px 26px;font:600 15px ${F};color:#ffffff;text-decoration:none">${texto}</a>
   </td></tr></table>`
 
-function envoltorio(filas: string, pie: string, prueba?: boolean): string {
+export function envoltorio(filas: string, pie: string, prueba?: boolean): string {
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body style="margin:0;padding:0;background:#f7f7f5">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f7f7f5;padding:28px 10px"><tr><td align="center">
 ${prueba ? `<p style="font:600 12px ${F};color:#a8200d;margin:0 0 10px 0">PRUEBA: este correo solo te llega a ti</p>` : ''}

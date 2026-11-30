@@ -273,6 +273,22 @@ function ListaArchivo({ lista, isAdvisor, onEditar, onChanged }: { lista: DocArc
   )
 }
 
+/** Correo al cliente (función avisar-cliente): «Hemos presentado tu modelo 303» o «Hemos subido un documento» */
+async function avisarCliente(tipo: 'impuesto' | 'documento', id: string) {
+  const { data, error } = await supabase.functions.invoke('avisar-cliente', { body: { tipo, id } })
+  if (error || data?.error) return notify(`Guardado, pero no se ha podido avisar al cliente: ${data?.error ?? (await errorMessage(error))}`, 'error')
+  if (data?.para?.length) notify(`Avisado por correo: ${data.para.join(', ')}`)
+}
+
+function CasillaAviso({ marcada, onCambio }: { marcada: boolean; onCambio: (v: boolean) => void }) {
+  return (
+    <label className="mr-auto flex w-full items-center gap-2 text-sm sm:w-auto">
+      <input type="checkbox" className="size-4 accent-ink" checked={marcada} onChange={(e) => onCambio(e.target.checked)} />
+      Avisar al cliente por correo
+    </label>
+  )
+}
+
 /** Selector de archivo sencillo (PDF o foto) */
 function ElegirArchivo({ archivo, actual, onArchivo }: { archivo: File | null; actual?: string | null; onArchivo: (f: File | null) => void }) {
   return (
@@ -290,6 +306,7 @@ function EditorImpuesto({ inicial, ownerId, onClose, onSaved }: { inicial: Parti
   const [i, setI] = useState(inicial)
   const [archivo, setArchivoSel] = useState<File | null>(null)
   const [guardando, setGuardando] = useState(false)
+  const [avisar, setAvisar] = useState(!inicial.id)
   const set = <K extends keyof Impuesto>(k: K, v: Impuesto[K]) => setI({ ...i, [k]: v })
 
   const guardar = async () => {
@@ -309,10 +326,13 @@ function EditorImpuesto({ inicial, ownerId, onClose, onSaved }: { inicial: Parti
         notas: i.notas?.trim() || null,
         file_path,
       }
-      const r = i.id ? await supabase.from('impuestos').update(fila).eq('id', i.id) : await supabase.from('impuestos').insert(fila)
+      const r = i.id
+        ? await supabase.from('impuestos').update(fila).eq('id', i.id).select('id').single()
+        : await supabase.from('impuestos').insert(fila).select('id').single()
       if (r.error) throw new Error(await errorMessage(r.error))
       if (archivo && i.id && inicial.file_path) await supabase.storage.from(BUCKET).remove([inicial.file_path])
       notify('Impuesto guardado')
+      if (avisar) await avisarCliente('impuesto', r.data.id)
       onSaved()
       onClose()
     } catch (e) {
@@ -342,6 +362,7 @@ function EditorImpuesto({ inicial, ownerId, onClose, onSaved }: { inicial: Parti
               Eliminar
             </Button>
           )}
+          <CasillaAviso marcada={avisar} onCambio={setAvisar} />
           <Button variant="secondary" onClick={onClose}>
             Cancelar
           </Button>
@@ -407,6 +428,7 @@ function EditorDoc({ inicial, ownerId, isAdvisor, onClose, onSaved }: { inicial:
   const [d, setD] = useState(inicial)
   const [archivo, setArchivoSel] = useState<File | null>(null)
   const [guardando, setGuardando] = useState(false)
+  const [avisar, setAvisar] = useState(isAdvisor && !inicial.id)
   const set = <K extends keyof DocArchivo>(k: K, v: DocArchivo[K]) => setD({ ...d, [k]: v })
 
   const guardar = async () => {
@@ -426,10 +448,13 @@ function EditorDoc({ inicial, ownerId, isAdvisor, onClose, onSaved }: { inicial:
         notas: d.notas?.trim() || null,
         file_path,
       }
-      const r = d.id ? await supabase.from('archivo').update(fila).eq('id', d.id) : await supabase.from('archivo').insert({ ...fila, subido_por: me?.id })
+      const r = d.id
+        ? await supabase.from('archivo').update(fila).eq('id', d.id).select('id').single()
+        : await supabase.from('archivo').insert({ ...fila, subido_por: me?.id }).select('id').single()
       if (r.error) throw new Error(await errorMessage(r.error))
       if (archivo && d.id && inicial.file_path) await supabase.storage.from(BUCKET).remove([inicial.file_path])
       notify(isAdvisor ? 'Documento guardado' : 'Documento subido. Tu asesor lo revisará.')
+      if (isAdvisor && avisar) await avisarCliente('documento', r.data.id)
       onSaved()
       onClose()
     } catch (e) {
@@ -445,6 +470,7 @@ function EditorDoc({ inicial, ownerId, isAdvisor, onClose, onSaved }: { inicial:
       title={d.id ? 'Editar documento' : 'Subir documento'}
       footer={
         <>
+          {isAdvisor && <CasillaAviso marcada={avisar} onCambio={setAvisar} />}
           <Button variant="secondary" onClick={onClose}>
             Cancelar
           </Button>
