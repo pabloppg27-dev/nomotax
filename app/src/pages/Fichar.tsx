@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Clock, Coffee, LogIn, LogOut, Play, Pencil } from 'lucide-react'
-import { useAuth } from '../lib/auth'
+import { AVISO_SOLO_MIRAR, useAuth } from '../lib/auth'
 import { errorMessage, supabase } from '../lib/supabase'
 import { fecha } from '../lib/format'
 import { NOMBRE_TIPO, duracion, estadoActual, hora, resumenDias, type Fichaje, type TipoFichaje } from '../lib/fichaje'
@@ -10,9 +10,9 @@ import { Badge, Button, Card, Field, Input, Loading, Modal, Select, Textarea, no
 
 /** Página del trabajador: fichar entrada, pausas y salida, y ver su registro */
 export default function Fichar() {
-  const { ownerId, miembro, viendoComo } = useAuth()
+  const { ownerId, owner, miembro, viendoComo, soloMirar } = useAuth()
   const local = enDemo()
-  // Cuenta demo con «Ver lo que ve X»: el fichaje se simula (no se guarda nada)
+  // «Ver lo que ve X» (cuenta demo o asesor): el fichaje se simula (no se guarda nada)
   const demo = local || Boolean(viendoComo)
   const trabajadorId = local ? 'd1' : miembro?.trabajador_id && miembro.trabajador_id !== 'demo' ? miembro.trabajador_id : null
   const [fs, setFs] = useState<Fichaje[] | null>(null)
@@ -32,9 +32,9 @@ export default function Fichar() {
     const desde = new Date(Date.now() - 62 * 86400000).toISOString()
     const { data } = await supabase.from('fichajes').select('*').eq('trabajador_id', trabajadorId).gte('momento', desde).order('momento')
     // «Ver lo que ve X»: su registro real; si la demo no tiene fichajes cargados, uno de ejemplo
-    if (viendoComo && !data?.length) return setFs((x) => x ?? fichajesDemo().filter((f) => f.trabajador_id === 'd1'))
+    if (viendoComo && owner?.es_demo && !data?.length) return setFs((x) => x ?? fichajesDemo().filter((f) => f.trabajador_id === 'd1'))
     setFs((x) => (viendoComo && x?.length ? x : (data as Fichaje[]) ?? []))
-  }, [ownerId, trabajadorId, local, viendoComo])
+  }, [ownerId, trabajadorId, local, viendoComo, owner?.es_demo])
 
   useEffect(() => {
     cargar()
@@ -61,6 +61,7 @@ export default function Fichar() {
   const pendientes = ver.filter((f) => f.estado === 'pendiente')
 
   const fichar = async (tipo: TipoFichaje) => {
+    if (soloMirar) return notify(AVISO_SOLO_MIRAR)
     if (simulando) {
       const ahora = new Date().toISOString()
       setSim((x) => [
@@ -126,7 +127,7 @@ export default function Fichar() {
               </>
             )}
           </div>
-          <button onClick={() => setCorregir(true)} className="mt-4 inline-flex items-center gap-1.5 text-sm text-muted underline hover:text-ink">
+          <button onClick={() => (soloMirar ? notify(AVISO_SOLO_MIRAR) : setCorregir(true))} className="mt-4 inline-flex items-center gap-1.5 text-sm text-muted underline hover:text-ink">
             <Pencil className="size-3.5" /> Se me olvidó fichar
           </button>
           {pendientes.length > 0 && <p className="mt-2 text-xs text-muted">{pendientes.length} corrección(es) pendiente(s) de aprobar</p>}

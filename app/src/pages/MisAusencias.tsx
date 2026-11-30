@@ -1,21 +1,23 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { CalendarCheck, CalendarDays, Stethoscope, Umbrella } from 'lucide-react'
-import { useAuth } from '../lib/auth'
+import { AVISO_SOLO_MIRAR, useAuth } from '../lib/auth'
 import { enDemo } from '../lib/demoFichaje'
 import { saldoVacaciones, type Ausencia, type TipoAusencia } from '../lib/ausencias'
 import { cargarAusencias } from '../lib/ausenciasApi'
 import type { Trabajador } from '../lib/types'
 import { AvisoCalendario, FilaAusencia, ModalAusencia, TarjetaSaldo, hoyIso, useCalendario } from '../components/Ausencias'
-import { Button, Card, Empty, Loading } from '../components/ui'
+import { Button, Card, Empty, Loading, notify } from '../components/ui'
 
 /** Mi espacio → Ausencias: saldo de vacaciones, pedir vacaciones o permisos, comunicar una baja */
 export default function MisAusencias({ ficha }: { ficha: Trabajador | null }) {
-  const { ownerId, owner } = useAuth()
+  const { ownerId, owner, soloMirar } = useAuth()
   const demo = enDemo()
   const t = demo ? ({ id: 'd1', nombre: 'Laura Gómez', fecha_inicio: '2025-03-01', vacaciones_dias: 23, centro_id: null } as unknown as Trabajador) : ficha
   const cal = useCalendario(ownerId, owner, t?.centro_id)
   const [ausencias, setAusencias] = useState<Ausencia[] | null>(null)
   const [pedir, setPedir] = useState<TipoAusencia | null>(null)
+  // «Ver lo que ve X» (asesor en una empresa real): se ve todo, pero no se pide nada en su nombre
+  const abrirPedir = (tipo: TipoAusencia) => (soloMirar ? notify(AVISO_SOLO_MIRAR) : setPedir(tipo))
 
   const cargar = useCallback(async () => {
     if (!ownerId || !t) return setAusencias([])
@@ -52,13 +54,13 @@ export default function MisAusencias({ ficha }: { ficha: Trabajador | null }) {
         <TarjetaSaldo saldo={saldo} />
         {/* En fila solo cuando cada botón cabe entero (móvil y columna estrecha del ordenador: uno debajo de otro) */}
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 lg:grid-cols-1">
-          <Button className="w-full" icon={<Umbrella className="size-4" />} onClick={() => setPedir('vacaciones')}>
+          <Button className="w-full" icon={<Umbrella className="size-4" />} onClick={() => abrirPedir('vacaciones')}>
             Pedir vacaciones
           </Button>
-          <Button className="w-full" variant="secondary" icon={<CalendarCheck className="size-4" />} onClick={() => setPedir('permiso')}>
+          <Button className="w-full" variant="secondary" icon={<CalendarCheck className="size-4" />} onClick={() => abrirPedir('permiso')}>
             Pedir un permiso
           </Button>
-          <Button className="w-full" variant="secondary" icon={<Stethoscope className="size-4" />} onClick={() => setPedir('baja')}>
+          <Button className="w-full" variant="secondary" icon={<Stethoscope className="size-4" />} onClick={() => abrirPedir('baja')}>
             Comunicar una baja
           </Button>
         </div>

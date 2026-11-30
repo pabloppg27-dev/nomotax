@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { CalendarCheck, Check, FileText, Paperclip, Stethoscope, Umbrella, X } from 'lucide-react'
 import { abrirDocumento, supabase } from '../lib/supabase'
+import { AVISO_SOLO_MIRAR, useAuth } from '../lib/auth'
 import { enDemo } from '../lib/demoFichaje'
 import {
   NOMBRE_ESTADO_AUSENCIA,
@@ -400,9 +401,15 @@ export function FilaAusencia({
   const Icono = ICONO_TIPO[a.tipo]
   const hoy = hoyIso()
   const dias = diasDeAusencia(a, festivos, hoy)
+  // «Ver lo que ve X» (asesor en una empresa real): no se cancela ni se adjunta nada en su nombre
+  const { soloMirar } = useAuth()
 
   const hacer = useCallback(
     async (fn: () => Promise<unknown>, ok: string) => {
+      if (soloMirar) {
+        setModal(null)
+        return notify(AVISO_SOLO_MIRAR)
+      }
       setEnviando(true)
       try {
         await fn()
@@ -416,7 +423,7 @@ export function FilaAusencia({
         setEnviando(false)
       }
     },
-    [onCambio],
+    [onCambio, soloMirar],
   )
 
   const puedeCancelar = a.estado === 'pendiente' || (admin && a.estado === 'aprobada')

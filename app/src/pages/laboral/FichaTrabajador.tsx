@@ -139,18 +139,33 @@ export default function FichaTrabajador() {
             {t.puesto ? t.puesto.split('.')[0] : 'Sin puesto'} · {nombreContrato(t.tipo_contrato)} · desde {fecha(t.fecha_inicio)}
           </p>
         </div>
-        {owner?.es_demo && (
+        {(owner?.es_demo || isAdvisor) && (
           <Button
             variant="secondary"
             icon={<Eye className="size-4" />}
             onClick={async () => {
               // Su usuario en la empresa (para sus tickets y, si es comercial, solo sus ventas)
-              const { data: m } = await supabase.from('miembros').select('user_id').eq('cuenta_id', t.owner_id).or(`trabajador_id.eq.${t.id},nombre.eq."${t.nombre}"`).limit(1).maybeSingle()
-              verComoTrabajador({ id: t.id, nombre: t.nombre.split(' ')[0], rol: rolDemo(t.puesto), userId: (m?.user_id as string | undefined) ?? null })
-              navigate(rolDemo(t.puesto) === 'comercial' ? '/presupuestos' : '/mi-espacio/nominas')
+              const { data: m } = await supabase
+                .from('miembros')
+                .select('user_id, rol, fichaje, activo')
+                .eq('cuenta_id', t.owner_id)
+                .or(`trabajador_id.eq.${t.id},nombre.eq."${t.nombre}"`)
+                .limit(1)
+                .maybeSingle()
+              // Demo: el rol sale del puesto; en una empresa real, de su usuario (sin usuario: lo que verá como empleado)
+              const rol = owner?.es_demo ? rolDemo(t.puesto) : m?.rol === 'comercial' ? 'comercial' : 'empleado'
+              verComoTrabajador({
+                id: t.id,
+                nombre: t.nombre.split(' ')[0],
+                rol,
+                userId: (m?.user_id as string | undefined) ?? null,
+                cuenta: t.owner_id,
+                fichaje: owner?.es_demo ? true : Boolean(m?.fichaje),
+              })
+              navigate(rol === 'comercial' ? '/presupuestos' : '/mi-espacio/nominas')
             }}
           >
-            Ver lo que ve {t.nombre.split(' ')[0]}{rolDemo(t.puesto) === 'comercial' ? ' (comercial)' : ''}
+            Ver lo que ve {t.nombre.split(' ')[0]}{owner?.es_demo && rolDemo(t.puesto) === 'comercial' ? ' (comercial)' : ''}
           </Button>
         )}
         {editableCliente && (

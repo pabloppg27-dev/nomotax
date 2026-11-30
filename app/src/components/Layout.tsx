@@ -451,6 +451,7 @@ export default function Layout() {
           <div className="flex flex-wrap items-center justify-between gap-2 bg-ink px-4 py-2 text-sm text-white lg:px-10">
             <span>
               Estás viendo lo que ve <strong>{viendoComo.nombre}</strong> ({viendoComo.rol}) al entrar con su usuario
+              {!owner?.es_demo && (viendoComo.userId ? ' · solo mirar: no se guarda nada en su nombre' : ' · aún no tiene usuario: es lo que verá cuando entre')}
             </span>
             <button
               onClick={() => {

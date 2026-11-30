@@ -63,7 +63,7 @@ function useSolicitudes(t: Trabajador, demo: boolean) {
 }
 
 /** Lo que ve el trabajador: botón para pedir más retención y sus solicitudes */
-export function PedirCambioIrpf({ trabajador: t, demo = false }: { trabajador: Trabajador; demo?: boolean }) {
+export function PedirCambioIrpf({ trabajador: t, demo = false, soloMirar = false }: { trabajador: Trabajador; demo?: boolean; soloMirar?: boolean }) {
   const { lista, cargar } = useSolicitudes(t, demo)
   const actual = t.irpf_pct != null ? Number(t.irpf_pct) : null
   const meses = proximosMeses()
@@ -82,6 +82,7 @@ export function PedirCambioIrpf({ trabajador: t, demo = false }: { trabajador: T
   const pendiente = ver.some((s) => s.estado === 'pendiente')
 
   const abrir = () => {
+    if (soloMirar) return notify('Estás viendo lo que ve el trabajador: desde aquí no se guarda nada.')
     setPct(actual != null ? String(Math.ceil(actual + 1)) : '')
     setDesde(meses[1])
     setComentario('')

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Navigate, useParams } from 'react-router-dom'
 import { AlertCircle, ChevronDown, FileText, Download, FolderOpen, IdCard, Receipt, Trash2, Wallet } from 'lucide-react'
-import { useAuth, verComoDev } from '../lib/auth'
+import { AVISO_SOLO_MIRAR, useAuth, verComoDev } from '../lib/auth'
 import { DOCS_DEMO, FICHA_DEMO, NOMINAS_DEMO } from '../lib/demoEmpleado'
 import { BUCKET, abrirDocumento, errorMessage, supabase } from '../lib/supabase'
 import { eur, fecha, num } from '../lib/format'
@@ -23,7 +23,7 @@ type Doc = { id: string; tipo: string; nombre: string | null; path: string; crea
 /** Portal del empleado: sus tickets de gasto, sus nóminas y sus documentos */
 export default function MiEspacio() {
   const { seccion } = useParams()
-  const { ownerId, owner, me, miembro, viendoComo } = useAuth()
+  const { ownerId, owner, me, miembro, viendoComo, soloMirar } = useAuth()
   const [tickets, setTickets] = useState<Expense[] | null>(null)
   const [nominas, setNominas] = useState<Nomina[]>([])
   const [docs, setDocs] = useState<Doc[]>([])
@@ -80,10 +80,12 @@ export default function MiEspacio() {
   // Se encolan y se procesan en segundo plano (panel flotante)
   const subir = (files: File[]) => {
     if (!ownerId) return
+    if (soloMirar) return notify(AVISO_SOLO_MIRAR)
     encolar('ticket', ownerId, files)
   }
 
   const borrar = async (g: Expense) => {
+    if (soloMirar) return notify(AVISO_SOLO_MIRAR)
     const ok = await confirmar({ titulo: 'Borrar el ticket', texto: 'Se borra el ticket y su archivo. Solo se puede mientras nadie lo ha revisado.', accion: 'Borrar', peligro: true })
     if (!ok) return
     if (g.file_path) await supabase.storage.from(BUCKET).remove([g.file_path])
@@ -247,7 +249,7 @@ export default function MiEspacio() {
         ) : (
           <>
             <FichaContrato ficha={fichaVer} />
-            <PedirCambioIrpf trabajador={fichaVer} demo={ejemplo} />
+            <PedirCambioIrpf trabajador={fichaVer} demo={ejemplo} soloMirar={soloMirar} />
           </>
         ))}
     </>

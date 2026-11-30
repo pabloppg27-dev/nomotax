@@ -14,7 +14,7 @@ export default function DescargaFichajes({ trabajadorId, nombre, dni }: { trabaj
     const d = new Date(hoy.getFullYear(), hoy.getMonth() - i, 1)
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
   })
-  const { viendoComo } = useAuth()
+  const { viendoComo, owner } = useAuth()
   const [mes, setMes] = useState(meses[0])
   const [cargando, setCargando] = useState(false)
 
@@ -39,7 +39,7 @@ export default function DescargaFichajes({ trabajadorId, nombre, dni }: { trabaj
       }
       fs = (data as Fichaje[]) ?? []
       // Cuenta demo sin fichajes cargados: uno de ejemplo
-      if (viendoComo && !fs.length) fs = fichajesDemo().filter((f) => f.trabajador_id === 'd1')
+      if (viendoComo && owner?.es_demo && !fs.length) fs = fichajesDemo().filter((f) => f.trabajador_id === 'd1')
     }
     fs = fs.filter((f) => new Date(f.momento) >= desde && new Date(f.momento) < hasta)
     setCargando(false)

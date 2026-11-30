@@ -37,9 +37,11 @@ interface AuthState {
   puede: (p: Permiso) => boolean
   /** Usuario «member» al que ya no le queda ninguna empresa */
   sinAcceso: boolean
-  /** Solo en una cuenta demo: el trabajador cuya vista se está enseñando («ver como el trabajador») */
+  /** El trabajador cuya vista se está enseñando («Ver lo que ve X»): en la cuenta demo, o el asesor en cualquier empresa */
   viendoComo: VerComo | null
-  /** Entrar o salir de la vista de un trabajador (solo hace algo en una cuenta demo) */
+  /** «Ver lo que ve X» en una empresa real (asesor): solo mirar, no se guarda nada en su nombre */
+  soloMirar: boolean
+  /** Entrar o salir de la vista de un trabajador (en una cuenta demo o siendo asesor) */
   verComoTrabajador: (t: VerComo | null) => void
   /** Comercial: solo ve las facturas, presupuestos y clientes que ha hecho él (id de su usuario); null = todo */
   soloDe: string | null
@@ -122,14 +124,25 @@ export function verFichaDev(): boolean {
 
 const VER_COMO_KEY = 'nt-ver-trabajador'
 
-/** Trabajador de una cuenta demo cuya vista se enseña, con el rol con el que entraría (empleado o comercial) */
-export type VerComo = { id: string; nombre: string; rol: 'empleado' | 'comercial'; userId?: string | null }
+/** Lo que sale si el asesor intenta hacer algo mientras ve lo que ve un trabajador */
+export const AVISO_SOLO_MIRAR = 'Estás viendo lo que ve el trabajador: desde aquí no se guarda nada.'
+
+/** Trabajador cuya vista se enseña, con el rol con el que entraría (empleado o comercial).
+ *  cuenta: la empresa en la que se pidió (al cambiar de empresa deja de valer); fichaje: si la empresa se lo tiene activado */
+export type VerComo = { id: string; nombre: string; rol: 'empleado' | 'comercial'; userId?: string | null; cuenta?: string | null; fichaje?: boolean }
 
 function leerVerComo(): VerComo | null {
   try {
     const v = JSON.parse(sessionStorage.getItem(VER_COMO_KEY) ?? 'null')
     return v && typeof v.id === 'string'
-      ? { id: v.id, nombre: String(v.nombre ?? ''), rol: v.rol === 'comercial' ? 'comercial' : 'empleado', userId: typeof v.userId === 'string' ? v.userId : null }
+      ? {
+          id: v.id,
+          nombre: String(v.nombre ?? ''),
+          rol: v.rol === 'comercial' ? 'comercial' : 'empleado',
+          userId: typeof v.userId === 'string' ? v.userId : null,
+          cuenta: typeof v.cuenta === 'string' ? v.cuenta : null,
+          fichaje: v.fichaje !== false,
+        }
       : null
   } catch {
     return null
@@ -201,6 +214,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const setOwner = useCallback(
     async (id: string | null) => {
       if (!me) return
+      // Al cambiar de empresa (o salir al panel) se deja de ver lo que ve un trabajador
+      if (id !== other?.id) verComoTrabajador(null)
       const propia = !id || id === me.id
       if (propia) {
         // Un «member» no tiene empresa propia: se queda en la primera a la que tiene acceso
@@ -217,7 +232,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       storeOwner(id)
       setOther(await loadProfile(id))
     },
-    [me, accesos, propias],
+    [me, accesos, propias, other, verComoTrabajador],
   )
 
   const refresh = useCallback(async () => {
@@ -249,13 +264,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       else rol = miembro?.rol ?? null
     }
     // Solo en local (npm run dev): http://localhost:5173/?verComo=empleado | comercial | socio | admin | titular  (+ &ficha=1: además es trabajador)
-    // Cuenta demo: enseñar lo que ve un trabajador con su rol (empleado: su espacio; comercial: ventas y su espacio), sin entrar con su usuario
-    const viendoComo = owner?.es_demo && rol && verComo ? verComo : null
+    // «Ver lo que ve X»: lo que ve un trabajador con su rol (empleado: su espacio; comercial: ventas y su espacio), sin entrar con su usuario.
+    // En la cuenta demo (para enseñarlo) o el asesor en cualquier empresa (para revisar que tiene bien sus nóminas, documentos…)
+    const deEstaCuenta = verComo && (verComo.cuenta ? verComo.cuenta === owner?.id : owner?.es_demo)
+    const viendoComo = owner && rol && deEstaCuenta && (owner.es_demo || (isAdvisor && other)) ? verComo : null
     if (viendoComo && owner) {
       rol = viendoComo.rol
       miembro = {
         id: 'demo', cuenta_id: owner.id, user_id: me?.id ?? '', email: '', nombre: viendoComo.nombre, rol: viendoComo.rol,
-        permisos: {}, trabajador_id: viendoComo.id, fichaje: true, activo: true, invitado_por: null, created_at: '', updated_at: '',
+        permisos: {}, trabajador_id: viendoComo.id, fichaje: viendoComo.fichaje !== false, activo: true, invitado_por: null, created_at: '', updated_at: '',
         empresa: { id: owner.id, nombre: owner.nombre, email: owner.email, nombre_comercial: owner.nombre_comercial },
       }
     }
@@ -284,6 +301,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       puede: (p: Permiso) => puedeRol(rol, miembro?.permisos, p),
       sinAcceso: me?.role === 'member' && !other,
       viendoComo,
+      soloMirar: Boolean(viendoComo && !owner?.es_demo),
       verComoTrabajador,
       // En la vista demo, el usuario del trabajador; si no se sabe, ninguno (no enseñar lo de todo el equipo)
       soloDe: rol === 'comercial' ? (viendoComo ? viendoComo.userId || '00000000-0000-0000-0000-000000000000' : me?.id ?? null) : null,
