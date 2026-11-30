@@ -13,6 +13,9 @@
 html, body { background: var(--color-paper); color: var(--color-ink); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
 body { font-family: var(--font-sans); }
 input, textarea, select { font-size: 16px; }
+/* Chrome en Windows pinta la lista del <select> con los colores heredados: siempre oscuro sobre blanco */
+select { color-scheme: light; }
+select option, select optgroup { color: var(--color-ink); background-color: #fff; }
 
 /* iPhone: sin resaltado gris al tocar y sin rebote raro del fondo */
 * { -webkit-tap-highlight-color: transparent; }

@@ -53,6 +53,17 @@
   button {
     font: inherit;
   }
+  /* Chrome en Windows pinta la lista de un <select> con los colores de la página: si el desplegable está
+     dentro de un botón negro con texto blanco (p. ej. «4.º trimestre» en el Resumen), las opciones salían
+     blancas sobre blanco. Así la lista se ve siempre oscura sobre blanco, esté donde esté el desplegable. */
+  select {
+    color-scheme: light;
+  }
+  select option,
+  select optgroup {
+    color: var(--color-ink);
+    background-color: #fff;
+  }
 }
 
 @utility num {
