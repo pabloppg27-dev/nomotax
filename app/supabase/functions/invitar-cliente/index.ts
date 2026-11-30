@@ -262,7 +262,7 @@ function html(d: { nombre: string | null; email: string; password: string }) {
       </td></tr>
     </table>
     <table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0"><tr><td style="background:#111110;border-radius:999px">
-      <a href="${APP_URL}" style="display:inline-block;padding:14px 28px;font:600 15px Helvetica,Arial,sans-serif;color:#ffffff;text-decoration:none">Entrar en Business Hub →</a>
+      <a href="${APP_URL}" style="display:inline-block;padding:14px 28px;font:600 15px Helvetica,Arial,sans-serif;color:#ffffff;text-decoration:none">Entrar en Business Hub</a>
     </td></tr></table>
     <p style="margin:-6px 0 26px 0;font:14px/1.6 Helvetica,Arial,sans-serif;color:#6b6b66">📱 Tenla como app en tu móvil u ordenador: <a href="${GUIA_APP}" style="color:#111110;font-weight:600">así se hace, en 1 minuto</a>.</p>
     <p style="margin:0 0 16px 0;font-weight:600">Para empezar</p>

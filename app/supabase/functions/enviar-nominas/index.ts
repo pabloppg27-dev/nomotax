@@ -262,7 +262,7 @@ const PLANTILLAS = [
 	{
 		tipo: "nomina",
 		titulo: "Nóminas",
-		detalle: "El correo con el que enviarás cada nómina a tus trabajadores (con el PDF adjunto).",
+		detalle: "El correo con el que cada trabajador recibe su nómina (con el PDF adjunto) cuando se publican.",
 		colAsunto: "nomina_asunto",
 		colMensaje: "nomina_mensaje",
 		variables: [
@@ -283,7 +283,7 @@ const PLANTILLAS = [
 			asunto: "Tu nómina de {mes} · {empresa}",
 			mensaje: "Hola {trabajador}:\n\nTe adjuntamos tu nómina de {mes}. Si ves cualquier error o tienes alguna duda, responde a este correo y lo revisamos.\n\nUn saludo."
 		},
-		enUso: false
+		enUso: true
 	},
 	{
 		tipo: "presupuesto",
@@ -405,7 +405,7 @@ function htmlCorreoPlantilla(tipo, mensaje, v, diseno) {
 	const parrafos = tipo === "equipo" ? cuerpoEquipo(v, color) : mensaje.trim().split(/\n{2,}/).map((p) => `<p style="margin:0 0 14px 0">${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
 	const logo = diseno.logo ? `<td style="padding-right:14px" valign="middle"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:#ffffff;border-radius:10px;padding:6px 8px"><img src="${esc(diseno.logo)}" alt="" height="32" style="display:block;height:32px;width:auto;max-width:150px;border:0"></td></tr></table></td>` : "";
 	const contacto = [diseno.respuesta ? `<a href="mailto:${esc(diseno.respuesta)}" style="color:#111110;font-weight:600">${esc(diseno.respuesta)}</a>` : "", diseno.telefono ? `<a href="tel:${esc(diseno.telefono.replace(/[^\d+]/g, ""))}" style="color:#111110;font-weight:600">${esc(diseno.telefono)}</a>` : ""].filter(Boolean).join(" &nbsp;·&nbsp; ");
-	const boton = tipo === "acceso" ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0 8px 0"><tr><td style="background:${colorBoton};border-radius:999px"><a href="${APP_URL$1}" style="display:inline-block;padding:14px 28px;font:600 15px ${FONT$1};color:${textoSobre(colorBoton)};text-decoration:none">Entrar en el Área de clientes →</a></td></tr></table>${v.contrasena ? `<p style="margin:0 0 10px 0;font-size:13px;color:#6b6b66">Al entrar, cambia la contraseña en «Mi perfil».</p>` : ""}<p style="margin:0 0 16px 0;font-size:13px;color:#6b6b66">📱 Tenla como app en tu móvil u ordenador: <a href="${GUIA_APP}" style="color:#111110;font-weight:600">así se hace, en 1 minuto</a>.</p>` : tipo === "equipo" ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0 8px 0"><tr><td style="background:${colorBoton};border-radius:999px"><a href="${APP_URL$1}" style="display:inline-block;padding:14px 28px;font:600 15px ${FONT$1};color:${textoSobre(colorBoton)};text-decoration:none">Acceder a mi perfil →</a></td></tr></table>${v.contrasena ? `<p style="margin:0 0 16px 0;font-size:13px;color:#6b6b66">Por seguridad, cambia la contraseña la primera vez que accedas.</p>` : ""}` : "";
+	const boton = tipo === "acceso" ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0 8px 0"><tr><td style="background:${colorBoton};border-radius:999px"><a href="${APP_URL$1}" style="display:inline-block;padding:14px 28px;font:600 15px ${FONT$1};color:${textoSobre(colorBoton)};text-decoration:none">Entrar en el Área de clientes</a></td></tr></table>${v.contrasena ? `<p style="margin:0 0 10px 0;font-size:13px;color:#6b6b66">Al entrar, cambia la contraseña en «Mi perfil».</p>` : ""}<p style="margin:0 0 16px 0;font-size:13px;color:#6b6b66">📱 Tenla como app en tu móvil u ordenador: <a href="${GUIA_APP}" style="color:#111110;font-weight:600">así se hace, en 1 minuto</a>.</p>` : tipo === "equipo" ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0 8px 0"><tr><td style="background:${colorBoton};border-radius:999px"><a href="${APP_URL$1}" style="display:inline-block;padding:14px 28px;font:600 15px ${FONT$1};color:${textoSobre(colorBoton)};text-decoration:none">Acceder a mi perfil</a></td></tr></table>${v.contrasena ? `<p style="margin:0 0 16px 0;font-size:13px;color:#6b6b66">Por seguridad, cambia la contraseña la primera vez que accedas.</p>` : ""}` : "";
 	return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"></head><body style="margin:0;padding:0;background:#f7f7f5">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f7f7f5;padding:32px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:18px;overflow:hidden;border:1px solid #e7e7e2">

@@ -98,7 +98,7 @@ function html(d) {
       </td></tr>
     </table>
     <table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0"><tr><td style="background:#111110;border-radius:999px">
-      <a href="${APP_URL}" style="display:inline-block;padding:14px 28px;font:600 15px Helvetica,Arial,sans-serif;color:#ffffff;text-decoration:none">Entrar en el Área de clientes →</a>
+      <a href="${APP_URL}" style="display:inline-block;padding:14px 28px;font:600 15px Helvetica,Arial,sans-serif;color:#ffffff;text-decoration:none">Entrar en el Área de clientes</a>
     </td></tr></table>
     <p style="margin:0 0 16px 0;font-weight:600">Para empezar</p>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0">

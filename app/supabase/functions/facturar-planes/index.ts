@@ -162,7 +162,9 @@ function fecha(iso) {
 /** Líneas de la dirección. El país sale siempre, escrito en `idioma` (el de la factura; español por defecto) */
 function direccionCompleta(d, idioma = "es") {
 	const linea2 = [d.cp, d.ciudad].filter(Boolean).join(" ");
-	const linea3 = [d.provincia, paisEnIdioma(d.pais, idioma)].filter(Boolean).join(", ");
+	const plano = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+	const ciudad = plano(d.ciudad ?? "");
+	const linea3 = [Boolean(ciudad) && plano(d.provincia ?? "").split("/").some((p) => p.trim() === ciudad) ? null : d.provincia, paisEnIdioma(d.pais, idioma)].filter(Boolean).join(", ");
 	return [
 		d.direccion,
 		linea2,
@@ -372,10 +374,12 @@ const TEXTOS = {
 		transferencia: (i) => `Transferencia bancaria a ${i}`,
 		transferenciaCorta: "Transferencia",
 		refPago: (n) => `Indica ${n} en el concepto de la transferencia.`,
+		contravalor: "Contravalor en euros",
+		cambioBce: (f, c, m) => `Cambio BCE ${f}: 1€ = ${c} ${m}`,
 		pagina: (p, n) => `Página ${p} de ${n}`,
 		marcaPruebas: "DOCUMENTO DE PRUEBAS",
 		avisoPruebas: "Documento generado en modo pruebas: no válido como factura.",
-		hechoCon: "Creado con NomoTax · nomotax.io",
+		hechoCon: "Creado con NomoTax | nomotax.io",
 		archivoFactura: "Factura",
 		archivoPresupuesto: "Presupuesto"
 	},
@@ -410,10 +414,12 @@ const TEXTOS = {
 		transferencia: (i) => `Bank transfer to ${i}`,
 		transferenciaCorta: "Bank transfer",
 		refPago: (n) => `Please quote ${n} as the payment reference.`,
+		contravalor: "Euro equivalent",
+		cambioBce: (f, c, m) => `ECB rate ${f}: 1€ = ${c} ${m}`,
 		pagina: (p, n) => `Page ${p} of ${n}`,
 		marcaPruebas: "TEST DOCUMENT",
 		avisoPruebas: "Generated in test mode: not valid as an invoice.",
-		hechoCon: "Made with NomoTax · nomotax.io",
+		hechoCon: "Made with NomoTax | nomotax.io",
 		archivoFactura: "Invoice",
 		archivoPresupuesto: "Quote"
 	},
@@ -448,10 +454,12 @@ const TEXTOS = {
 		transferencia: (i) => `Bonifico bancario a ${i}`,
 		transferenciaCorta: "Bonifico bancario",
 		refPago: (n) => `Indicare ${n} nella causale del bonifico.`,
+		contravalor: "Controvalore in euro",
+		cambioBce: (f, c, m) => `Cambio BCE ${f}: 1€ = ${c} ${m}`,
 		pagina: (p, n) => `Pagina ${p} di ${n}`,
 		marcaPruebas: "DOCUMENTO DI PROVA",
 		avisoPruebas: "Generato in modalità di prova: non valido come fattura.",
-		hechoCon: "Creato con NomoTax · nomotax.io",
+		hechoCon: "Creato con NomoTax | nomotax.io",
 		archivoFactura: "Fattura",
 		archivoPresupuesto: "Preventivo"
 	},
@@ -486,10 +494,12 @@ const TEXTOS = {
 		transferencia: (i) => `Virement bancaire sur ${i}`,
 		transferenciaCorta: "Virement bancaire",
 		refPago: (n) => `Merci d’indiquer ${n} en référence du virement.`,
+		contravalor: "Contre-valeur en euros",
+		cambioBce: (f, c, m) => `Taux BCE ${f}: 1€ = ${c} ${m}`,
 		pagina: (p, n) => `Page ${p} sur ${n}`,
 		marcaPruebas: "DOCUMENT DE TEST",
 		avisoPruebas: "Généré en mode test : non valable comme facture.",
-		hechoCon: "Créé avec NomoTax · nomotax.io",
+		hechoCon: "Créé avec NomoTax | nomotax.io",
 		archivoFactura: "Facture",
 		archivoPresupuesto: "Devis"
 	},
@@ -524,10 +534,12 @@ const TEXTOS = {
 		transferencia: (i) => `Banküberweisung an ${i}`,
 		transferenciaCorta: "Banküberweisung",
 		refPago: (n) => `Bitte geben Sie ${n} als Verwendungszweck an.`,
+		contravalor: "Gegenwert in Euro",
+		cambioBce: (f, c, m) => `EZB-Kurs ${f}: 1€ = ${c} ${m}`,
 		pagina: (p, n) => `Seite ${p} von ${n}`,
 		marcaPruebas: "TESTDOKUMENT",
 		avisoPruebas: "Im Testmodus erstellt: keine gültige Rechnung.",
-		hechoCon: "Erstellt mit NomoTax · nomotax.io",
+		hechoCon: "Erstellt mit NomoTax | nomotax.io",
 		archivoFactura: "Rechnung",
 		archivoPresupuesto: "Angebot"
 	},
@@ -562,14 +574,268 @@ const TEXTOS = {
 		transferencia: (i) => `Transferência bancária para ${i}`,
 		transferenciaCorta: "Transferência bancária",
 		refPago: (n) => `Indique ${n} na referência da transferência.`,
+		contravalor: "Contravalor em euros",
+		cambioBce: (f, c, m) => `Taxa BCE ${f}: 1€ = ${c} ${m}`,
 		pagina: (p, n) => `Página ${p} de ${n}`,
 		marcaPruebas: "DOCUMENTO DE TESTE",
 		avisoPruebas: "Gerado em modo de teste: não válido como fatura.",
-		hechoCon: "Criado com NomoTax · nomotax.io",
+		hechoCon: "Criado com NomoTax | nomotax.io",
 		archivoFactura: "Fatura",
 		archivoPresupuesto: "Orcamento"
 	}
 };
+// src/lib/cuentasBancarias.ts
+/**
+* Cuentas bancarias de la empresa en varias monedas (supabase/cuentas-bancarias.sql) y factura en otra moneda.
+*
+* - Las cuentas viven en profiles.cuentas_bancarias (Configuración → «Cuentas bancarias»).
+*   La cuenta en euros por defecto se copia también en profiles.iban (correos, facturación automática…).
+* - En la factura se teclea en euros. Si sale en otra moneda (USD, GBP…), cada precio se convierte al
+*   cambio del BCE del día de la factura; la contabilidad sigue en euros con los importes tecleados.
+* - invoices.cuentas_cobro guarda una copia de las cuentas elegidas para esa factura.
+*
+* Sin nada del navegador: lo usan también las funciones del servidor (enviar-factura).
+*/
+/** Las que publica el BCE (las únicas que se pueden convertir al día) */
+const MONEDAS = [
+	{
+		codigo: "EUR",
+		nombre: "Euro",
+		formato: "iban"
+	},
+	{
+		codigo: "USD",
+		nombre: "Dólar estadounidense",
+		formato: "local",
+		local: "Routing number (ACH)",
+		ejemploLocal: "026073150"
+	},
+	{
+		codigo: "GBP",
+		nombre: "Libra esterlina",
+		formato: "local",
+		local: "Sort code",
+		ejemploLocal: "23-14-70"
+	},
+	{
+		codigo: "CHF",
+		nombre: "Franco suizo",
+		formato: "iban"
+	},
+	{
+		codigo: "CAD",
+		nombre: "Dólar canadiense",
+		formato: "local",
+		local: "Institution + transit",
+		ejemploLocal: "621-16001"
+	},
+	{
+		codigo: "AUD",
+		nombre: "Dólar australiano",
+		formato: "local",
+		local: "BSB",
+		ejemploLocal: "802-985"
+	},
+	{
+		codigo: "NZD",
+		nombre: "Dólar neozelandés",
+		formato: "local"
+	},
+	{
+		codigo: "MXN",
+		nombre: "Peso mexicano",
+		formato: "local",
+		local: "CLABE",
+		ejemploLocal: "002010077777777771"
+	},
+	{
+		codigo: "BRL",
+		nombre: "Real brasileño",
+		formato: "local"
+	},
+	{
+		codigo: "JPY",
+		nombre: "Yen japonés",
+		formato: "local"
+	},
+	{
+		codigo: "SEK",
+		nombre: "Corona sueca",
+		formato: "iban"
+	},
+	{
+		codigo: "NOK",
+		nombre: "Corona noruega",
+		formato: "iban"
+	},
+	{
+		codigo: "DKK",
+		nombre: "Corona danesa",
+		formato: "iban"
+	},
+	{
+		codigo: "PLN",
+		nombre: "Esloti polaco",
+		formato: "iban"
+	},
+	{
+		codigo: "CZK",
+		nombre: "Corona checa",
+		formato: "iban"
+	},
+	{
+		codigo: "HUF",
+		nombre: "Forinto húngaro",
+		formato: "iban"
+	},
+	{
+		codigo: "RON",
+		nombre: "Leu rumano",
+		formato: "iban"
+	},
+	{
+		codigo: "SGD",
+		nombre: "Dólar de Singapur",
+		formato: "local"
+	},
+	{
+		codigo: "HKD",
+		nombre: "Dólar de Hong Kong",
+		formato: "local"
+	},
+	{
+		codigo: "CNY",
+		nombre: "Yuan chino",
+		formato: "local"
+	},
+	{
+		codigo: "INR",
+		nombre: "Rupia india",
+		formato: "local",
+		local: "IFSC",
+		ejemploLocal: "HDFC0000001"
+	},
+	{
+		codigo: "ZAR",
+		nombre: "Rand sudafricano",
+		formato: "local"
+	},
+	{
+		codigo: "ILS",
+		nombre: "Séquel israelí",
+		formato: "iban"
+	},
+	{
+		codigo: "TRY",
+		nombre: "Lira turca",
+		formato: "iban"
+	}
+];
+const infoMoneda = (codigo) => MONEDAS.find((m) => m.codigo === (codigo ?? "").toUpperCase()) ?? {
+	codigo: (codigo ?? "EUR").toUpperCase(),
+	nombre: codigo ?? "",
+	formato: "iban"
+};
+const esEur = (moneda) => !moneda || moneda.toUpperCase() === "EUR";
+/** 1.234,56€ en euros; 1.234,56 USD en cualquier otra moneda */
+function dinero(n, moneda = "EUR") {
+	const e = eur$1(n);
+	return esEur(moneda) ? e : `${e.slice(0, -1)} ${moneda.toUpperCase()}`;
+}
+const ibanBonito = (iban) => iban.toUpperCase().replace(/\s+/g, "").replace(/(.{4})/g, "$1 ").trim();
+const ETIQUETAS = {
+	es: {
+		numero: "Nº de cuenta",
+		banco: "Banco",
+		titular: "Titular",
+		direccion: "Dirección del banco"
+	},
+	en: {
+		numero: "Account number",
+		banco: "Bank",
+		titular: "Beneficiary",
+		direccion: "Bank address"
+	},
+	it: {
+		numero: "Numero di conto",
+		banco: "Banca",
+		titular: "Beneficiario",
+		direccion: "Indirizzo della banca"
+	},
+	fr: {
+		numero: "N° de compte",
+		banco: "Banque",
+		titular: "Bénéficiaire",
+		direccion: "Adresse de la banque"
+	},
+	de: {
+		numero: "Kontonummer",
+		banco: "Bank",
+		titular: "Begünstigter",
+		direccion: "Adresse der Bank"
+	},
+	pt: {
+		numero: "Número da conta",
+		banco: "Banco",
+		titular: "Beneficiário",
+		direccion: "Morada do banco"
+	}
+};
+/**
+* Datos de la cuenta para la factura, en pares [etiqueta, valor]: los que hacen falta para pagar
+* (IBAN o número, código local y SWIFT) y los demás (banco, dirección, titular)
+*/
+function datosCuenta(c, idioma) {
+	const E = ETIQUETAS[idioma];
+	const m = infoMoneda(c.moneda);
+	const principales = [];
+	const otros = [];
+	if (c.iban?.trim()) principales.push(["IBAN", ibanBonito(c.iban)]);
+	if (c.numero?.trim()) principales.push([E.numero, c.numero.trim()]);
+	if (c.codigo_local?.trim()) principales.push([m.local ?? "Code", c.codigo_local.trim()]);
+	if (c.swift?.trim()) principales.push(["SWIFT/BIC", c.swift.trim().toUpperCase()]);
+	if (c.banco?.trim()) otros.push([E.banco, c.banco.trim()]);
+	if (c.direccion_banco?.trim()) otros.push([E.direccion, c.direccion_banco.trim()]);
+	if (c.titular?.trim()) otros.push([E.titular, c.titular.trim()]);
+	return {
+		principales,
+		otros
+	};
+}
+/** Precios pasados a la moneda de la factura (redondeados a céntimos) */
+const lineasEnMoneda = (lineas, tasa) => lineas.map((l) => ({
+	...l,
+	precio: round2(Number(l.precio) * tasa)
+}));
+/**
+* Importes tal como salen en la factura: en su moneda si no es en euros (con el cambio guardado),
+* o en euros. Los totales salen de las líneas ya convertidas, para que la factura cuadre en esa moneda.
+*/
+function importesFactura(d) {
+	const moneda = (d.moneda || "EUR").toUpperCase();
+	const tasa = Number(d.tipo_cambio) || 0;
+	const convertir = !esEur(moneda) && tasa > 0;
+	const lineas = convertir ? lineasEnMoneda(d.lineas ?? [], tasa) : d.lineas ?? [];
+	const totales = calcularTotales(lineas, Number(d.irpf_pct));
+	return {
+		moneda: convertir ? moneda : "EUR",
+		tasa: convertir ? tasa : 1,
+		convertida: convertir,
+		lineas,
+		totales
+	};
+}
+/** Cuentas que salen en la factura: las elegidas o, en las de antes, el IBAN del emisor */
+function cuentasDeFactura(d, emisor) {
+	if (Array.isArray(d.cuentas_cobro) && d.cuentas_cobro.length) return d.cuentas_cobro;
+	const iban = emisor?.iban?.trim();
+	return iban ? [{
+		id: "iban-emisor",
+		moneda: "EUR",
+		alias: "",
+		iban
+	}] : [];
+}
 // src/lib/pdfFactura.ts
 const INK = [
 	17,
@@ -702,7 +968,7 @@ async function construirPdf(tipo, d, emisor, marca, logo, modoPruebas = false) {
 	doc.setFont("helvetica", "normal");
 	doc.setFontSize(8.3);
 	doc.setTextColor(...MUTED);
-	const contacto = [emisor.email, emisor.telefono].filter(Boolean).join(" · ");
+	const contacto = [emisor.email, emisor.telefono].filter(Boolean).join(" | ");
 	for (const l of [
 		emisor.nif ? `${nifEmisor} ${emisor.nif}` : "",
 		...direccionCompleta(emisor, idioma),
@@ -717,8 +983,17 @@ async function construirPdf(tipo, d, emisor, marca, logo, modoPruebas = false) {
 	doc.setFontSize(19);
 	doc.setTextColor(...INK);
 	doc.text(d.numero || T.borrador, 192, 25.5, { align: "right" });
-	const t = calcularTotales(d.lineas, Number(d.irpf_pct));
-	const conPago = esFactura && Boolean(emisor.iban) && t.total > 0;
+	const imp = esFactura ? importesFactura(inv) : {
+		moneda: "EUR",
+		tasa: 1,
+		convertida: false,
+		lineas: d.lineas,
+		totales: calcularTotales(d.lineas, Number(d.irpf_pct))
+	};
+	const t = imp.totales;
+	const $ = (n) => dinero(n, imp.moneda);
+	const cuentas = esFactura ? cuentasDeFactura(inv, emisor) : [];
+	const conPago = esFactura && cuentas.length > 0 && t.total > 0;
 	let y = Math.max(yE, finLogo, 30) + 5;
 	const celdas = [[T.fecha, fecha(d.fecha)]];
 	if (esFactura && d.vencimiento) celdas.push([T.vencimiento, fecha(d.vencimiento)]);
@@ -750,10 +1025,7 @@ async function construirPdf(tipo, d, emisor, marca, logo, modoPruebas = false) {
 	doc.setTextColor(...MUTED);
 	for (const l of [
 		c.nif ? `${T.nif} ${c.nif}` : "",
-		direccionCompleta({
-			...c,
-			provincia: c.provincia === c.ciudad ? null : c.provincia
-		}, idioma).join(", "),
+		direccionCompleta(c, idioma).join(", "),
 		c.email ?? ""
 	]) {
 		if (!l) continue;
@@ -794,12 +1066,12 @@ async function construirPdf(tipo, d, emisor, marca, logo, modoPruebas = false) {
 			T.impuesto,
 			T.importe
 		].map((h) => h.toUpperCase())],
-		body: d.lineas.map((l) => [
+		body: imp.lineas.map((l) => [
 			l.concepto,
 			num(l.cantidad),
-			eur$1(l.precio),
+			$(l.precio),
 			`${num(l.iva)}%`,
-			eur$1(importeLinea(l))
+			$(importeLinea(l))
 		]),
 		theme: "plain",
 		styles: {
@@ -897,7 +1169,9 @@ async function construirPdf(tipo, d, emisor, marca, logo, modoPruebas = false) {
 	});
 	y = doc.lastAutoTable.finalY + 6;
 	const filasTot = 1 + t.desglose.length + (t.cuota_irpf ? 1 : 0);
-	if (y + filasTot * 5.6 + 16 > 271) {
+	const tEur = imp.convertida ? calcularTotales(d.lineas, Number(d.irpf_pct)) : null;
+	const altoEur = tEur ? 17 + (2 + tEur.desglose.length + (tEur.cuota_irpf ? 1 : 0)) * 4.4 : 0;
+	if (y + filasTot * 5.6 + 16 + altoEur > 271) {
 		doc.addPage();
 		y = 24;
 	}
@@ -913,9 +1187,9 @@ async function construirPdf(tipo, d, emisor, marca, logo, modoPruebas = false) {
 		y += 5.6;
 	};
 	y += 3;
-	fila(T.base, eur$1(t.base));
-	for (const r of t.desglose) fila(`${T.impuesto} ${num(r.tipo)}%${t.desglose.length > 1 ? ` (${T.sobreBase} ${eur$1(r.base)})` : ""}`, eur$1(r.cuota));
-	if (t.cuota_irpf) fila(`${T.retencion} ${num(Number(d.irpf_pct))}%`, eur$1(-t.cuota_irpf));
+	fila(T.base, $(t.base));
+	for (const r of t.desglose) fila(`${T.impuesto} ${num(r.tipo)}%${t.desglose.length > 1 ? ` (${T.sobreBase} ${$(r.base)})` : ""}`, $(r.cuota));
+	if (t.cuota_irpf) fila(`${T.retencion} ${num(Number(d.irpf_pct))}%`, $(-t.cuota_irpf));
 	y -= 1.5;
 	doc.setFillColor(...MARCA);
 	doc.roundedRect(114, y, 78, 12, 2.2, 2.2, "F");
@@ -924,19 +1198,48 @@ async function construirPdf(tipo, d, emisor, marca, logo, modoPruebas = false) {
 	doc.setFontSize(10);
 	doc.text(T.total, xl, y + 7.6);
 	doc.setFontSize(13);
-	doc.text(eur$1(t.total), xv, y + 7.8, { align: "right" });
-	y += 22;
+	doc.text($(t.total), xv, y + 7.8, { align: "right" });
+	y += 12;
+	if (tEur) {
+		const x0 = 114;
+		const ancho = 78;
+		const alto = altoEur - 4;
+		y += 3;
+		doc.setFillColor(247, 247, 245);
+		doc.roundedRect(x0, y, ancho, alto, 2.2, 2.2, "F");
+		etiqueta(T.contravalor, xl, y + 5.6);
+		doc.setFont("helvetica", "normal");
+		doc.setFontSize(7.3);
+		doc.setTextColor(...MUTED);
+		doc.text(T.cambioBce(fecha(inv.fecha_cambio ?? d.fecha), num(imp.tasa, 4), imp.moneda), xl, y + 9.6);
+		let ye = y + 15;
+		const filaEur = (label, valor, fuerte = false) => {
+			doc.setFont("helvetica", fuerte ? "bold" : "normal");
+			doc.setFontSize(8.3);
+			doc.setTextColor(...fuerte ? INK : MUTED);
+			doc.text(label, xl, ye);
+			doc.setTextColor(...INK);
+			doc.text(valor, xv, ye, { align: "right" });
+			ye += 4.4;
+		};
+		filaEur(T.base, eur$1(tEur.base));
+		for (const r of tEur.desglose) filaEur(`${T.impuesto} ${num(r.tipo)}%`, eur$1(r.cuota));
+		if (tEur.cuota_irpf) filaEur(`${T.retencion} ${num(Number(d.irpf_pct))}%`, eur$1(-tEur.cuota_irpf));
+		filaEur(T.total.charAt(0) + T.total.slice(1).toLowerCase(), eur$1(tEur.total), true);
+		y += alto;
+	}
+	y += 10;
 	const asegurarHueco = (alto) => {
 		if (y + alto > 271) {
 			doc.addPage();
 			y = 24;
 		}
 	};
-	if (conPago && emisor.iban) {
-		const moneda = (inv.moneda || "EUR").toUpperCase();
+	if (conPago) {
+		const ibanQr = cuentas.find((c) => esEur(c.moneda) && c.iban?.trim())?.iban;
 		let qr = null;
-		if (moneda === "EUR" && !borrador && d.numero) try {
-			qr = await (await import("npm:qrcode@^1.5.4")).toDataURL(payloadEpc(emisor.nombre || "", emisor.iban, t.total, d.numero), {
+		if (esEur(imp.moneda) && ibanQr && !borrador && d.numero) try {
+			qr = await (await import("npm:qrcode@^1.5.4")).toDataURL(payloadEpc(emisor.nombre || "", ibanQr, t.total, d.numero), {
 				errorCorrectionLevel: "M",
 				margin: 0,
 				width: 240
@@ -944,34 +1247,135 @@ async function construirPdf(tipo, d, emisor, marca, logo, modoPruebas = false) {
 		} catch {
 			qr = null;
 		}
-		const alto = qr ? 26 : 19;
-		asegurarHueco(alto);
-		doc.setDrawColor(...LINE);
-		doc.setLineWidth(.25);
-		doc.roundedRect(M, y, 174, alto, 2, 2, "S");
-		etiqueta(T.formaPago, 23, y + 6);
-		doc.setFont("helvetica", "normal");
-		doc.setFontSize(9.3);
-		doc.setTextColor(...INK);
-		doc.text(`${T.transferenciaCorta} · IBAN`, 23, y + 11.5);
-		const xIban = 23 + doc.getTextWidth(`${T.transferenciaCorta} · IBAN`) + 1.6;
-		doc.setFont("helvetica", "bold");
-		doc.text(emisor.iban.toUpperCase().replace(/\s+/g, " ").trim(), xIban, y + 11.5);
-		if (d.numero) {
+		if (cuentas.length === 1 && esEur(cuentas[0].moneda) && Boolean(cuentas[0].iban?.trim())) {
+			const iban = cuentas[0].iban;
+			const alto = qr ? 26 : 19;
+			asegurarHueco(alto);
+			doc.setDrawColor(...LINE);
+			doc.setLineWidth(.25);
+			doc.roundedRect(M, y, 174, alto, 2, 2, "S");
+			etiqueta(T.formaPago, 23, y + 6);
 			doc.setFont("helvetica", "normal");
-			doc.setFontSize(8.3);
-			doc.setTextColor(...MUTED);
-			doc.text(T.refPago(d.numero), 23, y + 16.2, { maxWidth: 134 });
+			doc.setFontSize(9.3);
+			doc.setTextColor(...INK);
+			doc.text(`${T.transferenciaCorta} | IBAN`, 23, y + 11.5);
+			const xIban = 23 + doc.getTextWidth(`${T.transferenciaCorta} | IBAN`) + 1.6;
+			doc.setFont("helvetica", "bold");
+			doc.text(iban.toUpperCase().replace(/\s+/g, " ").trim(), xIban, y + 11.5);
+			if (d.numero) {
+				doc.setFont("helvetica", "normal");
+				doc.setFontSize(8.3);
+				doc.setTextColor(...MUTED);
+				doc.text(T.refPago(d.numero), 23, y + 16.2, { maxWidth: 134 });
+			}
+			if (qr) doc.addImage(qr, "PNG", 169, y + 4, 18, 18, void 0, "FAST");
+			y += alto + 8;
+		} else {
+			const anchoCaja = 174;
+			const hueco = 10;
+			const porFila = cuentas.length > 1 ? 2 : 1;
+			const anchoCol = (162 - (qr ? 24 : 0) - (porFila - 1) * hueco) / porFila;
+			const columnas = cuentas.map((c) => {
+				const { principales, otros } = datosCuenta(c, idioma);
+				const banco = c.banco?.trim() || "";
+				const filas = [...principales.map(([k, v]) => ({
+					k,
+					v,
+					fuerte: true
+				})), ...otros.filter(([, v]) => v !== banco).map(([k, v]) => ({
+					k,
+					v,
+					fuerte: false
+				}))];
+				doc.setFont("helvetica", "normal");
+				doc.setFontSize(7.6);
+				const anchoEtiqueta = Math.min(34, Math.max(...filas.map((f) => doc.getTextWidth(f.k)), 10) + 4);
+				const partes = filas.map((f) => {
+					doc.setFont("helvetica", f.fuerte ? "bold" : "normal");
+					doc.setFontSize(f.fuerte ? 9 : 8.3);
+					const lineas = doc.splitTextToSize(f.v, anchoCol - anchoEtiqueta);
+					return {
+						...f,
+						lineas,
+						alto: lineas.length * (f.fuerte ? 4.1 : 3.8) + 1.4
+					};
+				});
+				return {
+					c,
+					banco,
+					anchoEtiqueta,
+					partes,
+					alto: 8.5 + partes.reduce((s, f) => s + f.alto, 0)
+				};
+			});
+			const filasCols = [];
+			for (let i = 0; i < columnas.length; i += porFila) filasCols.push(columnas.slice(i, i + porFila));
+			const altos = filasCols.map((f) => Math.max(...f.map((c) => c.alto)));
+			const cabecera = 11;
+			const pie = d.numero ? 9 : 2;
+			const alto = Math.max(qr ? 28 : 0, cabecera + altos.reduce((s, a) => s + a, 0) + (altos.length - 1) * 4 + pie);
+			asegurarHueco(alto);
+			doc.setDrawColor(...LINE);
+			doc.setLineWidth(.25);
+			doc.roundedRect(M, y, anchoCaja, alto, 2, 2, "S");
+			etiqueta(T.formaPago, 24, y + 6.5);
+			let yf = y + cabecera;
+			filasCols.forEach((fila, i) => {
+				fila.forEach((col, j) => {
+					const x = 24 + j * (anchoCol + hueco);
+					if (j > 0) {
+						doc.setDrawColor(...LINE);
+						doc.setLineWidth(.2);
+						doc.line(x - hueco / 2, yf - .5, x - hueco / 2, yf + altos[i] - 3);
+					}
+					doc.setFont("helvetica", "bold");
+					doc.setFontSize(7.5);
+					const codigo = col.c.moneda.toUpperCase();
+					const anchoPastilla = doc.getTextWidth(codigo) + 4;
+					doc.setFillColor(...INK);
+					doc.roundedRect(x, yf, anchoPastilla, 4.8, 1.2, 1.2, "F");
+					doc.setTextColor(...BLANCO);
+					doc.text(codigo, x + 2, yf + 3.4);
+					if (col.banco) {
+						doc.setFontSize(9);
+						doc.setTextColor(...INK);
+						doc.text(col.banco, x + anchoPastilla + 2.5, yf + 3.5, { maxWidth: anchoCol - anchoPastilla - 2.5 });
+					}
+					let yv = yf + 9.5;
+					for (const f of col.partes) {
+						doc.setFont("helvetica", "normal");
+						doc.setFontSize(7.6);
+						doc.setTextColor(...MUTED);
+						doc.text(f.k, x, yv);
+						doc.setFont("helvetica", f.fuerte ? "bold" : "normal");
+						doc.setFontSize(f.fuerte ? 9 : 8.3);
+						doc.setTextColor(...INK);
+						doc.text(f.lineas, x + col.anchoEtiqueta, yv, { lineHeightFactor: 1.25 });
+						yv += f.alto;
+					}
+				});
+				yf += altos[i] + 4;
+			});
+			if (d.numero) {
+				const yr = y + alto - 5;
+				doc.setDrawColor(...LINE);
+				doc.setLineWidth(.2);
+				doc.line(24, yr - 4.2, 186 - (qr ? 24 : 0), yr - 4.2);
+				doc.setFont("helvetica", "normal");
+				doc.setFontSize(8.3);
+				doc.setTextColor(...MUTED);
+				doc.text(T.refPago(d.numero), 24, yr);
+			}
+			if (qr) doc.addImage(qr, "PNG", 168, y + 5, 18, 18, void 0, "FAST");
+			y += alto + 8;
 		}
-		if (qr) doc.addImage(qr, "PNG", 169, y + 4, 18, 18, void 0, "FAST");
-		y += alto + 8;
 	}
 	const bloques = [];
 	if (rectificativa) {
 		const causa = CAUSAS_RECTIFICACION.find((c) => c.id === inv.causa_rectificacion);
 		bloques.push([
 			T.bloqueRectificativa,
-			T.rectifica(inv.rectifica_numero ?? "", inv.rectifica_fecha ? fecha(inv.rectifica_fecha) : null) + (causa ? ` ${T.causa}: ${causa.id} · ${causa.nombre}.` : "") + (inv.motivo_rectificacion ? ` ${T.motivo}: ${inv.motivo_rectificacion}` : ""),
+			T.rectifica(inv.rectifica_numero ?? "", inv.rectifica_fecha ? fecha(inv.rectifica_fecha) : null) + (causa ? ` ${T.causa}: ${causa.id} | ${causa.nombre}.` : "") + (inv.motivo_rectificacion ? ` ${T.motivo}: ${inv.motivo_rectificacion}` : ""),
 			false
 		]);
 	}
@@ -1021,7 +1425,7 @@ async function construirPdf(tipo, d, emisor, marca, logo, modoPruebas = false) {
 		doc.setFont("helvetica", "normal");
 		doc.setFontSize(7.3);
 		doc.setTextColor(...MUTED);
-		const pie = [emisor.nombre, emisor.nif ? `${nifEmisor} ${emisor.nif}` : null].filter(Boolean).join(" · ");
+		const pie = [emisor.nombre, emisor.nif ? `${nifEmisor} ${emisor.nif}` : null].filter(Boolean).join(" | ");
 		doc.text(pie, M, 286.5);
 		doc.text(T.pagina(p, paginas), 192, 286.5, { align: "right" });
 		if (pruebas && !borrador) doc.text(T.avisoPruebas, W / 2, 279, { align: "center" });
@@ -1304,7 +1708,7 @@ function htmlFactura(d) {
     ${d.iban ? `<p style="margin:14px 0 0 0;font-size:14px;color:#6b6b66">Pago por transferencia a <strong style="color:#111110">${esc(d.iban)}</strong>, indicando <strong style="color:#111110">${esc(d.numero)}</strong>. En el PDF tienes un código QR para pagar desde la app de tu banco.</p>` : ""}
 
     <table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0"><tr><td style="background:#111110;border-radius:999px">
-      <a href="${APP_URL}/gastos" style="display:inline-block;padding:14px 28px;font:600 15px Helvetica,Arial,sans-serif;color:#ffffff;text-decoration:none">Verla en Business Hub →</a>
+      <a href="${APP_URL}/gastos" style="display:inline-block;padding:14px 28px;font:600 15px Helvetica,Arial,sans-serif;color:#ffffff;text-decoration:none">Verla en Business Hub</a>
     </td></tr></table>
     <p style="margin:0 0 18px 0;font-size:14px;color:#6b6b66">Ya está guardada en tus Gastos, lista para tu contabilidad: no tienes que subirla.</p>
   </td></tr>
