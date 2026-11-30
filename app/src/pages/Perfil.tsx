@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useConfig } from '../components/Configuracion'
-import { ImageUp, KeyRound, Landmark, Palette, Trash2 } from 'lucide-react'
+import { AtSign, ImageUp, KeyRound, Landmark, Palette, Trash2 } from 'lucide-react'
 import { useAuth } from '../lib/auth'
 import { BUCKET, errorMessage, signedUrl, supabase } from '../lib/supabase'
 import { limpiarNif } from '../lib/format'
@@ -281,6 +281,7 @@ function PerfilEmpresa({ esMiembro, irA }: { esMiembro: boolean; irA?: (s: IdSec
           <ColorMarca ownerId={owner.id} actual={owner.color_marca ?? null} onGuardado={refresh} />
 
           {esMiembro && <TuUsuario />}
+          {!viewingOther && <EmailAcceso />}
           {!viewingOther && <CambiarClave destacar={nuevaClave} email={me?.email ?? ''} />}
         </div>
       </div>
@@ -403,6 +404,66 @@ function CambiarClave({ destacar, email }: { destacar: boolean; email: string })
   )
 }
 
+/** Cambiar el email con el que se entra: pide la contraseña actual y avisa al email antiguo y al nuevo
+ *  (función invitar-cliente con { mi_email }). */
+function EmailAcceso() {
+  const { me, refresh } = useAuth()
+  const [abierto, setAbierto] = useState(false)
+  const [email, setEmail] = useState('')
+  const [clave, setClave] = useState('')
+  const [guardando, setGuardando] = useState(false)
+  if (!me?.email || me.email.endsWith('@sin-acceso.nomotax.io')) return null
+
+  const guardar = async (e: FormEvent) => {
+    e.preventDefault()
+    setGuardando(true)
+    const { data, error } = await supabase.functions.invoke('invitar-cliente', {
+      body: { mi_email: true, email: email.trim().toLowerCase(), clave },
+    })
+    setGuardando(false)
+    if (error) return notify(await errorMessage(error), 'error')
+    if (!data?.email) return notify('No se ha podido cambiar el email. Inténtalo más tarde.', 'error')
+    await supabase.auth.refreshSession()
+    await refresh()
+    setAbierto(false)
+    setEmail('')
+    setClave('')
+    notify(`Email cambiado. A partir de ahora entras con ${data.email}`)
+  }
+
+  return (
+    <Card className="p-5">
+      <h2 className="mb-1 flex items-center gap-2 font-semibold">
+        <AtSign className="size-4" /> Email de acceso
+      </h2>
+      <p className="mb-4 break-all text-sm text-muted">Entras con {me.email}</p>
+      {abierto ? (
+        <form onSubmit={guardar} className="space-y-3">
+          <Field label="Email nuevo">
+            <Input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} autoFocus />
+          </Field>
+          <Field label="Tu contraseña actual">
+            <Input type="password" required autoComplete="current-password" value={clave} onChange={(e) => setClave(e.target.value)} />
+          </Field>
+          <p className="text-sm text-muted">Te avisamos en los dos emails. La contraseña no cambia.</p>
+          <div className="flex gap-2">
+            <Button type="submit" variant="secondary" size="sm" loading={guardando} disabled={!email.trim() || !clave}>
+              Cambiar email
+            </Button>
+            <Button type="button" variant="ghost" size="sm" onClick={() => setAbierto(false)}>
+              Cancelar
+            </Button>
+          </div>
+        </form>
+      ) : (
+        <Button variant="secondary" size="sm" onClick={() => setAbierto(true)}>
+          Cambiar email
+        </Button>
+      )}
+    </Card>
+  )
+}
+
 /** Perfil de quien entra como miembro de una empresa sin poder tocar sus datos */
 function MiCuenta() {
   const { me, accesos } = useAuth()
@@ -426,7 +487,8 @@ function MiCuenta() {
             </div>
           </Card>
         </div>
-        <div>
+        <div className="space-y-6">
+          <EmailAcceso />
           <CambiarClave destacar={nuevaClave} email={me?.email ?? ''} />
         </div>
       </div>

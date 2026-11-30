@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowRight, Building2, CheckCircle2, Copy, Link2, Plus, Scale, Search, Send, Sparkles, Users, X, type LucideIcon } from 'lucide-react'
+import { ArrowRight, AtSign, Building2, CheckCircle2, Copy, Link2, Plus, Scale, Search, Send, Sparkles, Users, X, type LucideIcon } from 'lucide-react'
 import { useAuth } from '../../lib/auth'
 import { errorMessage, supabase } from '../../lib/supabase'
 import { eur, fecha } from '../../lib/format'
@@ -21,6 +21,7 @@ export default function ClientesAsesor() {
   const [q, setQ] = useState('')
   const [alta, setAlta] = useState(false)
   const [reenviar, setReenviar] = useState<Fila | null>(null)
+  const [cambiarEmail, setCambiarEmail] = useState<Fila | null>(null)
   const [otraCuenta, setOtraCuenta] = useState<Fila | null>(null)
   const [editarPlan, setEditarPlan] = useState<Fila | null>(null)
   const [editarFiscal, setEditarFiscal] = useState<Fila | null>(null)
@@ -163,6 +164,16 @@ export default function ClientesAsesor() {
                               type="button"
                               onClick={(e) => {
                                 e.stopPropagation()
+                                setCambiarEmail(c)
+                              }}
+                              className="inline-flex items-center gap-1 text-muted underline-offset-2 hover:text-ink hover:underline"
+                            >
+                              <AtSign className="size-3" /> Cambiar email
+                            </button>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation()
                                 setOtraCuenta(c)
                               }}
                               className="inline-flex items-center gap-1 text-muted underline-offset-2 hover:text-ink hover:underline"
@@ -232,6 +243,7 @@ export default function ClientesAsesor() {
           onClose={() => setAcciones(null)}
           onEntrar={() => entrar(acciones.id)}
           onReenviar={() => setReenviar(acciones)}
+          onEmail={() => setCambiarEmail(acciones)}
           onOtra={() => setOtraCuenta(acciones)}
           onPlan={() => setEditarPlan(acciones)}
           onFiscal={() => setEditarFiscal(acciones)}
@@ -240,6 +252,7 @@ export default function ClientesAsesor() {
 
       <AltaCliente open={alta} onClose={() => setAlta(false)} onCreated={cargar} />
       <ReenviarAcceso cliente={reenviar} onClose={() => setReenviar(null)} onDone={cargar} />
+      <CambiarEmail cliente={cambiarEmail} onClose={() => setCambiarEmail(null)} onDone={cargar} />
       <OtraCuenta titular={otraCuenta} onClose={() => setOtraCuenta(null)} onCreated={cargar} />
       <EditorPlan perfil={editarPlan} onClose={() => setEditarPlan(null)} onGuardado={cargar} />
       <EditorFiscal perfil={editarFiscal} onClose={() => setEditarFiscal(null)} onGuardado={cargar} />
@@ -254,6 +267,7 @@ function AccionesCliente({
   onClose,
   onEntrar,
   onReenviar,
+  onEmail,
   onOtra,
   onPlan,
   onFiscal,
@@ -263,6 +277,7 @@ function AccionesCliente({
   onClose: () => void
   onEntrar: () => void
   onReenviar: () => void
+  onEmail: () => void
   onOtra: () => void
   onPlan: () => void
   onFiscal: () => void
@@ -273,6 +288,7 @@ function AccionesCliente({
   }
   const opciones: { icon: LucideIcon; label: string; detalle: string; accion: () => void; si: boolean }[] = [
     { icon: Send, label: 'Reenviar acceso', detalle: 'Nueva contraseña provisional por email', accion: onReenviar, si: !titular },
+    { icon: AtSign, label: 'Cambiar email', detalle: c.email ?? 'Email con el que entra', accion: onEmail, si: !titular },
     { icon: Building2, label: 'Otra empresa o actividad', detalle: 'Su SL, su actividad de autónomo…', accion: onOtra, si: !titular },
     { icon: Sparkles, label: c.plan ? 'Editar plan' : 'Asignar plan', detalle: cuotaCliente(c)?.texto ?? 'Sin plan todavía', accion: onPlan, si: true },
     { icon: Scale, label: 'Régimen fiscal', detalle: etiquetasFiscal(c.fiscal).join(' · ') || (c.fiscal ? 'Régimen general' : 'Sin indicar'), accion: onFiscal, si: true },
@@ -583,6 +599,91 @@ function ReenviarAcceso({ cliente, onClose, onDone }: { cliente: Profile | null;
           </p>
           <p className="text-muted">Su contraseña actual dejará de funcionar.</p>
         </div>
+      )}
+    </Modal>
+  )
+}
+
+/** Corrige el email con el que entra un cliente (y el de su ficha y sus cuentas vinculadas). */
+function CambiarEmail({ cliente, onClose, onDone }: { cliente: Profile | null; onClose: () => void; onDone: () => void }) {
+  const [email, setEmail] = useState('')
+  const [enviarAcceso, setEnviarAcceso] = useState(true)
+  const [enviando, setEnviando] = useState(false)
+  const [resultado, setResultado] = useState<Acceso | null>(null)
+
+  useEffect(() => {
+    setEmail(cliente?.email ?? '')
+    setEnviarAcceso(true)
+    setResultado(null)
+  }, [cliente])
+
+  const cerrar = () => {
+    setResultado(null)
+    onClose()
+  }
+
+  const guardar = async (e: FormEvent) => {
+    e.preventDefault()
+    if (!cliente) return
+    const nuevo = email.trim().toLowerCase()
+    if (nuevo === (cliente.email ?? '').toLowerCase()) return notify('Es el mismo email', 'error')
+    setEnviando(true)
+    const { data, error } = await supabase.functions.invoke('invitar-cliente', {
+      body: { cambiar_email: cliente.id, email: nuevo, enviar_acceso: enviarAcceso },
+    })
+    setEnviando(false)
+    if (error) return notify(await errorMessage(error), 'error')
+    if (!data?.email) return notify('La función de Supabase no está actualizada: falta publicar invitar-cliente con «Cambiar email».', 'error')
+    onDone()
+    if (data.password) return setResultado({ email: data.email, password: data.password, bienvenida: data.bienvenida ?? 'error' })
+    notify(`Email cambiado a ${data.email}`)
+    cerrar()
+  }
+
+  const nombre = cliente?.nombre || cliente?.email || 'este cliente'
+
+  return (
+    <Modal
+      open={!!cliente}
+      onClose={cerrar}
+      title={resultado ? 'Email cambiado' : 'Cambiar email'}
+      footer={
+        resultado ? (
+          <Button onClick={cerrar}>Hecho</Button>
+        ) : (
+          <>
+            <Button variant="secondary" onClick={cerrar}>
+              Cancelar
+            </Button>
+            <Button type="submit" form="cambiar-email" loading={enviando} disabled={!email.trim()}>
+              Cambiar email
+            </Button>
+          </>
+        )
+      }
+    >
+      {resultado ? (
+        <MensajeAcceso
+          resultado={resultado}
+          nombre={cliente?.nombre ?? ''}
+          aviso="El email y la contraseña nueva ya están activos, pero el correo no se ha podido enviar. Mándale este mensaje tú."
+        />
+      ) : (
+        <form id="cambiar-email" onSubmit={guardar} className="space-y-4 text-[15px]">
+          <p>
+            Email con el que entra <strong>{nombre}</strong>. Se cambia también en su ficha y en sus otras empresas.
+          </p>
+          <Field label="Email nuevo">
+            <Input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoFocus />
+          </Field>
+          <label className="flex items-start gap-2">
+            <input type="checkbox" checked={enviarAcceso} onChange={(e) => setEnviarAcceso(e.target.checked)} className="mt-1 size-4 accent-ink" />
+            <span>
+              Enviarle el acceso al email nuevo
+              <span className="block text-sm text-muted">Contraseña provisional nueva + correo de bienvenida desde info@nomotax.io. La actual deja de funcionar.</span>
+            </span>
+          </label>
+        </form>
       )}
     </Modal>
   )

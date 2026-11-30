@@ -33,7 +33,7 @@ export const SECCIONES_CONFIG: SeccionConfig[] = [
     permiso: null,
     label: ({ viewingOther, rol, puede }) => (viewingOther ? 'Perfil del cliente' : esMiembroSinEmpresa(rol, puede) ? 'Mi perfil' : 'Perfil'),
     detalle: ({ rol, puede }) =>
-      esMiembroSinEmpresa(rol, puede) ? 'Tu nombre, tu contraseña y tus accesos' : 'Datos fiscales, logo, facturación y contraseña',
+      esMiembroSinEmpresa(rol, puede) ? 'Tu nombre, tu email, tu contraseña y tus accesos' : 'Datos fiscales, logo, facturación, email y contraseña',
   },
   {
     id: 'bancos',

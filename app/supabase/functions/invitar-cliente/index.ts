@@ -3,6 +3,8 @@
 //                      { reenviar: <id del cliente> }          → contraseña nueva + correo de bienvenida
 //                      { titular: <id del cliente>, nombre, nif? } → otra empresa o actividad del mismo cliente
 //                        (cuenta vinculada sin login propio: entra con el email del titular; supabase/cuentas-titular.sql)
+//                      { cambiar_email: <id del cliente>, email, enviar_acceso? } → el asesor corrige el email de acceso
+//                      { mi_email: true, email, clave }        → el propio usuario cambia su email (con su contraseña)
 // Devuelve una contraseña provisional para entregar al cliente
 // (luego la cambia en "Mi perfil").
 
@@ -77,14 +79,55 @@ Deno.serve(async (req) => {
   const { data: userData } = await asUser.auth.getUser(authHeader.replace(/^Bearer\s+/i, ""));
   if (!userData?.user) return json({ error: "Sesión no válida" }, 401);
 
-  const { data: me } = await asUser.from("profiles").select("role").eq("id", userData.user.id).single();
-  if (me?.role !== "advisor") return json({ error: "Solo el asesor puede dar de alta clientes" }, 403);
-
-  let body: { email?: string; nombre?: string; nif?: string; bienvenida?: boolean; reenviar?: string; titular?: string };
+  let body: {
+    email?: string; nombre?: string; nif?: string; bienvenida?: boolean; reenviar?: string; titular?: string;
+    cambiar_email?: string; enviar_acceso?: boolean; mi_email?: boolean; clave?: string;
+  };
   try {
     body = await req.json();
   } catch {
     return json({ error: "Petición no válida" }, 400);
+  }
+
+  // El propio usuario cambia su email de acceso (Configuración → Perfil): pide su contraseña actual
+  // y avisa al email antiguo y al nuevo.
+  if (body.mi_email) {
+    const nuevo = emailValido(body.email);
+    if (!nuevo) return json({ error: "Email no válido" }, 400);
+    const antiguo = userData.user.email ?? "";
+    if (nuevo === antiguo.toLowerCase()) return json({ error: "Ese ya es tu email" }, 400);
+    if (!body.clave) return json({ error: "Escribe tu contraseña actual" }, 400);
+    const comprobar = createClient(url, clavePublica(req), { auth: { autoRefreshToken: false, persistSession: false } });
+    const { error: eClave } = await comprobar.auth.signInWithPassword({ email: antiguo, password: body.clave });
+    if (eClave) return json({ error: "La contraseña no es correcta" }, 400);
+    const admin = createClient(url, claveSecreta(), { auth: { autoRefreshToken: false, persistSession: false } });
+    const r = await cambiarEmail(admin, userData.user.id, nuevo);
+    if (r) return json({ error: r }, 400);
+    const { data: p } = await admin.from("profiles").select("nombre").eq("id", userData.user.id).single();
+    await avisarCambio(antiguo, nuevo, p?.nombre ?? null);
+    return json({ email: nuevo });
+  }
+
+  const { data: me } = await asUser.from("profiles").select("role").eq("id", userData.user.id).single();
+  if (me?.role !== "advisor") return json({ error: "Solo el asesor puede dar de alta clientes" }, 403);
+
+  // El asesor corrige el email de acceso de un cliente (y, si quiere, le reenvía el acceso al nuevo)
+  if (body.cambiar_email) {
+    const nuevo = emailValido(body.email);
+    if (!nuevo) return json({ error: "Email no válido" }, 400);
+    const admin = createClient(url, claveSecreta(), { auth: { autoRefreshToken: false, persistSession: false } });
+    const { data: perfil } = await admin.from("profiles").select("*").eq("id", body.cambiar_email).single();
+    if (!perfil || perfil.role !== "client") return json({ error: "Cliente no encontrado" }, 404);
+    if (perfil.titular_id) return json({ error: "Esta cuenta entra con el email de su titular: cámbialo en el titular" }, 400);
+    const r = await cambiarEmail(admin, perfil.id, nuevo);
+    if (r) return json({ error: r }, 400);
+    if (!body.enviar_acceso) return json({ id: perfil.id, email: nuevo, bienvenida: "no" });
+    const nueva = passwordProvisional();
+    const { error: e1 } = await admin.auth.admin.updateUserById(perfil.id, { password: nueva });
+    if (e1) return json({ error: "Email cambiado, pero no se ha podido crear la contraseña nueva" }, 500);
+    const b = await enviarBienvenida(nuevo, perfil.nombre, nueva);
+    if (b === "enviada") await admin.from("profiles").update({ bienvenida_enviada_at: new Date().toISOString() }).eq("id", perfil.id);
+    return json({ id: perfil.id, email: nuevo, password: nueva, bienvenida: b });
   }
 
   // Reenviar el acceso a un cliente que ya existe: contraseña nueva + correo de bienvenida
@@ -173,6 +216,70 @@ Deno.serve(async (req) => {
 
   return json({ id: created.user.id, email, password, bienvenida });
 });
+
+function emailValido(e?: string): string | null {
+  const v = e?.trim().toLowerCase();
+  return v && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? v : null;
+}
+
+/** Cambia el email de acceso y lo copia en su ficha, sus cuentas vinculadas y sus filas de miembro.
+ *  Devuelve el error para el usuario, o null si ha ido bien. */
+// deno-lint-ignore no-explicit-any
+async function cambiarEmail(admin: any, id: string, nuevo: string): Promise<string | null> {
+  const { data: u } = await admin.auth.admin.getUserById(id);
+  if (u?.user?.email?.endsWith("@sin-acceso.nomotax.io")) return "Esta cuenta no tiene acceso propio";
+  const { error } = await admin.auth.admin.updateUserById(id, { email: nuevo, email_confirm: true });
+  if (error) {
+    const m = error.message?.toLowerCase() ?? "";
+    return m.includes("already") || m.includes("registered") || m.includes("exists")
+      ? "Ya existe un usuario con ese email"
+      : "No se ha podido cambiar el email";
+  }
+  await admin.from("profiles").update({ email: nuevo }).or(`id.eq.${id},titular_id.eq.${id}`);
+  await admin.from("miembros").update({ email: nuevo }).eq("user_id", id);
+  return null;
+}
+
+/** Aviso de cambio de email al antiguo y al nuevo (si el antiguo no lo pidió, que lo sepa). */
+async function avisarCambio(antiguo: string, nuevo: string, nombre: string | null) {
+  const pass = Deno.env.get("SMTP_PASSWORD");
+  if (!pass) return;
+  const t = nodemailer.createTransport({
+    host: Deno.env.get("SMTP_HOST") ?? "smtp.hostinger.com",
+    port: 465,
+    secure: true,
+    auth: { user: Deno.env.get("SMTP_USER") ?? "info@nomotax.io", pass },
+  });
+  const hola = `Hola${nombre ? " " + nombre : ""},`;
+  const texto = [
+    hola, "",
+    `El email con el que entras en NomoTax Business Hub ha cambiado de ${antiguo} a ${nuevo}.`,
+    "Tu contraseña es la misma.", "",
+    "Si no has sido tú, escríbenos enseguida a info@nomotax.io o por WhatsApp " + TELEFONO + ".", "",
+    "NomoTax",
+  ].join("\n");
+  const cuerpo = `<!doctype html><html><body style="margin:0;padding:32px 12px;background:#f7f7f5">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;margin:0 auto;background:#fff;border:1px solid #e7e7e2;border-radius:18px">
+<tr><td style="padding:28px 30px;font:15px/1.6 Helvetica,Arial,sans-serif;color:#111110">
+<p style="margin:0 0 14px 0">${esc(hola)}</p>
+<p style="margin:0 0 14px 0">El email con el que entras en NomoTax Business Hub ha cambiado:</p>
+<p style="margin:0 0 14px 0;background:#f7f7f5;border-radius:12px;padding:14px 16px"><span style="color:#6b6b66">Antes:</span> ${esc(antiguo)}<br><span style="color:#6b6b66">Ahora:</span> <strong>${esc(nuevo)}</strong></p>
+<p style="margin:0 0 14px 0">Tu contraseña es la misma.</p>
+<p style="margin:0;color:#6b6b66">Si no has sido tú, escríbenos enseguida a <a href="mailto:info@nomotax.io" style="color:#111110">info@nomotax.io</a> o por <a href="${WHATSAPP}" style="color:#111110">WhatsApp</a>.</p>
+</td></tr></table></body></html>`;
+  try {
+    await t.sendMail({
+      from: '"NomoTax" <info@nomotax.io>',
+      to: [antiguo, nuevo],
+      bcc: "pablo@nomotax.io",
+      subject: "Has cambiado tu email de acceso a NomoTax",
+      html: cuerpo,
+      text: texto,
+    });
+  } catch (e) {
+    console.error("Aviso cambio de email", e);
+  }
+}
 
 /** Envía la bienvenida desde info@nomotax.io (SMTP de Hostinger). Secreto necesario: SMTP_PASSWORD */
 async function enviarBienvenida(email: string, nombre: string | null, password: string): Promise<"enviada" | "error"> {
