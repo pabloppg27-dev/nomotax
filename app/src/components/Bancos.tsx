@@ -1,8 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { CheckCircle2, FileSpreadsheet, FileText, Landmark, Trash2, Upload, X } from 'lucide-react'
-import { BUCKET, errorMessage, supabase } from '../lib/supabase'
+import { BUCKET, abrirDocumento, errorMessage, supabase } from '../lib/supabase'
 import { nuevoId } from '../lib/id'
-import { verDocumento } from '../lib/visor'
 import { fecha, MESES_CORTOS } from '../lib/format'
 import {
   ACCEPT_EXTRACTO,
@@ -31,19 +30,11 @@ async function subirExtracto(ownerId: string, file: File): Promise<{ path: strin
 
 const FORMATO: Record<ExtractoBancario['formato'], string> = { pdf: 'PDF', csv: 'CSV', excel: 'Excel' }
 
-/** Abre el PDF en otra pestaña; el CSV o Excel se descarga con su nombre original */
-async function abrirExtracto(e: ExtractoBancario) {
-  const w = e.formato === 'pdf' ? window.open('', '_blank') : null
-  const { data } = await supabase.storage
-    .from(BUCKET)
-    .createSignedUrl(e.file_path, 300, e.formato === 'pdf' ? undefined : { download: e.nombre_archivo || true })
-  if (!data?.signedUrl) {
-    w?.close()
-    return notify(t('No se ha podido abrir el extracto'), 'error')
-  }
-  if (w) w.location.href = data.signedUrl
-  else if (e.formato === 'pdf') verDocumento(data.signedUrl, e.nombre_archivo || t('Extracto'), 'pdf')
-  else window.location.href = data.signedUrl
+/** Abre el extracto en el visor de la app: el PDF se ve; el CSV o Excel se descarga con su nombre original */
+function abrirExtracto(e: ExtractoBancario) {
+  const ext = e.file_path.split('.').pop() || e.formato
+  const nombre = e.nombre_archivo || `${t('Extracto')}.${ext}`
+  abrirDocumento(e.file_path, nombre)
 }
 
 /* ----------------------------------------------------------- Subir extracto */

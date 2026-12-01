@@ -17,6 +17,16 @@ export interface Almacen {
 const limpio = (s: string) => s.replace(/[\\/:*?"<>|#%{}^~[\]`]/g, '-').trim() || 'Sin nombre'
 const ordenar = (a: Archivo[]) => a.sort((x, y) => y.fecha - x.fecha)
 function abrirUrl(url: string) { const w = window.open(url, '_blank'); if (!w) location.href = url }
+// Archivo de la nube: se descarga aquí y se abre como copia local (blob:), sin enseñar el enlace de Supabase.
+// La pestaña se abre antes de descargar, para que el navegador no la bloquee.
+async function abrirDescargado(cargar: () => Promise<Blob>) {
+  const w = window.open('', '_blank')
+  try {
+    const url = URL.createObjectURL(await cargar())
+    if (w) w.location.href = url; else location.href = url
+    setTimeout(() => URL.revokeObjectURL(url), 10 * 60_000)
+  } catch (e) { w?.close(); throw e }
+}
 function nombreLibre(existe: (n: string) => boolean, nombre: string) {
   let n = nombre; let i = 1
   while (existe(n)) { const p = nombre.lastIndexOf('.'); n = p > 0 ? `${nombre.slice(0, p)} (${++i})${nombre.slice(p)}` : `${nombre} (${++i})` }
@@ -85,10 +95,10 @@ const almacenNube: Almacen = {
         if (!o.id) { if (recursivo) await recorrer(clave, rel ? `${rel}/${dec(o.name)}` : dec(o.name)); continue }
         if (o.name === '.vacio') continue
         out.push({ nombre: dec(o.name), ruta: rel, fecha: new Date(o.created_at ?? 0).getTime(),
-          abrir: async () => {
-            const { data: u, error: e } = await supabase.storage.from(BUCKET).createSignedUrl(clave, 300)
-            if (e) throw e; abrirUrl(u.signedUrl)
-          },
+          abrir: () => abrirDescargado(async () => {
+            const { data: b, error: e } = await supabase.storage.from(BUCKET).download(clave)
+            if (e) throw e; return b
+          }),
           borrar: async () => { const { error: e } = await supabase.storage.from(BUCKET).remove([clave]); if (e) throw e } })
       }
     }

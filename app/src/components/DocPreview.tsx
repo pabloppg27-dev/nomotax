@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { ExternalLink, FileText } from 'lucide-react'
-import { signedUrl } from '../lib/supabase'
+import { FileText, Maximize2 } from 'lucide-react'
+import { abrirDocumento, signedUrl } from '../lib/supabase'
 import { Spinner } from './ui'
 import { t } from '../lib/i18n'
 
@@ -40,10 +40,10 @@ export default function DocPreview({ path }: { path: string | null }) {
   }
   const esPdf = path.toLowerCase().endsWith('.pdf')
   // En el móvil (iPhone sobre todo) un PDF incrustado no respeta el ancho y se sale de la pantalla:
-  // se muestra una tarjeta que lo abre a pantalla completa.
+  // se muestra una tarjeta que lo abre a pantalla completa en el visor de la app.
   if (esPdf && movil) {
     return (
-      <a href={url} target="_blank" rel="noreferrer" className="flex items-center gap-3 rounded-xl border border-line bg-paper p-4 active:bg-ink/5">
+      <button onClick={() => abrirDocumento(path)} className="flex w-full items-center gap-3 rounded-xl border border-line bg-paper p-4 text-left active:bg-ink/5">
         <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-white">
           <FileText className="size-5" />
         </span>
@@ -51,8 +51,8 @@ export default function DocPreview({ path }: { path: string | null }) {
           <span className="block font-medium">{t('Ver la factura')}</span>
           <span className="block text-sm text-muted">{t('PDF · se abre a pantalla completa')}</span>
         </span>
-        <ExternalLink className="size-4 text-muted" />
-      </a>
+        <Maximize2 className="size-4 text-muted" />
+      </button>
     )
   }
   return (
@@ -64,14 +64,9 @@ export default function DocPreview({ path }: { path: string | null }) {
           <img src={url} alt={t('Documento')} className="h-full max-h-[45vh] w-full object-contain md:max-h-[70vh]" />
         )}
       </div>
-      <a
-        href={url}
-        target="_blank"
-        rel="noreferrer"
-        className="mt-2 inline-flex items-center gap-1 self-start text-sm text-muted hover:text-ink"
-      >
-        <ExternalLink className="size-3.5" /> {t('Abrir en otra pestaña')}
-      </a>
+      <button onClick={() => abrirDocumento(path)} className="mt-2 inline-flex items-center gap-1 self-start text-sm text-muted hover:text-ink">
+        <Maximize2 className="size-3.5" /> {t('Ver a pantalla completa')}
+      </button>
     </div>
   )
 }

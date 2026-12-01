@@ -55,20 +55,23 @@ export async function signedUrl(path: string, seconds = 600): Promise<string | n
   return data?.signedUrl ?? null
 }
 
-/**
- * Abre un archivo privado en otra pestaña (la ventana se abre ya, para que Safari no la bloquee).
- * Si no se puede abrir otra pestaña (app de Mac, ventanas emergentes bloqueadas), se ve en el visor
- * de la app, que se cierra: nunca se navega fuera de la app (antes se quedaba el documento sin forma de volver).
- */
-export async function abrirDocumento(path: string, nombre = path.split('/').pop() || 'Documento') {
-  const w = window.open('', '_blank')
-  const url = await signedUrl(path, 900)
-  if (!url) {
-    w?.close()
-    return
+/** Descarga un archivo privado (o uno de la demo) a la app, sin pasar por un enlace visible */
+export async function descargarArchivo(path: string): Promise<Blob | null> {
+  if (path.startsWith('demo-docs/')) {
+    const r = await fetch(import.meta.env.BASE_URL + path)
+    // Si no existe, el servidor devuelve la página de la app (HTML), no un error
+    return r.ok && !r.headers.get('content-type')?.includes('text/html') ? r.blob() : null
   }
-  if (w) w.location.href = url
-  else verDocumento(url, nombre, tipoDocumento(path))
+  const { data } = await supabase.storage.from(BUCKET).download(path)
+  return data ?? null
+}
+
+/**
+ * Abre un archivo privado en el visor de la app (con «Descargar» o «Compartir»). No abre otra pestaña:
+ * así el cliente no ve la dirección de Supabase y nunca sale de la app.
+ */
+export function abrirDocumento(path: string, nombre = path.split('/').pop() || 'Documento') {
+  verDocumento(nombre, tipoDocumento(nombre.includes('.') ? nombre : path), () => descargarArchivo(path))
 }
 
 /** Llama a una Edge Function. Si la sesión ya no es válida, cierra sesión aquí y lo explica. */
