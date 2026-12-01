@@ -7,7 +7,7 @@ import { BUCKET, abrirDocumento, errorMessage, invocar, supabase } from '../../l
 import { eur, round2 } from '../../lib/format'
 import { nuevoId } from '../../lib/id'
 import { MESES } from '../../lib/laboral'
-import { buscarTrabajador, datosDeOcr, leerNomina, mapaNominas } from '../../lib/lecturaNominas'
+import { buscarTrabajador, datosDeOcr, leerNomina, mapaNominas, sustituirAnteriores } from '../../lib/lecturaNominas'
 import type { Nomina, Profile, Trabajador } from '../../lib/types'
 import NumInput from '../../components/NumInput'
 import SelectBuscable from '../../components/SelectBuscable'
@@ -20,7 +20,8 @@ type ResultadoEnvio = {
   trabajadores: { enviadas: number; ya_enviadas: number; sin_email: string[]; errores: string[] } | null
   resumen: { para: string[]; ya_enviado: boolean; error: string | null } | null
 }
-type Fila = { key: string; estado: 'leyendo' | 'listo' | 'error'; error?: string; nomina: Nomina; paginas: number[] }
+/** sustituye: había otra nómina de ese trabajador y mes, y esta la ha reemplazado */
+type Fila = { key: string; estado: 'leyendo' | 'listo' | 'error'; error?: string; nomina: Nomina; paginas: number[]; sustituye?: boolean }
 type Lote = { archivo: string; estado: 'subiendo' | 'mapa' | 'partiendo' | 'hecho' | 'error'; error?: string; aviso?: string }
 type Pendiente = { owner_id: string; anio: number; mes: number; cuantas: number }
 
@@ -196,7 +197,9 @@ export default function NominasAsesor() {
                 .select()
                 .single()
               if (upd.error) throw new Error(await errorMessage(upd.error))
-              cambiarFila(key, { estado: 'listo', nomina: upd.data as Nomina })
+              // Si ya había una de ese trabajador y mes, esta la sustituye
+              const s = await sustituirAnteriores(upd.data as Nomina)
+              cambiarFila(key, { estado: 'listo', nomina: s.nomina, sustituye: s.sustituidas > 0 })
             } catch (e) {
               cambiarFila(key, { estado: 'error', error: `No se han podido leer los importes: ${(e as Error).message}` })
             }
@@ -226,7 +229,15 @@ export default function NominasAsesor() {
       .from('nominas')
       .update({ trabajador_id: n.trabajador_id, bruto: n.bruto, neto: n.neto, ss_empresa: n.ss_empresa, coste_total: n.coste_total })
       .eq('id', n.id)
-    if (error) notify(await errorMessage(error), 'error')
+    if (error) return notify(await errorMessage(error), 'error')
+    if (patch.trabajador_id && patch.trabajador_id !== f.nomina.trabajador_id) {
+      try {
+        const s = await sustituirAnteriores(n)
+        if (s.sustituidas) cambiarFila(f.key, { nomina: s.nomina, sustituye: true })
+      } catch (e) {
+        notify((e as Error).message, 'error')
+      }
+    }
   }
 
   const descartar = async (f: Fila) => {
@@ -445,6 +456,12 @@ export default function NominasAsesor() {
                     </span>
                   </div>
                   {f.error && <p className="mb-2 text-sm text-rojo">{f.error}</p>}
+                  {f.sustituye && (
+                    <p className="mb-2 text-sm text-ink/70">
+                      Sustituye a la que había de {MESES[n.mes - 1]} {n.anio}
+                      {publicada ? ': ya se ve esta en su lugar.' : '.'}
+                    </p>
+                  )}
                   {n.ocr?.notas && <p className="mb-2 text-sm text-ink/70">{n.ocr.notas}</p>}
                   <div className="grid grid-cols-2 gap-3 lg:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))]">
                     <Field label="Trabajador" className="col-span-2 lg:col-span-1">
@@ -459,13 +476,13 @@ export default function NominasAsesor() {
                       />
                     </Field>
                     <Field label="Bruto">
-                      <NumInput className="text-right" value={Number(n.bruto)} onValue={(v) => guardar(f, { bruto: v })} disabled={publicada || f.estado === 'leyendo'} />
+                      <NumInput className="text-right" value={Number(n.bruto)} onValue={(v) => guardar(f, { bruto: v })} disabled={(publicada && !f.sustituye) || f.estado === 'leyendo'} />
                     </Field>
                     <Field label="Neto">
-                      <NumInput className="text-right" value={Number(n.neto)} onValue={(v) => guardar(f, { neto: v })} disabled={publicada || f.estado === 'leyendo'} />
+                      <NumInput className="text-right" value={Number(n.neto)} onValue={(v) => guardar(f, { neto: v })} disabled={(publicada && !f.sustituye) || f.estado === 'leyendo'} />
                     </Field>
                     <Field label="SS empresa">
-                      <NumInput className="text-right" value={Number(n.ss_empresa)} onValue={(v) => guardar(f, { ss_empresa: v })} disabled={publicada || f.estado === 'leyendo'} />
+                      <NumInput className="text-right" value={Number(n.ss_empresa)} onValue={(v) => guardar(f, { ss_empresa: v })} disabled={(publicada && !f.sustituye) || f.estado === 'leyendo'} />
                     </Field>
                     <Field label="Coste total">
                       <div className="num flex h-10 items-center justify-end rounded-lg bg-paper px-3 font-medium">{eur(n.coste_total)}</div>

@@ -2134,6 +2134,8 @@ export const EN: Record<string, string> = {
   " (grupo {grupo_cotizacion})": " (group {grupo_cotizacion})",
   "Tiene que ser un PDF": "It must be a PDF",
   "Subida, pero no se ha podido leer: {message}": "Uploaded, but it couldn't be read: {message}",
+  "Sustituye a la que había de ese mes: ya se ve esta en su lugar.": "Replaces the one for that month: this one is now shown instead.",
+  "Sustituye a la que había de ese mes.": "Replaces the one for that month.",
   "Falta el nombre del trabajador": "The employee's name is missing",
   "Falta el DNI o NIE": "The DNI or NIE is missing",
   "Pon el nº de la Seguridad Social o marca que no lo tiene": "Enter the Social Security no. or tick that they don't have one",

@@ -2,7 +2,7 @@
  * Lectura de nóminas con la función leer-nomina (Claude): una nómina, o el mapa de
  * páginas de un PDF con las de todos los trabajadores (panel del asesor → Nóminas).
  */
-import { invocar } from './supabase'
+import { BUCKET, errorMessage, invocar, supabase } from './supabase'
 import { round2 } from './format'
 import { limpiarDni } from './laboral'
 import type { Nomina, NominaOcr, Trabajador } from './types'
@@ -77,4 +77,37 @@ export async function mapaNominas(path: string): Promise<MapaNominas> {
     throw new Error('No se ha podido leer el PDF')
   }
   return data.mapa
+}
+
+/**
+ * Al cargar una nómina de un trabajador y mes que ya tenía otra (mismo tipo), la nueva sustituye
+ * a la anterior: se borra la vieja con su PDF. Si la vieja ya estaba publicada, la nueva queda
+ * publicada en su lugar (el trabajador y la empresa ven directamente la nueva).
+ * Devuelve la nómina nueva y si ha sustituido a alguna.
+ */
+export async function sustituirAnteriores(n: Nomina): Promise<{ nomina: Nomina; sustituidas: number }> {
+  if (!n.trabajador_id) return { nomina: n, sustituidas: 0 }
+  const { data, error } = await supabase
+    .from('nominas')
+    .select('id, file_path, estado')
+    .eq('owner_id', n.owner_id)
+    .eq('trabajador_id', n.trabajador_id)
+    .eq('anio', n.anio)
+    .eq('mes', n.mes)
+    .eq('tipo', n.tipo)
+    .neq('id', n.id)
+  if (error) throw new Error(await errorMessage(error))
+  const viejas = (data as Pick<Nomina, 'id' | 'file_path' | 'estado'>[]) ?? []
+  if (!viejas.length) return { nomina: n, sustituidas: 0 }
+  let nomina = n
+  if (n.estado !== 'publicada' && viejas.some((v) => v.estado === 'publicada')) {
+    const upd = await supabase.from('nominas').update({ estado: 'publicada', publicada_at: new Date().toISOString() }).eq('id', n.id).select().single()
+    if (upd.error) throw new Error(await errorMessage(upd.error))
+    nomina = upd.data as Nomina
+  }
+  const del = await supabase.from('nominas').delete().in('id', viejas.map((v) => v.id))
+  if (del.error) throw new Error(await errorMessage(del.error))
+  const rutas = viejas.map((v) => v.file_path).filter((p) => p && p !== n.file_path)
+  if (rutas.length) await supabase.storage.from(BUCKET).remove(rutas)
+  return { nomina, sustituidas: viejas.length }
 }

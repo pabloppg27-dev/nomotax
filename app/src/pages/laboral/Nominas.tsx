@@ -5,7 +5,7 @@ import { BUCKET, abrirDocumento, errorMessage, supabase } from '../../lib/supaba
 import { eur, round2 } from '../../lib/format'
 import { nuevoId } from '../../lib/id'
 import { MESES } from '../../lib/laboral'
-import { datosDeOcr, leerNomina } from '../../lib/lecturaNominas'
+import { datosDeOcr, leerNomina, sustituirAnteriores } from '../../lib/lecturaNominas'
 import type { Nomina, Trabajador } from '../../lib/types'
 import NumInput from '../../components/NumInput'
 import SelectBuscable from '../../components/SelectBuscable'
@@ -218,6 +218,8 @@ type Fila = {
   estado: 'subiendo' | 'leyendo' | 'listo' | 'error'
   error?: string
   nomina?: Nomina
+  /** Había otra nómina de ese trabajador y mes, y esta la ha reemplazado */
+  sustituye?: boolean
 }
 
 function mesAnterior() {
@@ -270,7 +272,16 @@ function SubirNominas({
         mes: nueva.mes,
       })
       .eq('id', n.id)
-    if (error) notify(await errorMessage(error), 'error')
+    if (error) return notify(await errorMessage(error), 'error')
+    // Al asignar trabajador o cambiar de mes, si ya había una suya de ese mes, esta la sustituye
+    if ((patch.trabajador_id && patch.trabajador_id !== n.trabajador_id) || patch.mes !== undefined || patch.anio !== undefined) {
+      try {
+        const s = await sustituirAnteriores(nueva)
+        if (s.sustituidas) actualizar(key, { nomina: s.nomina, sustituye: true })
+      } catch (e) {
+        notify((e as Error).message, 'error')
+      }
+    }
   }
 
   const procesar = async (files: File[]) => {
@@ -292,8 +303,10 @@ function SubirNominas({
           const o = await leerNomina(path)
           const upd = await supabase.from('nominas').update(datosDeOcr(o, trabajadores)).eq('id', n.id).select().single()
           if (upd.error) throw new Error(await errorMessage(upd.error))
-          n = upd.data as Nomina
-          actualizar(key, { estado: 'listo', nomina: n })
+          // Si ya había una de ese trabajador y mes, esta la sustituye
+          const s = await sustituirAnteriores(upd.data as Nomina)
+          n = s.nomina
+          actualizar(key, { estado: 'listo', nomina: n, sustituye: s.sustituidas > 0 })
         } catch (e) {
           actualizar(key, { estado: 'error', error: t('Subida, pero no se ha podido leer: {message}', { message: (e as Error).message }), nomina: n })
         }
@@ -303,7 +316,7 @@ function SubirNominas({
     }
   }
 
-  const listas = filas.filter((f) => f.nomina && f.nomina.trabajador_id && f.estado !== 'subiendo' && f.estado !== 'leyendo')
+  const listas = filas.filter((f) => f.nomina && f.nomina.trabajador_id && f.estado !== 'subiendo' && f.estado !== 'leyendo' && f.nomina.estado === 'borrador')
   const ocupado = filas.some((f) => f.estado === 'subiendo' || f.estado === 'leyendo')
   const anioActual = new Date().getFullYear()
 
@@ -374,6 +387,11 @@ function SubirNominas({
                   </span>
                 </div>
                 {f.error && <p className="mb-2 text-sm text-rojo">{f.error}</p>}
+                {n && f.sustituye && (
+                  <p className="mb-2 text-sm text-ink/70">
+                    {n.estado === 'publicada' ? t('Sustituye a la que había de ese mes: ya se ve esta en su lugar.') : t('Sustituye a la que había de ese mes.')}
+                  </p>
+                )}
                 {n && f.estado !== 'subiendo' && f.estado !== 'leyendo' && (
                   <>
                     {(n.nombre_leido || n.dni_leido) && (
