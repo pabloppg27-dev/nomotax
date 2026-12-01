@@ -18,6 +18,8 @@ export interface Fichaje {
   revisado_por: string | null
   revisado_at: string | null
   created_at: string
+  /** Zona horaria del dispositivo al fichar (p. ej. America/Mexico_City); null en los anteriores */
+  zona?: string | null
 }
 
 export const NOMBRE_TIPO: Record<TipoFichaje, string> = {
@@ -33,13 +35,50 @@ export function vigentes(fs: Fichaje[]): Fichaje[] {
   return fs.filter((f) => f.estado === 'valido' && !anulados.has(f.id)).sort((a, b) => a.momento.localeCompare(b.momento))
 }
 
-/** Día local (AAAA-MM-DD) de un instante */
-export function diaLocal(iso: string | Date): string {
-  const d = new Date(iso)
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+/** Zona horaria del dispositivo (la que tiene puesta el ordenador o el móvil, se actualiza sola al viajar) */
+export function zonaDispositivo(): string {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Madrid'
+  } catch {
+    return 'Europe/Madrid'
+  }
 }
 
-export const hora = (iso: string) => new Date(iso).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
+/** La zona si el navegador la conoce; si no, undefined (= la del dispositivo) */
+function zonaUsable(zona?: string | null): string | undefined {
+  if (!zona) return undefined
+  try {
+    new Intl.DateTimeFormat('es-ES', { timeZone: zona })
+    return zona
+  } catch {
+    return undefined
+  }
+}
+
+/** Día (AAAA-MM-DD) de un instante: en `zona` si se da, si no en la del dispositivo */
+export function diaLocal(iso: string | Date, zona?: string | null): string {
+  return new Date(iso).toLocaleDateString('sv-SE', { timeZone: zonaUsable(zona) })
+}
+
+/** «09:02» en `zona` (la del sitio donde se fichó) o, sin zona, en la del dispositivo */
+export const hora = (iso: string, zona?: string | null) =>
+  new Date(iso).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', timeZone: zonaUsable(zona) })
+
+/** «Mexico City» a partir de «America/Mexico_City» */
+export const ciudadZona = (zona: string) => zona.split('/').pop()!.replace(/_/g, ' ')
+
+/** Si se fichó en otra zona que la de quien mira: « (hora de Mexico City)»; si no, '' */
+export function notaZona(zona?: string | null): string {
+  const z = zonaUsable(zona)
+  if (!z || z === zonaDispositivo()) return ''
+  // Misma hora ahora mismo (p. ej. Madrid y París): no hace falta decir nada
+  const ahora = new Date()
+  if (hora(ahora.toISOString(), z) === hora(ahora.toISOString())) return ''
+  return ` (hora de ${ciudadZona(z)})`
+}
+
+/** Hora de un fichaje en el sitio donde se hizo, con la ciudad si no es la de quien mira */
+export const horaFichaje = (f: Pick<Fichaje, 'momento' | 'zona'>) => `${hora(f.momento, f.zona)}${notaZona(f.zona)}`
 
 /** «7 h 30 min» */
 export function duracion(min: number): string {
@@ -56,14 +95,21 @@ export interface Dia {
   pausaMin: number
   abierto: boolean
   fichajes: Fichaje[]
+  /** Zona horaria del día (la de su primer fichaje con zona): entrada y salida se enseñan en ella */
+  zona: string | null
 }
 
 /**
- * Agrupa por día (el de la entrada) y suma el tiempo trabajado y de pausa. `ahora` cierra el tramo abierto
- * (con `cerrarAbierto = false` no se cuenta: informe semanal). `diaDe` da el día de un instante (el informe
- * usa la hora de Madrid aunque el servidor esté en UTC).
+ * Agrupa por día (el de la entrada, en la zona horaria donde se fichó) y suma el tiempo trabajado y de pausa.
+ * `ahora` cierra el tramo abierto (con `cerrarAbierto = false` no se cuenta: informe semanal). `diaDe` da el
+ * día de un instante en una zona (sin zona: la del dispositivo; el informe usa Madrid porque el servidor está en UTC).
  */
-export function resumenDias(fs: Fichaje[], ahora = new Date(), diaDe: (iso: string) => string = diaLocal, cerrarAbierto = true): Dia[] {
+export function resumenDias(
+  fs: Fichaje[],
+  ahora = new Date(),
+  diaDe: (iso: string, zona?: string | null) => string = diaLocal,
+  cerrarAbierto = true,
+): Dia[] {
   const dias = new Map<string, Dia>()
   let actual: Dia | null = null
   let desde: number | null = null
@@ -72,11 +118,12 @@ export function resumenDias(fs: Fichaje[], ahora = new Date(), diaDe: (iso: stri
     const t = new Date(f.momento).getTime()
     if (f.tipo === 'entrada' && actual && (desde !== null || pausaDesde !== null)) actual.abierto = true
     if (f.tipo === 'entrada' || !actual) {
-      const d = diaDe(f.momento)
-      actual = dias.get(d) ?? { dia: d, entrada: null, salida: null, trabajadoMin: 0, pausaMin: 0, abierto: false, fichajes: [] }
+      const d = diaDe(f.momento, f.zona)
+      actual = dias.get(d) ?? { dia: d, entrada: null, salida: null, trabajadoMin: 0, pausaMin: 0, abierto: false, fichajes: [], zona: null }
       dias.set(d, actual)
     }
     actual.fichajes.push(f)
+    actual.zona ??= f.zona ?? null
     if (f.tipo === 'entrada') {
       actual.entrada ??= f.momento
       desde = t
@@ -99,7 +146,7 @@ export function resumenDias(fs: Fichaje[], ahora = new Date(), diaDe: (iso: stri
   if (actual && (desde !== null || pausaDesde !== null)) {
     actual.abierto = true
     // Solo cuenta hasta ahora si el día abierto es hoy: un día pasado sin salida no suma horas ni pausa infinitas
-    if (actual.dia !== diaDe(ahora.toISOString())) cerrarAbierto = false
+    if (actual.dia !== diaDe(ahora.toISOString(), actual.zona)) cerrarAbierto = false
     if (cerrarAbierto && desde !== null) actual.trabajadoMin += (ahora.getTime() - desde) / 60000
     if (cerrarAbierto && pausaDesde !== null) actual.pausaMin += (ahora.getTime() - pausaDesde) / 60000
   }
@@ -120,16 +167,17 @@ export function csvRegistro(nombre: string, nif: string | null, dias: Dia[]): st
     ['Trabajador', nombre],
     ['NIF', nif ?? ''],
     [],
-    ['Día', 'Entrada', 'Salida', 'Pausas', 'Horas trabajadas', 'Detalle'],
+    ['Día', 'Entrada', 'Salida', 'Pausas', 'Horas trabajadas', 'Zona horaria', 'Detalle'],
     ...[...dias]
       .sort((a, b) => a.dia.localeCompare(b.dia))
       .map((d) => [
         d.dia.split('-').reverse().join('/'),
-        d.entrada ? hora(d.entrada) : '',
-        d.salida ? hora(d.salida) : d.abierto ? 'Sin cerrar' : '',
+        d.entrada ? hora(d.entrada, d.zona) : '',
+        d.salida ? hora(d.salida, d.zona) : d.abierto ? 'Sin cerrar' : '',
         duracion(d.pausaMin),
         (d.trabajadoMin / 60).toFixed(2).replace('.', ','),
-        d.fichajes.map((f) => `${NOMBRE_TIPO[f.tipo]} ${hora(f.momento)}${f.origen === 'correccion' ? ` (corrección: ${f.motivo})` : ''}`).join(' | '),
+        d.zona ?? '',
+        d.fichajes.map((f) => `${NOMBRE_TIPO[f.tipo]} ${hora(f.momento, f.zona ?? d.zona)}${f.origen === 'correccion' ? ` (corrección: ${f.motivo})` : ''}`).join(' | '),
       ]),
     [],
     ['Total horas', '', '', '', (dias.reduce((s, d) => s + d.trabajadoMin, 0) / 60).toFixed(2).replace('.', ',')],

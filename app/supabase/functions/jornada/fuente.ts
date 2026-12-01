@@ -27,7 +27,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import nodemailer from "nodemailer";
 import { explicarErrorSmtp, smtpActivo, transporte } from "../_compartido/smtp";
-import { diaMadrid, horaMadrid, informeSemana, lunesAnterior, type InformeTrabajador } from "../../../src/lib/informeJornada";
+import { diaMadrid, horaMadrid, informeSemana, notaZonaMadrid, zonaO, lunesAnterior, type InformeTrabajador } from "../../../src/lib/informeJornada";
 import { comunidadDe, festivosDe, provinciaDeTrabajo, type FestivoLocal } from "../../../src/lib/festivos";
 import { diaSemana, diasDeAusencia, nombreAusencia, sumarDias, textoFechas, type Ausencia } from "../../../src/lib/ausencias";
 import { NOMBRE_TIPO, type Fichaje } from "../../../src/lib/fichaje";
@@ -352,7 +352,7 @@ async function informeEmpresa(admin: Cliente, ownerId: string, lunes: string, pa
   // Al propietario y a quien lleva Laboral
   const correcciones: PendienteAprobar[] = ((pendFich ?? []) as Fichaje[]).map((f) => ({
     nombre: nombreDe(f.trabajador_id),
-    texto: `${NOMBRE_TIPO[f.tipo].toLowerCase()} del ${new Date(f.momento).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Madrid" })} a las ${horaMadrid(f.momento)}`,
+    texto: `${NOMBRE_TIPO[f.tipo].toLowerCase()} del ${new Date(f.momento).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", timeZone: zonaO(f.zona) })} a las ${horaMadrid(f.momento, f.zona)}${notaZonaMadrid(f.zona)}`,
     motivo: f.motivo,
   }));
   const { data: pendAus } = await admin.from("ausencias").select("*").eq("owner_id", ownerId).eq("estado", "pendiente").order("desde");

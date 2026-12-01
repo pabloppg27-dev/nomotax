@@ -228,6 +228,10 @@ ok(String(await intenta(`update public.fichajes set estado = 'rechazado' where o
 ok((await como(U.E, () => n(`select 1 from public.fichajes`))) === 2, 'fichaje: el empleado ve sus fichajes')
 ok((await como(U.S, () => n(`select 1 from public.fichajes`))) === 0, 'fichaje: el socio no los ve')
 ok(String(await intenta(`delete from public.trabajadores where id = '${W1}'`)).startsWith('error'), 'fichaje: no se borra un trabajador con fichajes')
+ok(bien(await como(U.E, () => intenta(`select public.fichar('${U.T}', 'salida', 'America/Mexico_City')`))) &&
+   (await n(`select 1 from public.fichajes where tipo = 'salida' and origen = 'app' and zona = 'America/Mexico_City'`)) === 1, 'fichaje: guarda la zona horaria del dispositivo')
+ok(bien(await como(U.E, () => intenta(`select public.fichar('${U.T}', 'entrada', 'Marte/Olympus')`))) &&
+   (await n(`select 1 from public.fichajes where tipo = 'entrada' and origen = 'app' and zona is null`)) === 2, 'fichaje: una zona que no existe no rompe el fichaje (queda sin zona)')
 
 // ---- Cuentas del mismo titular (cuentas-titular.sql): J entra con su email y tiene además la cuenta L (su SL), sin login
 const J = '00000000-0000-0000-0000-000000000020', L = '00000000-0000-0000-0000-000000000021'

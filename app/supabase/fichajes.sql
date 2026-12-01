@@ -5,7 +5,8 @@
 -- representantes y la Inspección de Trabajo.
 --
 -- Garantías:
---   · La hora la pone el servidor (now()), nunca el móvil.
+--   · La hora la pone el servidor (now()), nunca el móvil. El móvil solo dice su zona horaria
+--     (columna `zona`, p. ej. America/Mexico_City), para enseñar la hora del sitio donde se fichó.
 --   · Nada se borra ni se edita: lo bloquea la base de datos. Solo cambia el estado de una
 --     corrección pendiente (aprobar/rechazar), y queda quién y cuándo.
 --   · Una corrección es un registro nuevo con motivo; si anula otro, el original se conserva.
@@ -33,6 +34,23 @@ create table if not exists public.fichajes (
   created_at timestamptz not null default now(),
   check (origen = 'app' or coalesce(trim(motivo), '') <> '')
 );
+-- Zona horaria del dispositivo al fichar (null = registros anteriores: se ven en la hora de quien mira)
+alter table public.fichajes add column if not exists zona text;
+
+-- Una zona horaria válida de Postgres, o null
+create or replace function public.zona_valida(p_zona text)
+returns text
+language plpgsql stable
+as $$
+begin
+  if p_zona is null or length(p_zona) > 64 then return null; end if;
+  perform now() at time zone p_zona;
+  return p_zona;
+exception when others then
+  return null;
+end;
+$$;
+
 create index if not exists fichajes_trab_idx on public.fichajes(trabajador_id, momento);
 create index if not exists fichajes_owner_idx on public.fichajes(owner_id, momento);
 
@@ -87,8 +105,9 @@ as $$
   end;
 $$;
 
--- Fichar ahora (botón del trabajador). La hora es la del servidor.
-create or replace function public.fichar(p_cuenta uuid, p_tipo text)
+-- Fichar ahora (botón del trabajador). La hora es la del servidor; la zona, la del dispositivo.
+drop function if exists public.fichar(uuid, text);
+create or replace function public.fichar(p_cuenta uuid, p_tipo text, p_zona text default null)
 returns public.fichajes
 language plpgsql security definer set search_path = public
 as $$
@@ -109,8 +128,8 @@ begin
      or (p_tipo = 'salida' and v_estado = 'fuera') then
     raise exception 'Ese fichaje no toca ahora (estás %)', v_estado;
   end if;
-  insert into public.fichajes (owner_id, trabajador_id, tipo, momento, origen, estado, registrado_por)
-  values (p_cuenta, v_trab, p_tipo, now(), 'app', 'valido', auth.uid())
+  insert into public.fichajes (owner_id, trabajador_id, tipo, momento, origen, estado, registrado_por, zona)
+  values (p_cuenta, v_trab, p_tipo, now(), 'app', 'valido', auth.uid(), public.zona_valida(p_zona))
   returning * into r;
   return r;
 end;
@@ -118,8 +137,10 @@ $$;
 
 -- Corrección (olvido de fichar, hora mal…). Si la hace quien lleva Laboral, vale ya;
 -- si la pide el trabajador, queda pendiente hasta que la aprueben.
+drop function if exists public.corregir_fichaje(uuid, uuid, text, timestamptz, text, uuid);
 create or replace function public.corregir_fichaje(
-  p_cuenta uuid, p_trabajador uuid, p_tipo text, p_momento timestamptz, p_motivo text, p_anula uuid default null)
+  p_cuenta uuid, p_trabajador uuid, p_tipo text, p_momento timestamptz, p_motivo text, p_anula uuid default null,
+  p_zona text default null)
 returns public.fichajes
 language plpgsql security definer set search_path = public
 as $$
@@ -142,10 +163,10 @@ begin
     raise exception 'El fichaje a anular no es de este trabajador';
   end if;
   insert into public.fichajes (owner_id, trabajador_id, tipo, momento, origen, estado, motivo, anula_id,
-                               registrado_por, revisado_por, revisado_at)
+                               registrado_por, revisado_por, revisado_at, zona)
   values (p_cuenta, p_trabajador, p_tipo, p_momento, 'correccion',
           case when v_admin then 'valido' else 'pendiente' end, trim(p_motivo), p_anula, auth.uid(),
-          case when v_admin then auth.uid() end, case when v_admin then now() end)
+          case when v_admin then auth.uid() end, case when v_admin then now() end, public.zona_valida(p_zona))
   returning * into r;
   return r;
 end;
@@ -169,9 +190,9 @@ begin
 end;
 $$;
 
-revoke all on function public.fichar(uuid, text) from public;
-revoke all on function public.corregir_fichaje(uuid, uuid, text, timestamptz, text, uuid) from public;
+revoke all on function public.fichar(uuid, text, text) from public;
+revoke all on function public.corregir_fichaje(uuid, uuid, text, timestamptz, text, uuid, text) from public;
 revoke all on function public.resolver_fichaje(uuid, boolean) from public;
-grant execute on function public.fichar(uuid, text) to authenticated;
-grant execute on function public.corregir_fichaje(uuid, uuid, text, timestamptz, text, uuid) to authenticated;
+grant execute on function public.fichar(uuid, text, text) to authenticated;
+grant execute on function public.corregir_fichaje(uuid, uuid, text, timestamptz, text, uuid, text) to authenticated;
 grant execute on function public.resolver_fichaje(uuid, boolean) to authenticated;

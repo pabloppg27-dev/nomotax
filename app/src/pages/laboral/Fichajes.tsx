@@ -11,6 +11,7 @@ import { ModalCorreccion } from '../Fichar'
 import LaboralTabs from './LaboralTabs'
 import { Link } from 'react-router-dom'
 import { TRABAJADORES_DEMO, enDemo, fichajesDemo } from '../../lib/demoFichaje'
+import { t as tr } from '../../lib/i18n'
 
 let DEMO: Fichaje[] | null = null
 
@@ -70,12 +71,12 @@ export default function Fichajes() {
   const resolver = async (f: Fichaje, aprobar: boolean) => {
     if (enDemo()) {
       DEMO = DEMO!.map((x) => (x.id === f.id ? { ...x, estado: aprobar ? 'valido' : 'rechazado' } : x))
-      notify(aprobar ? 'Corrección aprobada (demo)' : 'Corrección rechazada (demo)')
+      notify(aprobar ? tr('Corrección aprobada (demo)') : tr('Corrección rechazada (demo)'))
       return cargar()
     }
     const { error } = await supabase.rpc('resolver_fichaje', { p_id: f.id, p_aprobar: aprobar })
     if (error) return notify(await errorMessage(error), 'error')
-    notify(aprobar ? 'Corrección aprobada' : 'Corrección rechazada')
+    notify(aprobar ? tr('Corrección aprobada') : tr('Corrección rechazada'))
     cargar()
   }
 
@@ -84,13 +85,13 @@ export default function Fichajes() {
 
   return (
     <>
-      <LaboralTabs subtitle="Registro de jornada (art. 34.9 ET): no se puede borrar ni editar y se conserva 4 años." />
+      <LaboralTabs subtitle={tr('Registro de jornada (art. 34.9 ET): no se puede borrar ni editar y se conserva 4 años.')} />
 
       {enDemo() && (
         <p className="mb-4 rounded-xl bg-lima/40 px-4 py-3 text-sm">
-          Modo demo: datos de ejemplo, no se guarda nada.{' '}
+          {tr('Modo demo: datos de ejemplo, no se guarda nada.')}{' '}
           <Link to="/fichar?demo" className="font-medium underline">
-            Ver la pantalla del trabajador
+            {tr('Ver la pantalla del trabajador')}
           </Link>
         </p>
       )}
@@ -98,7 +99,7 @@ export default function Fichajes() {
       {pendientes.length > 0 && (
         <Card className="mb-4 divide-y divide-line">
           <h2 className="flex items-center gap-2 px-4 py-3 font-semibold sm:px-5">
-            <AlertTriangle className="size-4 text-ambar" /> Correcciones pendientes
+            <AlertTriangle className="size-4 text-ambar" /> {tr('Correcciones pendientes')}
           </h2>
           {pendientes.map((f) => (
             <div key={f.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
@@ -110,10 +111,10 @@ export default function Fichajes() {
               </div>
               <div className="flex gap-2">
                 <Button size="sm" variant="secondary" icon={<X className="size-4" />} onClick={() => resolver(f, false)}>
-                  Rechazar
+                  {tr('Rechazar')}
                 </Button>
                 <Button size="sm" icon={<Check className="size-4" />} onClick={() => resolver(f, true)}>
-                  Aprobar
+                  {tr('Aprobar')}
                 </Button>
               </div>
             </div>
@@ -131,7 +132,7 @@ export default function Fichajes() {
         </Select>
         {sel && (
           <Button variant="secondary" onClick={() => setSel('')}>
-            Ver todos
+            {tr('Ver todos')}
           </Button>
         )}
       </div>
@@ -139,7 +140,7 @@ export default function Fichajes() {
       {!sel ? (
         <Card className="divide-y divide-line">
           {trabajadores.length === 0 ? (
-            <Empty icon={<AlertTriangle className="size-5" />} title="No hay trabajadores" text="Da de alta a tus trabajadores y actívales «Fichaje» en Usuarios." />
+            <Empty icon={<AlertTriangle className="size-5" />} title={tr('No hay trabajadores')} text={tr('Da de alta a tus trabajadores y actívales «Fichaje» en Usuarios.')} />
           ) : (
             trabajadores.map((t) => {
               const d = resumenDias(porTrab.get(t.id) ?? [])
@@ -150,11 +151,11 @@ export default function Fichajes() {
                   <button className="min-w-0 flex-1 text-left" onClick={() => setSel(t.id)}>
                     <p className="truncate font-medium">{t.nombre}</p>
                     <p className="text-sm text-muted">
-                      {d.length} días fichados {abierto && <Badge tono="ambar">Fichaje sin cerrar</Badge>}
+                      {d.length} {tr('días fichados')} {abierto && <Badge tono="ambar">{tr('Fichaje sin cerrar')}</Badge>}
                     </p>
                   </button>
                   <p className="num font-medium">{num(total / 60)} h</p>
-                  <button onClick={() => exportar(t)} className="rounded-full p-2 text-muted hover:bg-ink/5 hover:text-ink" aria-label="Descargar Excel">
+                  <button onClick={() => exportar(t)} className="rounded-full p-2 text-muted hover:bg-ink/5 hover:text-ink" aria-label={tr('Descargar Excel')}>
                     <Download className="size-4" />
                   </button>
                 </div>
@@ -169,23 +170,23 @@ export default function Fichajes() {
               <div>
                 <h2 className="font-semibold">{actual.nombre}</h2>
                 <p className="text-sm text-muted">
-                  {actual.dni} · {MESES[m - 1]} {a} · total <span className="num">{num(dias.reduce((s, x) => s + x.trabajadoMin, 0) / 60)} h</span>
+                  {actual.dni} · {MESES[m - 1]} {a} {tr('· total')} <span className="num">{num(dias.reduce((s, x) => s + x.trabajadoMin, 0) / 60)} h</span>
                 </p>
               </div>
               <div className="flex gap-2 print:hidden">
                 <Button size="sm" variant="secondary" icon={<Pencil className="size-4" />} onClick={() => setCorregir(true)}>
-                  Corregir
+                  {tr('Corregir')}
                 </Button>
                 <Button size="sm" variant="secondary" icon={<Download className="size-4" />} onClick={() => exportar(actual)}>
                   Excel
                 </Button>
                 <Button size="sm" variant="secondary" icon={<Printer className="size-4" />} onClick={() => window.print()}>
-                  Imprimir
+                  {tr('Imprimir')}
                 </Button>
               </div>
             </div>
             {dias.length === 0 ? (
-              <p className="px-4 py-4 text-sm text-muted sm:px-5">Sin fichajes este mes.</p>
+              <p className="px-4 py-4 text-sm text-muted sm:px-5">{tr('Sin fichajes este mes.')}</p>
             ) : (
               [...dias].reverse().map((d) => (
                 <div key={d.dia} className="px-4 py-3 sm:px-5">
@@ -195,7 +196,7 @@ export default function Fichajes() {
                   </div>
                   <p className="num text-sm text-muted">
                     {d.fichajes.map((f) => `${NOMBRE_TIPO[f.tipo]} ${hora(f.momento)}${f.origen === 'correccion' ? ' (corregido)' : ''}`).join(' · ')}
-                    {d.abierto ? ' · sin cerrar' : ''}
+                    {d.abierto ? tr(' · sin cerrar') : ''}
                   </p>
                 </div>
               ))

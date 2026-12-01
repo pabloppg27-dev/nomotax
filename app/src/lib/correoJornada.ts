@@ -3,7 +3,7 @@
  * equipo al propietario y avisos de ausencias. Diseño aprobado por Pablo (maquetas de test-data/).
  * HTML de correo: tablas y estilos en línea. Botones sin flecha.
  */
-import { duracionCorta, textoSemana, type DiaInforme, type InformeTrabajador } from './informeJornada.ts'
+import { duracionCorta, horaMadrid, notaZonaMadrid, textoSemana, type DiaInforme, type InformeTrabajador } from './informeJornada.ts'
 import type { TipoAusencia } from './ausencias.ts'
 
 export const APP_URL = 'https://clientes.nomotax.io'
@@ -124,8 +124,8 @@ function horario(d: DiaInforme): string {
   if (d.estado === 'festivo') return `<span style="color:${GRIS}">${esc(d.texto)}</span>`
   if (d.estado === 'ausencia') return `<span style="color:${GRIS}">No se ficha</span>`
   if (!d.entrada) return '—'
-  const h = (iso: string) => new Date(iso).toLocaleTimeString('es-ES', { hour: 'numeric', minute: '2-digit', timeZone: 'Europe/Madrid' })
-  return `${h(d.entrada)} – ${d.salida && d.estado !== 'salida' ? h(d.salida) : '¿?'}`
+  const h = (iso: string) => horaMadrid(iso, d.zona)
+  return `${h(d.entrada)} – ${d.salida && d.estado !== 'salida' ? h(d.salida) : '¿?'}${esc(notaZonaMadrid(d.zona))}`
 }
 
 function chipDia(d: DiaInforme): string {

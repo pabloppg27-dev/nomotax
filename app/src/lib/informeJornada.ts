@@ -9,11 +9,29 @@ import { ausenciaDelDia, diaSemana, diasEntre, nombreAusencia, sumarDias, type A
 
 export const ZONA = 'Europe/Madrid'
 
-/** Día (AAAA-MM-DD) de un instante en Madrid */
-export const diaMadrid = (iso: string | Date) => new Date(iso).toLocaleDateString('sv-SE', { timeZone: ZONA })
-/** «9:02» en Madrid */
-export const horaMadrid = (iso: string) =>
-  new Date(iso).toLocaleTimeString('es-ES', { hour: 'numeric', minute: '2-digit', timeZone: ZONA })
+/** Una zona horaria que se pueda usar, o Madrid */
+export function zonaO(zona?: string | null): string {
+  if (!zona) return ZONA
+  try {
+    new Intl.DateTimeFormat('es-ES', { timeZone: zona })
+    return zona
+  } catch {
+    return ZONA
+  }
+}
+
+/** Día (AAAA-MM-DD) de un instante en Madrid, o en `zona` (la del sitio donde se fichó) */
+export const diaMadrid = (iso: string | Date, zona?: string | null) => new Date(iso).toLocaleDateString('sv-SE', { timeZone: zonaO(zona) })
+/** «9:02» en Madrid, o en `zona` */
+export const horaMadrid = (iso: string, zona?: string | null) =>
+  new Date(iso).toLocaleTimeString('es-ES', { hour: 'numeric', minute: '2-digit', timeZone: zonaO(zona) })
+/** « (hora de Mexico City)» si la zona no es la de Madrid (ni da la misma hora); si no, '' */
+export function notaZonaMadrid(zona?: string | null): string {
+  const z = zonaO(zona)
+  const ahora = new Date().toISOString()
+  if (z === ZONA || horaMadrid(ahora, z) === horaMadrid(ahora)) return ''
+  return ` (hora de ${z.split('/').pop()!.replace(/_/g, ' ')})`
+}
 
 /** Lunes de la semana anterior a `hoy` (si hoy es lunes, el de hace 7 días) */
 export function lunesAnterior(hoy: string): string {
@@ -45,6 +63,8 @@ export interface DiaInforme {
   pausaMin: number
   entrada: string | null
   salida: string | null
+  /** Zona horaria donde fichó ese día (null = Madrid) */
+  zona?: string | null
   /** Festivo: su nombre. Ausencia: «Vacaciones», «Baja»… */
   texto: string | null
   ausenciaTipo?: TipoAusencia
@@ -89,7 +109,7 @@ export function informeSemana(p: {
   const mios = p.fichajes.filter((f) => f.trabajador_id === t.id)
   // Sin cerrar el tramo abierto: si no fichó la salida, ese día cuenta lo cerrado y se avisa
   const resumen = new Map(resumenDias(mios, new Date(), diaMadrid, false).map((d) => [d.dia, d]))
-  const pendientes = new Set(mios.filter((f) => f.estado === 'pendiente').map((f) => diaMadrid(f.momento)))
+  const pendientes = new Set(mios.filter((f) => f.estado === 'pendiente').map((f) => diaMadrid(f.momento, f.zona)))
   const susAusencias = p.ausencias.filter((a) => a.trabajador_id === t.id)
 
   const dias: DiaInforme[] = []
@@ -105,6 +125,7 @@ export function informeSemana(p: {
       pausaMin: Math.round(r?.pausaMin ?? 0),
       entrada: r?.entrada ?? null,
       salida: r?.salida ?? null,
+      zona: r?.zona ?? null,
       texto: null,
     }
     const fueraContrato = dia < t.fecha_inicio || Boolean(t.fecha_baja && dia > t.fecha_baja)

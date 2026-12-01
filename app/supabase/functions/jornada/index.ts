@@ -70,15 +70,24 @@ function vigentes(fs) {
 	const anulados = new Set(fs.filter((f) => f.estado === "valido" && f.anula_id).map((f) => f.anula_id));
 	return fs.filter((f) => f.estado === "valido" && !anulados.has(f.id)).sort((a, b) => a.momento.localeCompare(b.momento));
 }
-/** Día local (AAAA-MM-DD) de un instante */
-function diaLocal(iso) {
-	const d = new Date(iso);
-	return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+/** La zona si el navegador la conoce; si no, undefined (= la del dispositivo) */
+function zonaUsable(zona) {
+	if (!zona) return void 0;
+	try {
+		new Intl.DateTimeFormat("es-ES", { timeZone: zona });
+		return zona;
+	} catch {
+		return;
+	}
+}
+/** Día (AAAA-MM-DD) de un instante: en `zona` si se da, si no en la del dispositivo */
+function diaLocal(iso, zona) {
+	return new Date(iso).toLocaleDateString("sv-SE", { timeZone: zonaUsable(zona) });
 }
 /**
-* Agrupa por día (el de la entrada) y suma el tiempo trabajado y de pausa. `ahora` cierra el tramo abierto
-* (con `cerrarAbierto = false` no se cuenta: informe semanal). `diaDe` da el día de un instante (el informe
-* usa la hora de Madrid aunque el servidor esté en UTC).
+* Agrupa por día (el de la entrada, en la zona horaria donde se fichó) y suma el tiempo trabajado y de pausa.
+* `ahora` cierra el tramo abierto (con `cerrarAbierto = false` no se cuenta: informe semanal). `diaDe` da el
+* día de un instante en una zona (sin zona: la del dispositivo; el informe usa Madrid porque el servidor está en UTC).
 */
 function resumenDias(fs, ahora = /* @__PURE__ */ new Date(), diaDe = diaLocal, cerrarAbierto = true) {
 	const dias = /* @__PURE__ */ new Map();
@@ -89,7 +98,7 @@ function resumenDias(fs, ahora = /* @__PURE__ */ new Date(), diaDe = diaLocal, c
 		const t = new Date(f.momento).getTime();
 		if (f.tipo === "entrada" && actual && (desde !== null || pausaDesde !== null)) actual.abierto = true;
 		if (f.tipo === "entrada" || !actual) {
-			const d = diaDe(f.momento);
+			const d = diaDe(f.momento, f.zona);
 			actual = dias.get(d) ?? {
 				dia: d,
 				entrada: null,
@@ -97,11 +106,13 @@ function resumenDias(fs, ahora = /* @__PURE__ */ new Date(), diaDe = diaLocal, c
 				trabajadoMin: 0,
 				pausaMin: 0,
 				abierto: false,
-				fichajes: []
+				fichajes: [],
+				zona: null
 			};
 			dias.set(d, actual);
 		}
 		actual.fichajes.push(f);
+		actual.zona ??= f.zona ?? null;
 		if (f.tipo === "entrada") {
 			actual.entrada ??= f.momento;
 			desde = t;
@@ -123,7 +134,7 @@ function resumenDias(fs, ahora = /* @__PURE__ */ new Date(), diaDe = diaLocal, c
 	}
 	if (actual && (desde !== null || pausaDesde !== null)) {
 		actual.abierto = true;
-		if (actual.dia !== diaDe(ahora.toISOString())) cerrarAbierto = false;
+		if (actual.dia !== diaDe(ahora.toISOString(), actual.zona)) cerrarAbierto = false;
 		if (cerrarAbierto && desde !== null) actual.trabajadoMin += (ahora.getTime() - desde) / 6e4;
 		if (cerrarAbierto && pausaDesde !== null) actual.pausaMin += (ahora.getTime() - pausaDesde) / 6e4;
 	}
@@ -269,14 +280,31 @@ function textoFechas(a, conAnio = false) {
 * Cálculo puro: lo prueba test-data/probar-informe-jornada.ts.
 */
 const ZONA = "Europe/Madrid";
-/** Día (AAAA-MM-DD) de un instante en Madrid */
-const diaMadrid = (iso) => new Date(iso).toLocaleDateString("sv-SE", { timeZone: ZONA });
-/** «9:02» en Madrid */
-const horaMadrid = (iso) => new Date(iso).toLocaleTimeString("es-ES", {
+/** Una zona horaria que se pueda usar, o Madrid */
+function zonaO(zona) {
+	if (!zona) return ZONA;
+	try {
+		new Intl.DateTimeFormat("es-ES", { timeZone: zona });
+		return zona;
+	} catch {
+		return ZONA;
+	}
+}
+/** Día (AAAA-MM-DD) de un instante en Madrid, o en `zona` (la del sitio donde se fichó) */
+const diaMadrid = (iso, zona) => new Date(iso).toLocaleDateString("sv-SE", { timeZone: zonaO(zona) });
+/** «9:02» en Madrid, o en `zona` */
+const horaMadrid = (iso, zona) => new Date(iso).toLocaleTimeString("es-ES", {
 	hour: "numeric",
 	minute: "2-digit",
-	timeZone: ZONA
+	timeZone: zonaO(zona)
 });
+/** « (hora de Mexico City)» si la zona no es la de Madrid (ni da la misma hora); si no, '' */
+function notaZonaMadrid(zona) {
+	const z = zonaO(zona);
+	const ahora = (/* @__PURE__ */ new Date()).toISOString();
+	if (z === "Europe/Madrid" || horaMadrid(ahora, z) === horaMadrid(ahora)) return "";
+	return ` (hora de ${z.split("/").pop().replace(/_/g, " ")})`;
+}
 /** Lunes de la semana anterior a `hoy` (si hoy es lunes, el de hace 7 días) */
 function lunesAnterior(hoy) {
 	return sumarDias(sumarDias(hoy, -((diaSemana(hoy) + 6) % 7)), -7);
@@ -298,7 +326,7 @@ function informeSemana(p) {
 	const porDia = Math.round(horasSemana * 60 / 5);
 	const mios = p.fichajes.filter((f) => f.trabajador_id === t.id);
 	const resumen = new Map(resumenDias(mios, /* @__PURE__ */ new Date(), diaMadrid, false).map((d) => [d.dia, d]));
-	const pendientes = new Set(mios.filter((f) => f.estado === "pendiente").map((f) => diaMadrid(f.momento)));
+	const pendientes = new Set(mios.filter((f) => f.estado === "pendiente").map((f) => diaMadrid(f.momento, f.zona)));
 	const susAusencias = p.ausencias.filter((a) => a.trabajador_id === t.id);
 	const dias = [];
 	for (const dia of diasEntre(lunes, domingo)) {
@@ -313,6 +341,7 @@ function informeSemana(p) {
 			pausaMin: Math.round(r?.pausaMin ?? 0),
 			entrada: r?.entrada ?? null,
 			salida: r?.salida ?? null,
+			zona: r?.zona ?? null,
 			texto: null
 		};
 		const fueraContrato = dia < t.fecha_inicio || Boolean(t.fecha_baja && dia > t.fecha_baja);
@@ -1182,12 +1211,8 @@ function horario(d) {
 	if (d.estado === "festivo") return `<span style="color:${GRIS}">${esc(d.texto)}</span>`;
 	if (d.estado === "ausencia") return `<span style="color:${GRIS}">No se ficha</span>`;
 	if (!d.entrada) return "—";
-	const h = (iso) => new Date(iso).toLocaleTimeString("es-ES", {
-		hour: "numeric",
-		minute: "2-digit",
-		timeZone: "Europe/Madrid"
-	});
-	return `${h(d.entrada)} – ${d.salida && d.estado !== "salida" ? h(d.salida) : "¿?"}`;
+	const h = (iso) => horaMadrid(iso, d.zona);
+	return `${h(d.entrada)} – ${d.salida && d.estado !== "salida" ? h(d.salida) : "¿?"}${esc(notaZonaMadrid(d.zona))}`;
 }
 function chipDia(d) {
 	switch (d.estado) {
@@ -1718,8 +1743,8 @@ async function informeEmpresa(admin, ownerId, lunes, paraPrueba) {
 			weekday: "long",
 			day: "numeric",
 			month: "long",
-			timeZone: "Europe/Madrid"
-		})} a las ${horaMadrid(f.momento)}`,
+			timeZone: zonaO(f.zona)
+		})} a las ${horaMadrid(f.momento, f.zona)}${notaZonaMadrid(f.zona)}`,
 		motivo: f.motivo
 	}));
 	const { data: pendAus } = await admin.from("ausencias").select("*").eq("owner_id", ownerId).eq("estado", "pendiente").order("desde");
