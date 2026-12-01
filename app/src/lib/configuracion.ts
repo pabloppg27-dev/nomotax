@@ -32,7 +32,7 @@ export const SECCIONES_CONFIG: SeccionConfig[] = [
     icon: UserRound,
     grupo: 'Tu cuenta',
     permiso: null,
-    label: ({ viewingOther, rol, puede }) => (viewingOther ? t('Perfil del cliente') : esMiembroSinEmpresa(rol, puede) ? t('Mi perfil') : t('Perfil')),
+    label: ({ viewingOther, rol, puede }) => (!viewingOther && esMiembroSinEmpresa(rol, puede) ? t('Mi perfil') : t('Perfil')),
     detalle: ({ rol, puede }) =>
       esMiembroSinEmpresa(rol, puede) ? t('Tu nombre, tu email, tu contraseña y tus accesos') : t('Datos fiscales, logo, facturación, email y contraseña'),
   },
@@ -42,7 +42,7 @@ export const SECCIONES_CONFIG: SeccionConfig[] = [
     icon: Languages,
     grupo: 'Tu cuenta',
     permiso: null,
-    label: ({ viewingOther }) => (viewingOther ? t('Idioma del cliente') : t('Idioma')),
+    label: () => t('Idioma'),
     detalle: ({ viewingOther }) =>
       viewingOther ? t('En qué idioma ve la app y recibe los correos de NomoTax') : t('La app y los correos de NomoTax en español o en inglés'),
   },
