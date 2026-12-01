@@ -38,6 +38,8 @@ export interface Profile {
   nombre_comercial?: string | null
   /** Cuenta de demostración (supabase/carga-demo-nomotax.sql): permite «ver como el trabajador» */
   es_demo?: boolean | null
+  /** Idioma de la app y de los correos de NomoTax para esta persona (supabase/idioma.sql): 'es' | 'en'; null = el de su empresa */
+  idioma?: string | null
   nif: string | null
   /** Cuenta vinculada (supabase/cuentas-titular.sql): de quién es; esa persona entra con su email y es su titular */
   titular_id?: string | null

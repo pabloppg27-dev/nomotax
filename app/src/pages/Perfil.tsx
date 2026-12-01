@@ -10,6 +10,7 @@ import { cuentasDe, resumenCuenta } from '../lib/cuentasBancarias'
 import { NOMBRE_ROL } from '../lib/permisos'
 import { Button, Card, Field, Input, Loading, Textarea, notify } from '../components/ui'
 import CamposDireccion from '../components/CamposDireccion'
+import { t } from '../lib/i18n'
 
 type Editable = Pick<
   Profile,
@@ -125,17 +126,17 @@ function PerfilEmpresa({ esMiembro, irA }: { esMiembro: boolean; irA?: (s: IdSec
     if (error) return notify(await errorMessage(error), 'error')
     setInicial(JSON.stringify(form))
     await refresh()
-    notify('Datos guardados')
+    notify(t('Datos guardados'))
   }
 
   const subirLogo = async (file: File) => {
-    if (!file.type.startsWith('image/')) return notify('El logo tiene que ser una imagen (PNG o JPG)', 'error')
+    if (!file.type.startsWith('image/')) return notify(t('El logo tiene que ser una imagen (PNG o JPG)'), 'error')
     setSubiendoLogo(true)
     // Siempre PNG de 600 px como máximo: los logos enormes hacían lentos los PDF (y agotaban la CPU del servidor)
     const png = await normalizarLogo(file)
     if (!png) {
       setSubiendoLogo(false)
-      return notify('No se ha podido leer la imagen. Prueba con un PNG o JPG.', 'error')
+      return notify(t('No se ha podido leer la imagen. Prueba con un PNG o JPG.'), 'error')
     }
     const path = `${owner.id}/logo/logo-${Date.now()}.png`
     const { error } = await supabase.storage.from(BUCKET).upload(path, png, { contentType: 'image/png' })
@@ -147,7 +148,7 @@ function PerfilEmpresa({ esMiembro, irA }: { esMiembro: boolean; irA?: (s: IdSec
     await supabase.from('profiles').update({ logo_path: path }).eq('id', owner.id)
     await refresh()
     setSubiendoLogo(false)
-    notify(sinGuardar ? 'Logo actualizado. Recuerda pulsar «Guardar cambios» para los datos que has cambiado.' : 'Logo actualizado')
+    notify(sinGuardar ? t('Logo actualizado. Recuerda pulsar «Guardar cambios» para los datos que has cambiado.') : t('Logo actualizado'))
   }
 
   const quitarLogo = async () => {
@@ -160,36 +161,40 @@ function PerfilEmpresa({ esMiembro, irA }: { esMiembro: boolean; irA?: (s: IdSec
   return (
     <>
       <p className="mb-5 text-[15px] text-muted">
-        {viewingOther ? 'Datos del cliente: aparecen' : esMiembro ? 'Datos de la empresa: aparecen' : 'Tus datos aparecen'} en las facturas y presupuestos.
+        {viewingOther
+          ? t('Datos del cliente: aparecen en las facturas y presupuestos.')
+          : esMiembro
+            ? t('Datos de la empresa: aparecen en las facturas y presupuestos.')
+            : t('Tus datos aparecen en las facturas y presupuestos.')}
       </p>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <form onSubmit={guardar}>
           <Card className="p-5 sm:p-6">
-            <h2 className="mb-4 font-semibold">Datos fiscales</h2>
+            <h2 className="mb-4 font-semibold">{t('Datos fiscales')}</h2>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Nombre o razón social" className="sm:col-span-2">
+              <Field label={t('Nombre o razón social')} className="sm:col-span-2">
                 <Input value={form.nombre ?? ''} onChange={set('nombre')} required />
               </Field>
               {form.nombre_comercial !== undefined && (
                 <Field
-                  label="Nombre comercial (opcional)"
+                  label={t('Nombre comercial (opcional)')}
                   className="sm:col-span-2"
-                  hint="Para autónomos que facturan con una marca: sale arriba en la factura y tu nombre y apellidos debajo."
+                  hint={t('Para autónomos que facturan con una marca: sale arriba en la factura y tu nombre y apellidos debajo.')}
                 >
                   <Input value={form.nombre_comercial ?? ''} onChange={set('nombre_comercial')} placeholder="NomoTax" />
                 </Field>
               )}
-              <Field label="NIF / CIF">
+              <Field label={t('NIF / CIF')}>
                 <Input value={form.nif ?? ''} onChange={set('nif')} />
               </Field>
-              <Field label="Teléfono">
+              <Field label={t('Teléfono')}>
                 <Input value={form.telefono ?? ''} onChange={set('telefono')} />
               </Field>
               <CamposDireccion valor={form} onChange={(c) => setForm((f) => (f ? { ...f, ...c } : f))} />
             </div>
 
-            <h2 className="mb-4 mt-8 font-semibold">Facturación</h2>
+            <h2 className="mb-4 mt-8 font-semibold">{t('Facturación')}</h2>
             <div className="grid gap-4 sm:grid-cols-2">
               {conCuentas ? (
                 <div className="flex flex-col gap-3 rounded-xl border border-line p-4 sm:col-span-2 sm:flex-row sm:items-center">
@@ -197,42 +202,42 @@ function PerfilEmpresa({ esMiembro, irA }: { esMiembro: boolean; irA?: (s: IdSec
                     <Landmark className="size-5" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[13px] font-medium text-ink/80">Cuentas para cobrar</p>
+                    <p className="text-[13px] font-medium text-ink/80">{t('Cuentas para cobrar')}</p>
                     <p className="truncate text-sm text-muted">
                       {cuentas.length
                         ? cuentas.map((c) => `${c.moneda} · ${resumenCuenta(c)}`).join('  ·  ')
-                        : 'Ninguna todavía: añade tu cuenta en euros y, si cobras fuera, en dólares o libras.'}
+                        : t('Ninguna todavía: añade tu cuenta en euros y, si cobras fuera, en dólares o libras.')}
                     </p>
                   </div>
                   {irA && (
                     <Button type="button" variant="secondary" size="sm" onClick={() => irA('bancos')}>
-                      {cuentas.length ? 'Gestionar cuentas' : 'Añadir cuenta'}
+                      {cuentas.length ? t('Gestionar cuentas') : t('Añadir cuenta')}
                     </Button>
                   )}
                 </div>
               ) : (
-                <Field label="IBAN para cobros" className="sm:col-span-2" hint="Aparece en el pie de tus facturas.">
+                <Field label={t('IBAN para cobros')} className="sm:col-span-2" hint={t('Aparece en el pie de tus facturas.')}>
                   <Input value={form.iban ?? ''} onChange={set('iban')} placeholder="ES00 0000 0000 0000 0000 0000" />
                 </Field>
               )}
-              <Field label="Serie de facturas" hint="Ej.: F → F2026-0001">
+              <Field label={t('Serie de facturas')} hint={t('Ej.: F → F2026-0001')}>
                 <Input value={form.serie_factura} onChange={set('serie_factura')} maxLength={6} />
               </Field>
-              <Field label="Serie de presupuestos" hint="Ej.: P → P2026-001">
+              <Field label={t('Serie de presupuestos')} hint={t('Ej.: P → P2026-001')}>
                 <Input value={form.serie_presupuesto} onChange={set('serie_presupuesto')} maxLength={6} />
               </Field>
-              <Field label="Serie de rectificativas" hint="Obligatoria y distinta: R → R2026-0001">
+              <Field label={t('Serie de rectificativas')} hint={t('Obligatoria y distinta: R → R2026-0001')}>
                 <Input value={form.serie_rectificativa} onChange={set('serie_rectificativa')} maxLength={6} />
               </Field>
-              <Field label="Texto al pie de la factura" className="sm:col-span-2" hint="Opcional: condiciones de pago, registro mercantil…">
+              <Field label={t('Texto al pie de la factura')} className="sm:col-span-2" hint={t('Opcional: condiciones de pago, registro mercantil…')}>
                 <Textarea value={form.pie_factura ?? ''} onChange={set('pie_factura')} />
               </Field>
             </div>
 
             <div className="mt-6 flex flex-wrap items-center justify-end gap-3">
-              {sinGuardar && <span className="text-sm font-medium text-ambar">Tienes cambios sin guardar</span>}
+              {sinGuardar && <span className="text-sm font-medium text-ambar">{t('Tienes cambios sin guardar')}</span>}
               <Button type="submit" loading={guardando}>
-                Guardar cambios
+                {t('Guardar cambios')}
               </Button>
             </div>
           </Card>
@@ -240,13 +245,13 @@ function PerfilEmpresa({ esMiembro, irA }: { esMiembro: boolean; irA?: (s: IdSec
 
         <div className="space-y-6">
           <Card className="p-5">
-            <h2 className="mb-1 font-semibold">Logo</h2>
-            <p className="mb-4 text-sm text-muted">Se usa en la cabecera de tus facturas y presupuestos.</p>
+            <h2 className="mb-1 font-semibold">{t('Logo')}</h2>
+            <p className="mb-4 text-sm text-muted">{t('Se usa en la cabecera de tus facturas y presupuestos.')}</p>
             <div className="grid h-32 place-items-center rounded-xl border border-dashed border-line bg-paper">
               {logoUrl ? (
                 <img src={logoUrl} alt="Logo" className="max-h-24 max-w-[80%] object-contain" />
               ) : (
-                <span className="text-sm text-muted">Sin logo</span>
+                <span className="text-sm text-muted">{t('Sin logo')}</span>
               )}
             </div>
             <input
@@ -268,11 +273,11 @@ function PerfilEmpresa({ esMiembro, irA }: { esMiembro: boolean; irA?: (s: IdSec
                 loading={subiendoLogo}
                 onClick={() => fileRef.current?.click()}
               >
-                {logoUrl ? 'Cambiar' : 'Subir logo'}
+                {logoUrl ? t('Cambiar') : t('Subir logo')}
               </Button>
               {logoUrl && (
                 <Button variant="ghost" size="sm" icon={<Trash2 className="size-4" />} onClick={quitarLogo}>
-                  Quitar
+                  {t('Quitar')}
                 </Button>
               )}
             </div>
@@ -307,19 +312,19 @@ function ColorMarca({ ownerId, actual, onGuardado }: { ownerId: string; actual: 
     setGuardando(false)
     if (error) return notify(await errorMessage(error), 'error')
     await onGuardado()
-    notify(valor ? 'Color de marca guardado' : 'Vuelve el lima de NomoTax')
+    notify(valor ? t('Color de marca guardado') : t('Vuelve el lima de NomoTax'))
   }
 
   return (
     <Card className="p-5">
       <h2 className="mb-1 flex items-center gap-2 font-semibold">
-        <Palette className="size-4" /> Color de marca
+        <Palette className="size-4" /> {t('Color de marca')}
       </h2>
-      <p className="mb-4 text-sm text-muted">Franja superior y caja del total en facturas y presupuestos. Vacío: lima de NomoTax.</p>
+      <p className="mb-4 text-sm text-muted">{t('Franja superior y caja del total en facturas y presupuestos. Vacío: lima de NomoTax.')}</p>
       <div className="flex items-center gap-3">
         <input
           type="color"
-          aria-label="Elegir color"
+          aria-label={t('Elegir color')}
           value={muestra.toLowerCase()}
           onChange={(e) => setHex(e.target.value.toUpperCase())}
           className="size-11 shrink-0 cursor-pointer rounded-lg border border-line bg-white p-1"
@@ -336,14 +341,14 @@ function ColorMarca({ ownerId, actual, onGuardado }: { ownerId: string; actual: 
         <span>TOTAL</span>
         <span>1.234,56€</span>
       </div>
-      {!valido && <p className="mt-2 text-sm text-red-600">Usa el formato #RRGGBB, por ejemplo #1D4FD7.</p>}
+      {!valido && <p className="mt-2 text-sm text-red-600">{t('Usa el formato #RRGGBB, por ejemplo #1D4FD7.')}</p>}
       <div className="mt-3 flex gap-2">
         <Button size="sm" variant="secondary" loading={guardando} disabled={!valido || !cambiado} onClick={() => guardar(normal || null)}>
-          Guardar color
+          {t('Guardar color')}
         </Button>
         {actual && (
           <Button size="sm" variant="ghost" onClick={() => guardar(null)}>
-            Volver al lima
+            {t('Volver al lima')}
           </Button>
         )}
       </div>
@@ -369,35 +374,35 @@ function CambiarClave({ destacar, email }: { destacar: boolean; email: string })
 
   const guardar = async (e: FormEvent) => {
     e.preventDefault()
-    if (clave.length < 8) return notify('La contraseña debe tener al menos 8 caracteres', 'error')
-    if (clave !== repetir) return notify('Las contraseñas no coinciden', 'error')
+    if (clave.length < 8) return notify(t('La contraseña debe tener al menos 8 caracteres'), 'error')
+    if (clave !== repetir) return notify(t('Las contraseñas no coinciden'), 'error')
     setGuardando(true)
     const { error } = await supabase.auth.updateUser({ password: clave })
     setGuardando(false)
     if (error) return notify(await errorMessage(error), 'error')
     setClave('')
     setRepetir('')
-    notify('Contraseña cambiada')
+    notify(t('Contraseña cambiada'))
   }
 
   return (
     <Card className={destacar ? 'p-5 ring-2 ring-lima' : 'p-5'}>
       <h2 className="mb-1 flex items-center gap-2 font-semibold">
-        <KeyRound className="size-4" /> Contraseña
+        <KeyRound className="size-4" /> {t('Contraseña')}
       </h2>
       <p className="mb-4 text-sm text-muted">
-        {destacar ? 'Crea tu contraseña nueva.' : `Cambia la contraseña de ${email}.`}
+        {destacar ? t('Crea tu contraseña nueva.') : t('Cambia la contraseña de {email}.', { email })}
       </p>
       <form onSubmit={guardar} className="space-y-3">
         <input type="email" autoComplete="username" value={email} readOnly hidden />
-        <Field label="Nueva contraseña">
+        <Field label={t('Nueva contraseña')}>
           <Input type="password" autoComplete="new-password" value={clave} onChange={(e) => setClave(e.target.value)} />
         </Field>
-        <Field label="Repítela">
+        <Field label={t('Repítela')}>
           <Input type="password" autoComplete="new-password" value={repetir} onChange={(e) => setRepetir(e.target.value)} />
         </Field>
         <Button type="submit" variant="secondary" size="sm" loading={guardando}>
-          Cambiar contraseña
+          {t('Cambiar contraseña')}
         </Button>
       </form>
     </Card>
@@ -422,42 +427,42 @@ function EmailAcceso() {
     })
     setGuardando(false)
     if (error) return notify(await errorMessage(error), 'error')
-    if (!data?.email) return notify('No se ha podido cambiar el email. Inténtalo más tarde.', 'error')
+    if (!data?.email) return notify(t('No se ha podido cambiar el email. Inténtalo más tarde.'), 'error')
     await supabase.auth.refreshSession()
     await refresh()
     setAbierto(false)
     setEmail('')
     setClave('')
-    notify(`Email cambiado. A partir de ahora entras con ${data.email}`)
+    notify(t('Email cambiado. A partir de ahora entras con {email}', { email: data.email }))
   }
 
   return (
     <Card className="p-5">
       <h2 className="mb-1 flex items-center gap-2 font-semibold">
-        <AtSign className="size-4" /> Email de acceso
+        <AtSign className="size-4" /> {t('Email de acceso')}
       </h2>
-      <p className="mb-4 break-all text-sm text-muted">Entras con {me.email}</p>
+      <p className="mb-4 break-all text-sm text-muted">{t('Entras con {email}', { email: me.email })}</p>
       {abierto ? (
         <form onSubmit={guardar} className="space-y-3">
-          <Field label="Email nuevo">
+          <Field label={t('Email nuevo')}>
             <Input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} autoFocus />
           </Field>
-          <Field label="Tu contraseña actual">
+          <Field label={t('Tu contraseña actual')}>
             <Input type="password" required autoComplete="current-password" value={clave} onChange={(e) => setClave(e.target.value)} />
           </Field>
-          <p className="text-sm text-muted">Te avisamos en los dos emails. La contraseña no cambia.</p>
+          <p className="text-sm text-muted">{t('Te avisamos en los dos emails. La contraseña no cambia.')}</p>
           <div className="flex gap-2">
             <Button type="submit" variant="secondary" size="sm" loading={guardando} disabled={!email.trim() || !clave}>
-              Cambiar email
+              {t('Cambiar email')}
             </Button>
             <Button type="button" variant="ghost" size="sm" onClick={() => setAbierto(false)}>
-              Cancelar
+              {t('Cancelar')}
             </Button>
           </div>
         </form>
       ) : (
         <Button variant="secondary" size="sm" onClick={() => setAbierto(true)}>
-          Cambiar email
+          {t('Cambiar email')}
         </Button>
       )}
     </Card>
@@ -470,18 +475,18 @@ function MiCuenta() {
   const { nuevaClave } = useConfig()
   return (
     <>
-      <p className="mb-5 text-[15px] text-muted">Tu usuario y las empresas a las que tienes acceso.</p>
+      <p className="mb-5 text-[15px] text-muted">{t('Tu usuario y las empresas a las que tienes acceso.')}</p>
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <div className="space-y-6">
           <TuUsuario />
           <Card className="p-5 sm:p-6">
-            <h2 className="mb-1 font-semibold">Tus accesos</h2>
-            <p className="mb-4 text-sm text-muted">Te los da cada empresa. Para cambiarlos, habla con ella.</p>
+            <h2 className="mb-1 font-semibold">{t('Tus accesos')}</h2>
+            <p className="mb-4 text-sm text-muted">{t('Te los da cada empresa. Para cambiarlos, habla con ella.')}</p>
             <div className="divide-y divide-line">
               {accesos.map((a) => (
                 <div key={a.id} className="flex items-center justify-between gap-3 py-2.5">
                   <span className="truncate">{a.empresa.nombre_comercial || a.empresa.nombre || a.empresa.email}</span>
-                  <span className="shrink-0 text-sm text-muted">{NOMBRE_ROL[a.rol]}</span>
+                  <span className="shrink-0 text-sm text-muted">{t(NOMBRE_ROL[a.rol])}</span>
                 </div>
               ))}
             </div>
@@ -510,18 +515,18 @@ function TuUsuario() {
     setGuardando(false)
     if (error) return notify(await errorMessage(error), 'error')
     await refresh()
-    notify('Nombre guardado')
+    notify(t('Nombre guardado'))
   }
   return (
     <Card className="p-5">
       <form onSubmit={guardar}>
-        <h2 className="mb-1 font-semibold">Tu usuario</h2>
+        <h2 className="mb-1 font-semibold">{t('Tu usuario')}</h2>
         <p className="mb-4 text-sm text-muted">{me.email}</p>
-        <Field label="Tu nombre">
-          <Input value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Nombre y apellidos" />
+        <Field label={t('Tu nombre')}>
+          <Input value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder={t('Nombre y apellidos')} />
         </Field>
         <Button type="submit" variant="secondary" className="mt-3" loading={guardando} disabled={nombre === (me.nombre ?? '')}>
-          Guardar
+          {t('Guardar')}
         </Button>
       </form>
     </Card>

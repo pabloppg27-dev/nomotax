@@ -1,5 +1,5 @@
 // Da de alta a un cliente nuevo. Solo lo puede usar el asesor.
-// Entrada (POST JSON): { email, nombre?, nif?, bienvenida? }  → alta nueva
+// Entrada (POST JSON): { email, nombre?, nif?, bienvenida?, idioma? }  → alta nueva (idioma 'es' | 'en': app y correos; supabase/idioma.sql)
 //                      { reenviar: <id del cliente> }          → contraseña nueva + correo de bienvenida
 //                      { titular: <id del cliente>, nombre, nif? } → otra empresa o actividad del mismo cliente
 //                        (cuenta vinculada sin login propio: entra con el email del titular; supabase/cuentas-titular.sql)
@@ -103,8 +103,8 @@ Deno.serve(async (req) => {
     const admin = createClient(url, claveSecreta(), { auth: { autoRefreshToken: false, persistSession: false } });
     const r = await cambiarEmail(admin, userData.user.id, nuevo);
     if (r) return json({ error: r }, 400);
-    const { data: p } = await admin.from("profiles").select("nombre").eq("id", userData.user.id).single();
-    await avisarCambio(antiguo, nuevo, p?.nombre ?? null);
+    const { data: p } = await admin.from("profiles").select("*").eq("id", userData.user.id).single();
+    await avisarCambio(antiguo, nuevo, p?.nombre ?? null, lang(p?.idioma));
     return json({ email: nuevo });
   }
 
@@ -125,7 +125,7 @@ Deno.serve(async (req) => {
     const nueva = passwordProvisional();
     const { error: e1 } = await admin.auth.admin.updateUserById(perfil.id, { password: nueva });
     if (e1) return json({ error: "Email cambiado, pero no se ha podido crear la contraseña nueva" }, 500);
-    const b = await enviarBienvenida(nuevo, perfil.nombre, nueva);
+    const b = await enviarBienvenida(nuevo, perfil.nombre, nueva, lang(perfil.idioma));
     if (b === "enviada") await admin.from("profiles").update({ bienvenida_enviada_at: new Date().toISOString() }).eq("id", perfil.id);
     return json({ id: perfil.id, email: nuevo, password: nueva, bienvenida: b });
   }
@@ -141,7 +141,7 @@ Deno.serve(async (req) => {
     const nueva = passwordProvisional();
     const { error: e1 } = await admin.auth.admin.updateUserById(perfil.id, { password: nueva });
     if (e1) return json({ error: "No se ha podido cambiar la contraseña" }, 500);
-    const r = await enviarBienvenida(perfil.email, perfil.nombre, nueva);
+    const r = await enviarBienvenida(perfil.email, perfil.nombre, nueva, lang(perfil.idioma));
     if (r === "enviada") await admin.from("profiles").update({ bienvenida_enviada_at: new Date().toISOString() }).eq("id", perfil.id);
     return json({ id: perfil.id, email: perfil.email, password: nueva, bienvenida: r });
   }
@@ -205,10 +205,14 @@ Deno.serve(async (req) => {
       .eq("id", created.user.id);
   }
 
-  // Correo de bienvenida (sale desde info@nomotax.io por el correo de Hostinger)
+  // Idioma de la app y de los correos (si aún no existe la columna, supabase/idioma.sql, no pasa nada: queda en español)
+  const idioma = lang(body.idioma);
+  if (body.idioma) await admin.from("profiles").update({ idioma }).eq("id", created.user.id);
+
+  // Correo de bienvenida (sale desde info@nomotax.io por el correo de Hostinger), en su idioma
   let bienvenida: "no" | "enviada" | "error" = "no";
   if (body.bienvenida) {
-    bienvenida = await enviarBienvenida(email, body.nombre ?? null, password);
+    bienvenida = await enviarBienvenida(email, body.nombre ?? null, password, idioma);
     if (bienvenida === "enviada") {
       await admin.from("profiles").update({ bienvenida_enviada_at: new Date().toISOString() }).eq("id", created.user.id);
     }
@@ -216,6 +220,9 @@ Deno.serve(async (req) => {
 
   return json({ id: created.user.id, email, password, bienvenida });
 });
+
+type Lang = "es" | "en";
+const lang = (v: unknown): Lang => (v === "en" ? "en" : "es");
 
 function emailValido(e?: string): string | null {
   const v = e?.trim().toLowerCase();
@@ -241,7 +248,8 @@ async function cambiarEmail(admin: any, id: string, nuevo: string): Promise<stri
 }
 
 /** Aviso de cambio de email al antiguo y al nuevo (si el antiguo no lo pidió, que lo sepa). */
-async function avisarCambio(antiguo: string, nuevo: string, nombre: string | null) {
+async function avisarCambio(antiguo: string, nuevo: string, nombre: string | null, idioma: Lang = "es") {
+  const en = idioma === "en";
   const pass = Deno.env.get("SMTP_PASSWORD");
   if (!pass) return;
   const t = nodemailer.createTransport({
@@ -250,29 +258,31 @@ async function avisarCambio(antiguo: string, nuevo: string, nombre: string | nul
     secure: true,
     auth: { user: Deno.env.get("SMTP_USER") ?? "info@nomotax.io", pass },
   });
-  const hola = `Hola${nombre ? " " + nombre : ""},`;
+  const hola = `${en ? "Hi" : "Hola"}${nombre ? " " + nombre : ""},`;
   const texto = [
     hola, "",
-    `El email con el que entras en NomoTax Business Hub ha cambiado de ${antiguo} a ${nuevo}.`,
-    "Tu contraseña es la misma.", "",
-    "Si no has sido tú, escríbenos enseguida a info@nomotax.io o por WhatsApp " + TELEFONO + ".", "",
+    en
+      ? `The email you use to log in to NomoTax Business Hub has changed from ${antiguo} to ${nuevo}.`
+      : `El email con el que entras en NomoTax Business Hub ha cambiado de ${antiguo} a ${nuevo}.`,
+    en ? "Your password is the same." : "Tu contraseña es la misma.", "",
+    (en ? "If this wasn't you, write to us right away at info@nomotax.io or on WhatsApp " : "Si no has sido tú, escríbenos enseguida a info@nomotax.io o por WhatsApp ") + TELEFONO + ".", "",
     "NomoTax",
   ].join("\n");
   const cuerpo = `<!doctype html><html><body style="margin:0;padding:32px 12px;background:#f7f7f5">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;margin:0 auto;background:#fff;border:1px solid #e7e7e2;border-radius:18px">
 <tr><td style="padding:28px 30px;font:15px/1.6 Helvetica,Arial,sans-serif;color:#111110">
 <p style="margin:0 0 14px 0">${esc(hola)}</p>
-<p style="margin:0 0 14px 0">El email con el que entras en NomoTax Business Hub ha cambiado:</p>
-<p style="margin:0 0 14px 0;background:#f7f7f5;border-radius:12px;padding:14px 16px"><span style="color:#6b6b66">Antes:</span> ${esc(antiguo)}<br><span style="color:#6b6b66">Ahora:</span> <strong>${esc(nuevo)}</strong></p>
-<p style="margin:0 0 14px 0">Tu contraseña es la misma.</p>
-<p style="margin:0;color:#6b6b66">Si no has sido tú, escríbenos enseguida a <a href="mailto:info@nomotax.io" style="color:#111110">info@nomotax.io</a> o por <a href="${WHATSAPP}" style="color:#111110">WhatsApp</a>.</p>
+<p style="margin:0 0 14px 0">${en ? "The email you use to log in to NomoTax Business Hub has changed:" : "El email con el que entras en NomoTax Business Hub ha cambiado:"}</p>
+<p style="margin:0 0 14px 0;background:#f7f7f5;border-radius:12px;padding:14px 16px"><span style="color:#6b6b66">${en ? "Before:" : "Antes:"}</span> ${esc(antiguo)}<br><span style="color:#6b6b66">${en ? "Now:" : "Ahora:"}</span> <strong>${esc(nuevo)}</strong></p>
+<p style="margin:0 0 14px 0">${en ? "Your password is the same." : "Tu contraseña es la misma."}</p>
+<p style="margin:0;color:#6b6b66">${en ? "If this wasn't you, write to us right away at" : "Si no has sido tú, escríbenos enseguida a"} <a href="mailto:info@nomotax.io" style="color:#111110">info@nomotax.io</a> ${en ? "or on" : "o por"} <a href="${WHATSAPP}" style="color:#111110">WhatsApp</a>.</p>
 </td></tr></table></body></html>`;
   try {
     await t.sendMail({
       from: '"NomoTax" <info@nomotax.io>',
       to: [antiguo, nuevo],
       bcc: "pablo@nomotax.io",
-      subject: "Has cambiado tu email de acceso a NomoTax",
+      subject: en ? "Your NomoTax login email has changed" : "Has cambiado tu email de acceso a NomoTax",
       html: cuerpo,
       text: texto,
     });
@@ -282,7 +292,7 @@ async function avisarCambio(antiguo: string, nuevo: string, nombre: string | nul
 }
 
 /** Envía la bienvenida desde info@nomotax.io (SMTP de Hostinger). Secreto necesario: SMTP_PASSWORD */
-async function enviarBienvenida(email: string, nombre: string | null, password: string): Promise<"enviada" | "error"> {
+async function enviarBienvenida(email: string, nombre: string | null, password: string, idioma: Lang = "es"): Promise<"enviada" | "error"> {
   const pass = Deno.env.get("SMTP_PASSWORD");
   if (!pass) {
     console.error("Falta el secreto SMTP_PASSWORD (contraseña del buzón info@nomotax.io)");
@@ -299,9 +309,9 @@ async function enviarBienvenida(email: string, nombre: string | null, password: 
       from: '"NomoTax" <info@nomotax.io>',
       to: email,
       bcc: "pablo@nomotax.io",
-      subject: "Bienvenido/a a NomoTax Business Hub",
-      html: html({ nombre, email, password }),
-      text: texto({ nombre, email, password }),
+      subject: BIENVENIDA[idioma].asunto,
+      html: html({ nombre, email, password }, idioma),
+      text: texto({ nombre, email, password }, idioma),
     });
     return "enviada";
   } catch (e) {
@@ -310,21 +320,78 @@ async function enviarBienvenida(email: string, nombre: string | null, password: 
   }
 }
 
-function texto(d: { nombre: string | null; email: string; password: string }) {
+/** Textos del correo de bienvenida en cada idioma */
+const BIENVENIDA = {
+  es: {
+    asunto: "Bienvenido/a a NomoTax Business Hub",
+    hola: "Hola",
+    titulo: "¡bienvenido/a!",
+    intro: "Ya tienes acceso a NomoTax Business Hub: tus gastos, facturas y contabilidad, siempre al día y en un solo sitio.",
+    ya: "Ya tienes acceso a NomoTax Business Hub.",
+    entra: "Entra en",
+    accesos: "TUS ACCESOS",
+    usuario: "Usuario",
+    clave: "Contraseña provisional",
+    boton: "Entrar en Business Hub",
+    cambiala: "Al entrar, cámbiala en «Mi perfil».",
+    app: "Tenla como app en tu móvil u ordenador:",
+    appEnlace: "así se hace, en 1 minuto",
+    empezar: "Para empezar",
+    pasos: [
+      ["Cambia tu contraseña", "En «Mi perfil», nada más entrar."],
+      ["Sube tus gastos", "Arrastra los PDF o haz una foto con el móvil: los leemos automáticamente."],
+      ["Crea tus facturas y presupuestos", "Con tus datos y tu logo, listas para enviar en PDF."],
+      ["Habla con tu asesor", "En «Mi asesor»: WhatsApp, llamada o una cita en el calendario."],
+    ],
+    dudas: "¿Dudas? Estamos a un mensaje:",
+    dudasTexto: "¿Dudas?",
+    saludo: "Un saludo,",
+    cargo: "Tu asesor fiscal · NomoTax",
+  },
+  en: {
+    asunto: "Welcome to NomoTax Business Hub",
+    hola: "Hi",
+    titulo: "welcome!",
+    intro: "You now have access to NomoTax Business Hub: your expenses, invoices and accounting, always up to date and in one place.",
+    ya: "You now have access to NomoTax Business Hub.",
+    entra: "Log in at",
+    accesos: "YOUR LOGIN DETAILS",
+    usuario: "User",
+    clave: "Temporary password",
+    boton: "Open Business Hub",
+    cambiala: "Once you're in, change it in “Settings → Profile”.",
+    app: "Install it as an app on your phone or computer:",
+    appEnlace: "here's how, in 1 minute",
+    empezar: "Getting started",
+    pasos: [
+      ["Change your password", "In “Settings → Profile”, as soon as you log in."],
+      ["Upload your expenses", "Drag in the PDFs or take a photo with your phone: we read them automatically."],
+      ["Create your invoices and quotes", "With your details and your logo, ready to send as a PDF."],
+      ["Talk to your adviser", "In “My adviser”: WhatsApp, a call or a calendar appointment."],
+    ],
+    dudas: "Questions? We're just a message away:",
+    dudasTexto: "Questions?",
+    saludo: "Best regards,",
+    cargo: "Your tax adviser · NomoTax",
+  },
+} as const;
+
+function texto(d: { nombre: string | null; email: string; password: string }, idioma: Lang = "es") {
+  const T = BIENVENIDA[idioma];
   return [
-    `Hola${d.nombre ? " " + d.nombre : ""},`,
+    `${T.hola}${d.nombre ? " " + d.nombre : ""},`,
     "",
-    "Ya tienes acceso a NomoTax Business Hub.",
+    T.ya,
     "",
-    `Entra en: ${APP_URL}`,
-    `Usuario: ${d.email}`,
-    `Contraseña provisional: ${d.password}`,
+    `${T.entra}: ${APP_URL}`,
+    `${T.usuario}: ${d.email}`,
+    `${T.clave}: ${d.password}`,
     "",
-    "Al entrar, cámbiala en «Mi perfil».",
+    T.cambiala,
     "",
-    `Tenla como app en tu móvil u ordenador: ${GUIA_APP}`,
+    `${T.app} ${GUIA_APP}`,
     "",
-    `¿Dudas? WhatsApp ${WHATSAPP} · ${TELEFONO} · info@nomotax.io`,
+    `${T.dudasTexto} WhatsApp ${WHATSAPP} · ${TELEFONO} · info@nomotax.io`,
     "",
     "Pablo Pérez del Pulgar · NomoTax",
   ].join("\n");
@@ -340,7 +407,8 @@ function esc(s: unknown) {
   return String(s || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' } as Record<string, string>)[c]);
 }
 
-function html(d: { nombre: string | null; email: string; password: string }) {
+function html(d: { nombre: string | null; email: string; password: string }, idioma: Lang = "es") {
+  const T = BIENVENIDA[idioma];
   const nombre = d.nombre ? ' ' + esc(d.nombre) : '';
   const paso = (n: number, t: string, s: string) => `
     <tr><td style="padding:0 0 14px 0;vertical-align:top;width:36px">
@@ -348,7 +416,7 @@ function html(d: { nombre: string | null; email: string; password: string }) {
     </td><td style="padding:0 0 14px 0;font:15px/1.5 Helvetica,Arial,sans-serif;color:#111110">
       <strong>${t}</strong><br><span style="color:#6b6b66">${s}</span>
     </td></tr>`;
-  return `<!doctype html><html><body style="margin:0;padding:0;background:#f7f7f5">
+  return `<!doctype html><html lang="${idioma}"><body style="margin:0;padding:0;background:#f7f7f5">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f7f7f5;padding:32px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:18px;overflow:hidden;border:1px solid #e7e7e2">
   <tr><td style="background:#111110;padding:26px 32px">
@@ -359,33 +427,30 @@ function html(d: { nombre: string | null; email: string; password: string }) {
     </tr></table>
   </td></tr>
   <tr><td style="padding:32px 32px 8px 32px;font:15px/1.6 Helvetica,Arial,sans-serif;color:#111110">
-    <h1 style="margin:0 0 12px 0;font:600 24px/1.25 Helvetica,Arial,sans-serif;color:#111110">Hola${nombre}, ¡bienvenido/a!</h1>
-    <p style="margin:0 0 22px 0">Ya tienes acceso a NomoTax Business Hub: tus gastos, facturas y contabilidad, siempre al día y en un solo sitio.</p>
+    <h1 style="margin:0 0 12px 0;font:600 24px/1.25 Helvetica,Arial,sans-serif;color:#111110">${T.hola}${nombre}, ${T.titulo}</h1>
+    <p style="margin:0 0 22px 0">${T.intro}</p>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f7f7f5;border-radius:14px">
       <tr><td style="padding:18px 20px;font:15px/1.7 Helvetica,Arial,sans-serif;color:#111110">
-        <span style="color:#6b6b66;font-size:12px;letter-spacing:1px">TUS ACCESOS</span><br>
-        Usuario: <strong>${esc(d.email)}</strong><br>
-        Contraseña provisional: <strong style="font-family:Menlo,Consolas,monospace;font-size:16px;background:#CDF564;padding:2px 6px;border-radius:6px">${esc(d.password)}</strong>
+        <span style="color:#6b6b66;font-size:12px;letter-spacing:1px">${T.accesos}</span><br>
+        ${T.usuario}: <strong>${esc(d.email)}</strong><br>
+        ${T.clave}: <strong style="font-family:Menlo,Consolas,monospace;font-size:16px;background:#CDF564;padding:2px 6px;border-radius:6px">${esc(d.password)}</strong>
       </td></tr>
     </table>
     <table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0"><tr><td style="background:#111110;border-radius:999px">
-      <a href="${APP_URL}" style="display:inline-block;padding:14px 28px;font:600 15px Helvetica,Arial,sans-serif;color:#ffffff;text-decoration:none">Entrar en Business Hub</a>
+      <a href="${APP_URL}" style="display:inline-block;padding:14px 28px;font:600 15px Helvetica,Arial,sans-serif;color:#ffffff;text-decoration:none">${T.boton}</a>
     </td></tr></table>
-    <p style="margin:-6px 0 26px 0;font:14px/1.6 Helvetica,Arial,sans-serif;color:#6b6b66">📱 Tenla como app en tu móvil u ordenador: <a href="${GUIA_APP}" style="color:#111110;font-weight:600">así se hace, en 1 minuto</a>.</p>
-    <p style="margin:0 0 16px 0;font-weight:600">Para empezar</p>
+    <p style="margin:-6px 0 26px 0;font:14px/1.6 Helvetica,Arial,sans-serif;color:#6b6b66">📱 ${T.app} <a href="${GUIA_APP}" style="color:#111110;font-weight:600">${T.appEnlace}</a>.</p>
+    <p style="margin:0 0 16px 0;font-weight:600">${T.empezar}</p>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-      ${paso(1, 'Cambia tu contraseña', 'En «Mi perfil», nada más entrar.')}
-      ${paso(2, 'Sube tus gastos', 'Arrastra los PDF o haz una foto con el móvil: los leemos automáticamente.')}
-      ${paso(3, 'Crea tus facturas y presupuestos', 'Con tus datos y tu logo, listas para enviar en PDF.')}
-      ${paso(4, 'Habla con tu asesor', 'En «Mi asesor»: WhatsApp, llamada o una cita en el calendario.')}
+      ${T.pasos.map(([t, s], i) => paso(i + 1, t, s)).join("")}
     </table>
   </td></tr>
   <tr><td style="padding:8px 32px 30px 32px;font:14px/1.6 Helvetica,Arial,sans-serif;color:#111110;border-top:1px solid #efefea">
-    <p style="margin:18px 0 4px 0">¿Dudas? Estamos a un mensaje:</p>
+    <p style="margin:18px 0 4px 0">${T.dudas}</p>
     <a href="${WHATSAPP}" style="color:#111110;font-weight:600">WhatsApp</a> &nbsp;·&nbsp;
     <a href="tel:+34642757633" style="color:#111110;font-weight:600">${TELEFONO}</a> &nbsp;·&nbsp;
     <a href="mailto:info@nomotax.io" style="color:#111110;font-weight:600">info@nomotax.io</a>
-    <p style="margin:18px 0 0 0">Un saludo,<br><strong>Pablo Pérez del Pulgar</strong><br><span style="color:#6b6b66">Tu asesor fiscal · NomoTax</span></p>
+    <p style="margin:18px 0 0 0">${T.saludo}<br><strong>Pablo Pérez del Pulgar</strong><br><span style="color:#6b6b66">${T.cargo}</span></p>
   </td></tr>
 </table>
 <p style="font:12px Helvetica,Arial,sans-serif;color:#9a9a94;margin:16px 0 0 0">NomoTax · <a href="https://nomotax.io" style="color:#9a9a94">nomotax.io</a></p>

@@ -134,6 +134,7 @@ export default function ClientesAsesor() {
                         {c.titular_id && <Link2 className="size-4 shrink-0 text-muted" />}
                         <span className="truncate font-medium">{c.nombre || 'Sin nombre'}</span>
                         {cuotaCliente(c) && <Badge tono="lima">{cuotaCliente(c)!.plan.nombre}</Badge>}
+                        {c.idioma === 'en' && <Badge tono="gris">EN</Badge>}
                         {etiquetasFiscal(c.fiscal).map((e) => (
                           <Badge key={e} tono="negro">
                             {e}
@@ -343,12 +344,14 @@ function AltaCliente({ open, onClose, onCreated }: { open: boolean; onClose: () 
   const [resultado, setResultado] = useState<Acceso | null>(null)
   const [bienvenida, setBienvenida] = useState(true)
   const [plan, setPlan] = useState('')
+  const [idioma, setIdioma] = useState<'es' | 'en'>('es')
 
   const cerrar = () => {
     setEmail('')
     setNombre('')
     setNif('')
     setPlan('')
+    setIdioma('es')
     setResultado(null)
     setBienvenida(true)
     onClose()
@@ -357,12 +360,17 @@ function AltaCliente({ open, onClose, onCreated }: { open: boolean; onClose: () 
   const crear = async (e?: FormEvent) => {
     e?.preventDefault()
     setEnviando(true)
-    const { data, error } = await supabase.functions.invoke('invitar-cliente', { body: { email, nombre, nif, bienvenida } })
+    const { data, error } = await supabase.functions.invoke('invitar-cliente', { body: { email, nombre, nif, bienvenida, idioma } })
     setEnviando(false)
     if (error) return notify(await errorMessage(error), 'error')
     if (plan && data?.id) {
       const { error: ePlan } = await supabase.from('profiles').update({ plan }).eq('id', data.id)
       if (ePlan) notify(`Cliente creado, pero sin plan: ${await errorMessage(ePlan)}`, 'error')
+    }
+    // El idioma también desde aquí, por si la función aún es la versión anterior (supabase/idioma.sql)
+    if (idioma === 'en' && data?.id) {
+      const { error: eIdioma } = await supabase.from('profiles').update({ idioma }).eq('id', data.id)
+      if (eIdioma) notify('Cliente creado, pero sin idioma: falta ejecutar supabase/idioma.sql', 'error')
     }
     setResultado({ email: data.email, password: data.password, bienvenida: data.bienvenida ?? 'no' })
     onCreated()
@@ -392,6 +400,7 @@ function AltaCliente({ open, onClose, onCreated }: { open: boolean; onClose: () 
         <MensajeAcceso
           resultado={resultado}
           nombre={nombre}
+          idioma={idioma}
           aviso="El cliente está creado, pero el correo de bienvenida no se ha podido enviar. Mándale este mensaje tú."
         />
       ) : (
@@ -410,10 +419,16 @@ function AltaCliente({ open, onClose, onCreated }: { open: boolean; onClose: () 
               <OpcionesPlan />
             </Select>
           </Field>
+          <Field label="Idioma" hint="La app, el correo de bienvenida y los avisos de NomoTax le llegan en este idioma. Lo puede cambiar en Configuración.">
+            <Select value={idioma} onChange={(e) => setIdioma(e.target.value === 'en' ? 'en' : 'es')}>
+              <option value="es">Español</option>
+              <option value="en">Inglés (English)</option>
+            </Select>
+          </Field>
           <label className="flex items-start gap-2.5 rounded-xl border border-line p-3 text-[15px]">
             <input type="checkbox" className="mt-1 size-4 accent-ink" checked={bienvenida} onChange={(e) => setBienvenida(e.target.checked)} />
             <span>
-              Enviar correo de bienvenida{email ? ` a ${email}` : ''}
+              Enviar correo de bienvenida{idioma === 'en' ? ' en inglés' : ''}{email ? ` a ${email}` : ''}
               <span className="block text-sm text-muted">Desde info@nomotax.io, con sus accesos y los primeros pasos. Te llega una copia.</span>
             </span>
           </label>
@@ -506,12 +521,18 @@ function OtraCuenta({ titular, onClose, onCreated }: { titular: Profile | null; 
   )
 }
 
-function MensajeAcceso({ resultado, nombre, aviso }: { resultado: Acceso; nombre: string; aviso: string }) {
+function MensajeAcceso({ resultado, nombre, aviso, idioma }: { resultado: Acceso; nombre: string; aviso: string; idioma?: string | null }) {
+  // En el idioma del cliente (el que se eligió al darlo de alta)
   const mensaje =
-    `Hola${nombre.trim() ? ` ${nombre.trim()}` : ''}, ya tienes acceso a NomoTax Business Hub.\n\n` +
-    `Entra en ${window.location.origin}\nUsuario: ${resultado.email}\nContraseña provisional: ${resultado.password}\n\n` +
-    'Al entrar, cámbiala en «Mi perfil».\n\n' +
-    `Tenla como app en tu móvil u ordenador: ${GUIA_APP}`
+    idioma === 'en'
+      ? `Hi${nombre.trim() ? ` ${nombre.trim()}` : ''}, you now have access to NomoTax Business Hub.\n\n` +
+        `Log in at ${window.location.origin}\nUser: ${resultado.email}\nTemporary password: ${resultado.password}\n\n` +
+        'Once you\'re in, change it in “Settings → Profile”.\n\n' +
+        `Install it as an app on your phone or computer: ${GUIA_APP}`
+      : `Hola${nombre.trim() ? ` ${nombre.trim()}` : ''}, ya tienes acceso a NomoTax Business Hub.\n\n` +
+        `Entra en ${window.location.origin}\nUsuario: ${resultado.email}\nContraseña provisional: ${resultado.password}\n\n` +
+        'Al entrar, cámbiala en «Mi perfil».\n\n' +
+        `Tenla como app en tu móvil u ordenador: ${GUIA_APP}`
 
   return (
     <div className="space-y-3">
@@ -589,13 +610,14 @@ function ReenviarAcceso({ cliente, onClose, onDone }: { cliente: Profile | null;
         <MensajeAcceso
           resultado={resultado}
           nombre={cliente?.nombre ?? ''}
+          idioma={cliente?.idioma}
           aviso="La contraseña nueva ya está activa, pero el correo no se ha podido enviar. Mándale este mensaje tú."
         />
       ) : (
         <div className="space-y-3 text-[15px]">
           <p>
             Se creará una <strong>contraseña provisional nueva</strong> para <strong>{nombre}</strong> y se le enviará el correo de
-            bienvenida a {cliente?.email} desde info@nomotax.io. Te llega una copia.
+            bienvenida{cliente?.idioma === 'en' ? ' en inglés' : ''} a {cliente?.email} desde info@nomotax.io. Te llega una copia.
           </p>
           <p className="text-muted">Su contraseña actual dejará de funcionar.</p>
         </div>
@@ -666,6 +688,7 @@ function CambiarEmail({ cliente, onClose, onDone }: { cliente: Profile | null; o
         <MensajeAcceso
           resultado={resultado}
           nombre={cliente?.nombre ?? ''}
+          idioma={cliente?.idioma}
           aviso="El email y la contraseña nueva ya están activos, pero el correo no se ha podido enviar. Mándale este mensaje tú."
         />
       ) : (

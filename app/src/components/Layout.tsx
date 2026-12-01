@@ -40,6 +40,7 @@ import { PlanLateral } from './Planes'
 import { TARJETAS_ACTIVAS } from '../lib/config'
 import { misTarjetas } from '../lib/tarjetas'
 import { useTotalBandeja } from '../lib/bandeja'
+import { t } from '../lib/i18n'
 
 interface ItemNav {
   to: string
@@ -53,37 +54,37 @@ interface ItemNav {
 }
 
 /** Menú del asesor en su propia cuenta: solo el panel (cada cliente se trabaja entrando en su cuenta) */
-const MENU_ASESOR: ItemNav[] = [
-  { to: '/asesor', label: 'Bandeja', icon: Inbox, end: true },
-  { to: '/asesor/clientes', label: 'Clientes', icon: Users },
-  { to: '/asesor/nominas', label: 'Nóminas', icon: Banknote },
-  { to: '/asesor/trimestre', label: 'Trimestre', icon: Landmark },
-  { to: '/asesor/cobros', label: 'Planes y cobros', icon: HandCoins, corto: 'Cobros' },
+const MENU_ASESOR = (): ItemNav[] => [
+  { to: '/asesor', label: t('Bandeja'), icon: Inbox, end: true },
+  { to: '/asesor/clientes', label: t('Clientes'), icon: Users },
+  { to: '/asesor/nominas', label: t('Nóminas'), icon: Banknote },
+  { to: '/asesor/trimestre', label: t('Trimestre'), icon: Landmark },
+  { to: '/asesor/cobros', label: t('Planes y cobros'), icon: HandCoins, corto: t('Cobros') },
 ]
 
 /** Mi espacio: lo personal de quien es trabajador (nóminas, documentos, ficha y tickets) */
-const ESPACIO: ItemNav[] = [
-  { to: '/mi-espacio/nominas', label: 'Mis nóminas', icon: Banknote, corto: 'Nóminas' },
-  { to: '/mi-espacio/ausencias', label: 'Ausencias', icon: CalendarDays },
-  { to: '/mi-espacio/ficha', label: 'Mi ficha', icon: IdCard, corto: 'Ficha' },
-  { to: '/mi-espacio/tickets', label: 'Tickets de gasto', icon: Receipt, corto: 'Tickets' },
-  { to: '/mi-espacio/documentos', label: 'Mis documentos', icon: FolderOpen, corto: 'Documentos' },
+const ESPACIO = (): ItemNav[] => [
+  { to: '/mi-espacio/nominas', label: t('Mis nóminas'), icon: Banknote, corto: t('Nóminas') },
+  { to: '/mi-espacio/ausencias', label: t('Ausencias'), icon: CalendarDays },
+  { to: '/mi-espacio/ficha', label: t('Mi ficha'), icon: IdCard, corto: t('Ficha') },
+  { to: '/mi-espacio/tickets', label: t('Tickets de gasto'), icon: Receipt, corto: t('Tickets') },
+  { to: '/mi-espacio/documentos', label: t('Mis documentos'), icon: FolderOpen, corto: t('Documentos') },
 ]
 
 /** Menú según lo que eres en la empresa que estás viendo */
 function menu(rol: RolEnCuenta | null, puede: (p: Permiso) => boolean): ItemNav[] {
-  if (rol === 'socio') return [{ to: '/socio', label: 'Vista de socio', icon: PieChart, corto: 'Socio' }]
-  if (rol === 'empleado') return ESPACIO
+  if (rol === 'socio') return [{ to: '/socio', label: t('Vista de socio'), icon: PieChart, corto: t('Socio') }]
+  if (rol === 'empleado') return ESPACIO()
   const items: (ItemNav & { si: boolean })[] = [
-    { to: '/', label: 'Resumen', icon: LayoutDashboard, end: true, si: true },
-    { to: '/gastos', label: 'Gastos', icon: Wallet, si: puede('gastos') },
-    { to: '/facturas', label: 'Facturas', icon: FileText, si: puede('ventas') },
-    { to: '/presupuestos', label: 'Presupuestos', icon: ClipboardList, corto: 'Presup.', si: puede('ventas') },
-    { to: '/clientes', label: 'Clientes', icon: Users, si: puede('ventas') },
-    { to: '/contabilidad', label: 'Contabilidad', icon: BookOpen, si: puede('contabilidad') },
-    { to: '/impuestos', label: 'Impuestos', icon: Landmark, si: puede('impuestos') },
-    { to: '/tarjetas', label: 'Tarjetas', icon: CreditCard, si: TARJETAS_ACTIVAS && puede('tarjetas') },
-    { to: puede('laboral') ? '/laboral' : '/laboral/nominas', label: 'Laboral', icon: IdCard, si: puede('laboral') || puede('nominas') },
+    { to: '/', label: t('Resumen'), icon: LayoutDashboard, end: true, si: true },
+    { to: '/gastos', label: t('Gastos'), icon: Wallet, si: puede('gastos') },
+    { to: '/facturas', label: t('Facturas'), icon: FileText, si: puede('ventas') },
+    { to: '/presupuestos', label: t('Presupuestos'), icon: ClipboardList, corto: t('Presup.'), si: puede('ventas') },
+    { to: '/clientes', label: t('Clientes'), icon: Users, si: puede('ventas') },
+    { to: '/contabilidad', label: t('Contabilidad'), icon: BookOpen, si: puede('contabilidad') },
+    { to: '/impuestos', label: t('Impuestos'), icon: Landmark, si: puede('impuestos') },
+    { to: '/tarjetas', label: t('Tarjetas'), icon: CreditCard, si: TARJETAS_ACTIVAS && puede('tarjetas') },
+    { to: puede('laboral') ? '/laboral' : '/laboral/nominas', label: t('Laboral'), icon: IdCard, si: puede('laboral') || puede('nominas') },
   ]
   return items.filter((i) => i.si)
 }
@@ -95,7 +96,7 @@ const BOTON_ABAJO = 'flex min-w-0 flex-col items-center justify-center gap-0.5 p
 const guiaDe = (to: string) => `nav-${to.split('/').pop() || 'inicio'}`
 
 /** Nombre corto de una empresa */
-const nombreDe = (p: Pick<Profile, 'nombre' | 'email'> & { nombre_comercial?: string | null }) => p.nombre_comercial || p.nombre || p.email || 'Empresa'
+const nombreDe = (p: Pick<Profile, 'nombre' | 'email'> & { nombre_comercial?: string | null }) => p.nombre_comercial || p.nombre || p.email || t('Empresa')
 
 /**
  * Una cuenta del selector, en dos líneas: arriba quién eres ahí, abajo el contexto.
@@ -140,10 +141,10 @@ const opcionPropia = (p: Parameters<typeof nombreDe>[0] & { id: string }): Opcio
 const opcionMiembro = (a: Acceso, me: Profile): OpcionCuenta => {
   const empresa = nombreDe(a.empresa)
   if (a.rol === 'empleado') {
-    const persona = nombreCorto(a.nombre || me.nombre || a.email || me.email || 'Mi espacio')
-    return { id: a.cuenta_id, empresa, titulo: persona, detalle: empresa, iniciales: inicialesDe(persona), linea: `${persona} en ${empresa}` }
+    const persona = nombreCorto(a.nombre || me.nombre || a.email || me.email || t('Mi espacio'))
+    return { id: a.cuenta_id, empresa, titulo: persona, detalle: empresa, iniciales: inicialesDe(persona), linea: t('{persona} en {empresa}', { persona, empresa }) }
   }
-  const rol = NOMBRE_ROL[a.rol]
+  const rol = t(NOMBRE_ROL[a.rol])
   return { id: a.cuenta_id, empresa, titulo: empresa, detalle: rol, iniciales: inicial(empresa), linea: `${empresa} (${rol})` }
 }
 
@@ -201,7 +202,7 @@ function SelectorEmpresa({ oscuro = false }: { oscuro?: boolean }) {
       {contenido}
       <ChevronDown className="size-4 shrink-0 opacity-60" />
       <select
-        aria-label="Cambiar de cuenta"
+        aria-label={t('Cambiar de cuenta')}
         value={cuentas.actual}
         onChange={async (e) => {
           await setOwner(e.target.value)
@@ -241,7 +242,7 @@ export default function Layout() {
   const location = useLocation()
   // El asesor en su cuenta (o en las páginas del panel): menú del panel, sin franja de «Estás viendo…»
   const modoAsesor = isAdvisor && (!viewingOther || location.pathname.startsWith('/asesor'))
-  const subtitulo = modoAsesor ? 'Panel asesor' : subtituloDe(rol)
+  const subtitulo = modoAsesor ? t('Panel asesor') : subtituloDe(rol)
   const pendientes = useTotalBandeja(modoAsesor, location.pathname)
   // Pestaña del navegador: «NomoTax Workspace» o «NomoTax Business Hub»
   useEffect(() => {
@@ -263,7 +264,7 @@ export default function Layout() {
     if (!cuentas || o.id === cuentas.actual) return
     await setOwner(o.id)
     navigate('/')
-    notify(`Ahora estás en ${o.empresa}`)
+    notify(t('Ahora estás en {empresa}', { empresa: o.empresa }))
     setDestello(true)
     setTimeout(() => setDestello(false), 1400)
   }
@@ -276,12 +277,12 @@ export default function Layout() {
       .then((r) => setConTarjeta(r.tarjetas.length > 0))
       .catch(() => setConTarjeta(false))
   }, [ownerId, me, location.pathname])
-  const FICHAR: ItemNav[] = (miembro?.fichaje && miembro?.trabajador_id) || enDemo() ? [{ to: '/fichar', label: 'Registro de jornada', icon: Clock, corto: 'Fichar' }] : []
+  const FICHAR: ItemNav[] = (miembro?.fichaje && miembro?.trabajador_id) || enDemo() ? [{ to: '/fichar', label: t('Registro de jornada'), icon: Clock, corto: t('Fichar') }] : []
   const NAV: ItemNav[] = modoAsesor
-    ? MENU_ASESOR.map((i) => (i.to === '/asesor' ? { ...i, n: pendientes } : i))
-    : [...(rol === 'empleado' ? FICHAR : []), ...menu(rol, puede), ...(conTarjeta ? [{ to: '/mi-tarjeta', label: 'Mi tarjeta', icon: CreditCard }] : [])]
+    ? MENU_ASESOR().map((i) => (i.to === '/asesor' ? { ...i, n: pendientes } : i))
+    : [...(rol === 'empleado' ? FICHAR : []), ...menu(rol, puede), ...(conTarjeta ? [{ to: '/mi-tarjeta', label: t('Mi tarjeta'), icon: CreditCard }] : [])]
   // Quien además es trabajador (admin, socio o comercial con ficha) tiene su bloque «Mi espacio» aparte
-  const ESP = !modoAsesor && rol !== 'empleado' && miembro?.trabajador_id ? [...FICHAR, ...ESPACIO] : []
+  const ESP = !modoAsesor && rol !== 'empleado' && miembro?.trabajador_id ? [...FICHAR, ...ESPACIO()] : []
   /** En el móvil: 4 fijas abajo y el resto en «Más» */
   const FIJAS = NAV.slice(0, 4).map((n) => n.to)
   const enMas = !FIJAS.includes(location.pathname) && !FIJAS.filter((r) => r !== '/').some((r) => location.pathname.startsWith(r + '/'))
@@ -297,8 +298,8 @@ export default function Layout() {
   /** Lo que va en «Más» (además de Configuración) */
   const itemsMas: ItemNav[] = [
     ...NAV.filter((n) => !FIJAS.includes(n.to)),
-    ...ESP.map((e) => ({ ...e, label: e.to.endsWith('tickets') ? 'Mis tickets' : e.label })),
-    ...(verAsesor ? [{ to: '/mi-asesor', label: 'Mi asesor', icon: MessagesSquare }] : []),
+    ...ESP.map((e) => ({ ...e, label: e.to.endsWith('tickets') ? t('Mis tickets') : e.label })),
+    ...(verAsesor ? [{ to: '/mi-asesor', label: t('Mi asesor'), icon: MessagesSquare }] : []),
   ]
 
   return (
@@ -306,7 +307,7 @@ export default function Layout() {
       {/* Barra lateral (escritorio) */}
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col overflow-y-auto overscroll-contain bg-ink px-4 py-6 text-white [scrollbar-color:rgb(255_255_255/0.2)_transparent] [scrollbar-width:thin] lg:flex">
         <div className="px-2">
-          <NavLink to="/" aria-label="Ir al resumen" className="rounded-lg">
+          <NavLink to="/" aria-label={t('Ir al resumen')} className="rounded-lg">
             <Logo dark sub={subtitulo} />
           </NavLink>
         </div>
@@ -336,7 +337,7 @@ export default function Layout() {
           ))}
           {ESP.length > 0 && (
             <>
-              <p className="mt-5 px-3 pb-1 text-[11px] uppercase tracking-[0.12em] text-white/40">Mi espacio</p>
+              <p className="mt-5 px-3 pb-1 text-[11px] uppercase tracking-[0.12em] text-white/40">{t('Mi espacio')}</p>
               {ESP.map(({ to, label, icon: Icon }) => (
                 <NavLink
                   key={to}
@@ -371,7 +372,7 @@ export default function Layout() {
             }
           >
             <MessagesSquare className="size-[18px]" />
-            Mi asesor
+            {t('Mi asesor')}
           </NavLink>
           )}
           <button
@@ -383,14 +384,14 @@ export default function Layout() {
             )}
           >
             <Settings className="size-[18px]" />
-            Configuración
+            {t('Configuración')}
           </button>
           <button
             onClick={signOut}
             className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[15px] text-white/60 hover:bg-white/5 hover:text-white"
           >
             <LogOut className="size-[18px]" />
-            Cerrar sesión
+            {t('Cerrar sesión')}
           </button>
           <div className="mt-2 truncate px-3 text-xs text-white/40">{viewingOther ? owner?.email : me?.email}</div>
         </div>
@@ -405,7 +406,7 @@ export default function Layout() {
         <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-white/10 bg-ink px-4 pt-[calc(env(safe-area-inset-top)+1.25rem)] pb-3 lg:hidden">
           {cuentas ? (
             <div className="flex min-w-0 items-center gap-2.5">
-              <NavLink to="/" aria-label="Ir al resumen" className="shrink-0 rounded-lg">
+              <NavLink to="/" aria-label={t('Ir al resumen')} className="shrink-0 rounded-lg">
                 <img src="/logo.png" alt="" className="size-9" />
               </NavLink>
               {/* La cuenta en la que estás, como en la barra lateral del ordenador: iniciales y dos líneas */}
@@ -413,7 +414,7 @@ export default function Layout() {
                 type="button"
                 onClick={() => cuentas.varias && setVerCuentas(true)}
                 disabled={!cuentas.varias}
-                aria-label={cuentas.varias ? `Estás en ${cuentas.cuenta.linea}. Cambiar de cuenta` : `Estás en ${cuentas.cuenta.linea}`}
+                aria-label={cuentas.varias ? t('Estás en {cuenta}. Cambiar de cuenta', { cuenta: cuentas.cuenta.linea }) : t('Estás en {cuenta}', { cuenta: cuentas.cuenta.linea })}
                 className={cx(
                   'flex min-w-0 items-center gap-2.5 rounded-xl py-1.5 pl-1.5 pr-3 text-left transition-colors duration-500',
                   destello ? 'bg-lima text-ink' : 'bg-white/5 text-white',
@@ -431,17 +432,17 @@ export default function Layout() {
               </button>
             </div>
           ) : (
-            <NavLink to="/" aria-label="Ir al resumen" className="rounded-lg">
+            <NavLink to="/" aria-label={t('Ir al resumen')} className="rounded-lg">
               <Logo dark sub={subtitulo} />
             </NavLink>
           )}
           <div className="flex shrink-0 items-center gap-1">
             {verAsesor && (
-              <NavLink to="/mi-asesor" data-guia="nav-mi-asesor" className="rounded-full p-2 text-white/80 hover:bg-white/10" aria-label="Mi asesor">
+              <NavLink to="/mi-asesor" data-guia="nav-mi-asesor" className="rounded-full p-2 text-white/80 hover:bg-white/10" aria-label={t('Mi asesor')}>
                 <MessagesSquare className="size-5" />
               </NavLink>
             )}
-            <button onClick={() => abrirConfig()} data-guia="nav-config" className="rounded-full p-2 text-white/80 hover:bg-white/10" aria-label="Configuración">
+            <button onClick={() => abrirConfig()} data-guia="nav-config" className="rounded-full p-2 text-white/80 hover:bg-white/10" aria-label={t('Configuración')}>
               <Settings className="size-5" />
             </button>
           </div>
@@ -450,8 +451,8 @@ export default function Layout() {
         {viendoComo && (
           <div className="flex flex-wrap items-center justify-between gap-2 bg-ink px-4 py-2 text-sm text-white lg:px-10">
             <span>
-              Estás viendo lo que ve <strong>{viendoComo.nombre}</strong> ({viendoComo.rol}) al entrar con su usuario
-              {!owner?.es_demo && (viendoComo.userId ? ' · solo mirar: no se guarda nada en su nombre' : ' · aún no tiene usuario: es lo que verá cuando entre')}
+              {t('Estás viendo lo que ve')} <strong>{viendoComo.nombre}</strong> ({t(NOMBRE_ROL[viendoComo.rol])}) {t('al entrar con su usuario')}
+              {!owner?.es_demo && (viendoComo.userId ? t(' · solo mirar: no se guarda nada en su nombre') : t(' · aún no tiene usuario: es lo que verá cuando entre'))}
             </span>
             <button
               onClick={() => {
@@ -462,7 +463,7 @@ export default function Layout() {
               }}
               className="inline-flex items-center gap-1 font-medium text-lima underline-offset-2 hover:underline"
             >
-              <ArrowLeft className="size-4" /> Volver a la ficha
+              <ArrowLeft className="size-4" /> {t('Volver a la ficha')}
             </button>
           </div>
         )}
@@ -502,7 +503,7 @@ export default function Layout() {
             <span className={cx('grid h-8 w-14 place-items-center rounded-full transition-colors', enMas && 'bg-lima')}>
               <LayoutGrid className="size-5" />
             </span>
-            <span className="w-full truncate px-0.5">Más</span>
+            <span className="w-full truncate px-0.5">{t('Más')}</span>
           </button>
         </nav>
 
@@ -512,8 +513,8 @@ export default function Layout() {
             <div className="absolute inset-x-0 bottom-0 max-h-[90dvh] overflow-y-auto overscroll-contain rounded-t-3xl bg-white px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl">
               <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-line" />
               <div className="mb-3 flex items-center justify-between px-1">
-                <p className="font-semibold">Más opciones</p>
-                <button onClick={() => setMas(false)} className="grid size-10 place-items-center rounded-full bg-paper" aria-label="Cerrar">
+                <p className="font-semibold">{t('Más opciones')}</p>
+                <button onClick={() => setMas(false)} className="grid size-10 place-items-center rounded-full bg-paper" aria-label={t('Cerrar')}>
                   <X className="size-5" />
                 </button>
               </div>
@@ -538,7 +539,7 @@ export default function Layout() {
                   className={cx('flex flex-col items-center gap-2 rounded-2xl px-2 py-4 text-center text-sm', enConfig ? 'bg-lima font-medium' : 'bg-paper active:bg-ink/5')}
                 >
                   <Settings className="size-6" />
-                  Configuración
+                  {t('Configuración')}
                 </button>
                 {cuentas?.varias && (
                   <button
@@ -555,18 +556,18 @@ export default function Layout() {
                     <Iniciales texto={cuentas.cuenta.iniciales} className="size-8 text-xs" />
                     <span className="min-w-0 flex-1 leading-tight">
                       <span className="block truncate text-sm font-medium">{cuentas.cuenta.titulo}</span>
-                      <span className="block truncate text-xs text-white/60">{cuentas.cuenta.detalle ?? 'Cambiar de cuenta'}</span>
+                      <span className="block truncate text-xs text-white/60">{cuentas.cuenta.detalle ?? t('Cambiar de cuenta')}</span>
                     </span>
                     <ArrowLeftRight className="size-5 shrink-0 text-lima" />
                   </button>
                 )}
               </div>
               <button onClick={signOut} className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl py-3 text-sm text-muted active:bg-paper">
-                <LogOut className="size-4" /> Cerrar sesión
+                <LogOut className="size-4" /> {t('Cerrar sesión')}
               </button>
               {isAdvisor && viewingOther && (
                 <button onClick={salirDeCuenta} className="flex w-full items-center justify-center gap-1.5 py-2 text-xs text-muted active:text-ink">
-                  <ArrowLeft className="size-3.5" /> Volver al panel del asesor
+                  <ArrowLeft className="size-3.5" /> {t('Volver al panel del asesor')}
                 </button>
               )}
             </div>
@@ -578,13 +579,13 @@ export default function Layout() {
             <div className="absolute inset-0 bg-ink/50 backdrop-blur-[2px]" onClick={() => setVerCuentas(false)} />
             <div
               role="dialog"
-              aria-label="Cambiar de cuenta"
+              aria-label={t('Cambiar de cuenta')}
               className="absolute inset-x-0 bottom-0 max-h-[90dvh] overflow-y-auto overscroll-contain rounded-t-3xl bg-white px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl"
             >
               <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-line" />
               <div className="mb-3 flex items-center justify-between px-1">
-                <p className="font-semibold">Cambiar de cuenta</p>
-                <button onClick={() => setVerCuentas(false)} className="grid size-10 place-items-center rounded-full bg-paper" aria-label="Cerrar">
+                <p className="font-semibold">{t('Cambiar de cuenta')}</p>
+                <button onClick={() => setVerCuentas(false)} className="grid size-10 place-items-center rounded-full bg-paper" aria-label={t('Cerrar')}>
                   <X className="size-5" />
                 </button>
               </div>

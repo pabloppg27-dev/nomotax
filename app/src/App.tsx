@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
-import type { ReactNode } from 'react'
+import { Fragment, useEffect, type ReactNode } from 'react'
+import { idiomaDe, setIdiomaApp, t, useIdiomaApp } from './lib/i18n'
 import { AuthProvider, useAuth } from './lib/auth'
 import { configured } from './lib/supabase'
 import Layout from './components/Layout'
@@ -86,12 +87,12 @@ function SinAcceso() {
     <div className="grid min-h-dvh place-items-center p-6 text-center">
       <div className="max-w-sm">
         <img src="/logo.png" alt="" className="mx-auto mb-5 size-11" />
-        <p className="font-medium">Ya no tienes acceso a ninguna empresa.</p>
+        <p className="font-medium">{t('Ya no tienes acceso a ninguna empresa.')}</p>
         <p className="mt-1 text-sm text-muted">
-          Si crees que es un error, pide a la empresa que vuelva a darte acceso a {me?.email ?? 'tu email'}.
+          {t('Si crees que es un error, pide a la empresa que vuelva a darte acceso a {email}.', { email: me?.email ?? t('tu email') })}
         </p>
         <button onClick={signOut} className="mt-4 text-sm underline">
-          Cerrar sesión
+          {t('Cerrar sesión')}
         </button>
       </div>
     </div>
@@ -115,10 +116,10 @@ function SinPerfil() {
   return (
     <div className="grid min-h-dvh place-items-center p-6 text-center">
       <div>
-        <p className="font-medium">Tu cuenta todavía no tiene perfil.</p>
-        <p className="mt-1 text-sm text-muted">Escribe a tu asesor para que la active.</p>
+        <p className="font-medium">{t('Tu cuenta todavía no tiene perfil.')}</p>
+        <p className="mt-1 text-sm text-muted">{t('Escribe a tu asesor para que la active.')}</p>
         <button onClick={signOut} className="mt-4 text-sm underline">
-          Cerrar sesión
+          {t('Cerrar sesión')}
         </button>
       </div>
     </div>
@@ -142,11 +143,33 @@ function SinConfigurar() {
   )
 }
 
+/**
+ * El idioma de la app sigue al de quien ha entrado (Configuración → «Idioma»); si no lo ha elegido, el de su empresa.
+ * El asesor, siempre el suyo (aunque esté dentro de la cuenta de un cliente en inglés).
+ */
+function SincronizarIdioma() {
+  const { me, owner, isAdvisor } = useAuth()
+  const propio = me?.idioma
+  const empresa = isAdvisor ? null : owner?.idioma
+  useEffect(() => {
+    if (me) setIdiomaApp(idiomaDe(propio, empresa))
+  }, [me, propio, empresa])
+  return null
+}
+
+/** Al cambiar de idioma se vuelve a montar todo lo de dentro, para que cada texto salga en el nuevo */
+function ConIdioma({ children }: { children: ReactNode }) {
+  const idioma = useIdiomaApp()
+  return <Fragment key={idioma}>{children}</Fragment>
+}
+
 export default function App() {
   if (!configured) return <SinConfigurar />
   return (
     <BrowserRouter>
       <AuthProvider>
+        <SincronizarIdioma />
+        <ConIdioma>
         <Routes>
           <Route path="/login" element={<Login />} />
           {import.meta.env.DEV && <Route path="/vista-previa-trabajadores" element={<VistaPreviaTrabajadores />} />}
@@ -204,6 +227,7 @@ export default function App() {
         <ToastHost />
         <ConfirmHost />
         <VisorHost />
+        </ConIdioma>
       </AuthProvider>
     </BrowserRouter>
   )

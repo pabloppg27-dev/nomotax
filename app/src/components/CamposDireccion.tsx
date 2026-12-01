@@ -13,6 +13,7 @@ import {
 } from '../lib/paises'
 import SelectBuscable from './SelectBuscable'
 import { Field, Input, cx } from './ui'
+import { t } from '../lib/i18n'
 
 /**
  * Campo de dirección con sugerencias: al elegir una, `onElegir` recibe calle, CP, ciudad, provincia y país.
@@ -22,7 +23,7 @@ export function InputDireccion({
   onChange,
   onElegir,
   soloEspana = false,
-  placeholder = 'Empieza a escribir la dirección',
+  placeholder = t('Empieza a escribir la dirección'),
   autoFocus,
 }: {
   value: string
@@ -160,7 +161,7 @@ export function InputDireccion({
             </li>
           ))}
           <li className="px-3 pb-1 pt-1.5 text-right text-[11px] text-muted/80">
-            {PROVEEDOR === 'google' ? 'Con tecnología de Google' : '© OpenStreetMap'}
+            {PROVEEDOR === 'google' ? t('Con tecnología de Google') : '© OpenStreetMap'}
           </li>
         </ul>
       )}
@@ -206,7 +207,7 @@ export function CampoProvincia({
   onChange: (provincia: string) => void
   espana: boolean
 }) {
-  if (!espana) return <Input value={value ?? ''} onChange={(e) => onChange(e.target.value)} placeholder="Región, estado…" />
+  if (!espana) return <Input value={value ?? ''} onChange={(e) => onChange(e.target.value)} placeholder={t('Región, estado…')} />
   const conocida = provinciaDe(value)
   const otra = !conocida && value?.trim() ? value.trim() : null
   return (
@@ -265,7 +266,7 @@ export default function CamposDireccion({
 
   return (
     <>
-      <Field label="Dirección" className="sm:col-span-2">
+      <Field label={t('Dirección')} className="sm:col-span-2">
         <InputDireccion
           value={valor.direccion ?? ''}
           onChange={(direccion) => onChange({ direccion })}
@@ -273,17 +274,17 @@ export default function CamposDireccion({
           soloEspana={!conPais}
         />
       </Field>
-      <Field label="Código postal">
+      <Field label={t('Código postal')}>
         <Input value={valor.cp ?? ''} onChange={(e) => cambiarCp(e.target.value)} inputMode={espana ? 'numeric' : undefined} />
       </Field>
-      <Field label="Ciudad">
+      <Field label={t('Ciudad')}>
         <Input value={valor.ciudad ?? ''} onChange={(e) => onChange({ ciudad: e.target.value })} />
       </Field>
-      <Field label="Provincia">
+      <Field label={t('Provincia')}>
         <CampoProvincia value={valor.provincia} onChange={(provincia) => onChange({ provincia })} espana={espana} />
       </Field>
       {conPais && (
-        <Field label="País">
+        <Field label={t('País')}>
           <SelectPais value={valor.pais} onChange={cambiarPais} />
         </Field>
       )}

@@ -1,10 +1,11 @@
 /** Secciones de la ventana de Configuración (menú a la izquierda, contenido a la derecha). Se irán añadiendo más. */
-import { CreditCard, FileText, Landmark, Mail, PieChart, Receipt, UserRound, UsersRound, type LucideIcon } from 'lucide-react'
+import { CreditCard, FileText, Landmark, Languages, Mail, PieChart, Receipt, UserRound, UsersRound, type LucideIcon } from 'lucide-react'
+import { t } from './i18n'
 import type { Permiso, RolEnCuenta } from './types'
 
-export type IdSeccion = 'perfil' | 'bancos' | 'correo' | 'plantillas' | 'plan' | 'facturacion' | 'usuarios' | 'socio'
+export type IdSeccion = 'perfil' | 'idioma' | 'bancos' | 'correo' | 'plantillas' | 'plan' | 'facturacion' | 'usuarios' | 'socio'
 
-/** Bloques del menú izquierdo, en este orden */
+/** Bloques del menú izquierdo, en este orden (en pantalla, con t()) */
 export const GRUPOS_CONFIG = ['Tu cuenta', 'Equipo', 'Comunicación', 'Suscripción'] as const
 export type GrupoConfig = (typeof GRUPOS_CONFIG)[number]
 
@@ -31,9 +32,19 @@ export const SECCIONES_CONFIG: SeccionConfig[] = [
     icon: UserRound,
     grupo: 'Tu cuenta',
     permiso: null,
-    label: ({ viewingOther, rol, puede }) => (viewingOther ? 'Perfil del cliente' : esMiembroSinEmpresa(rol, puede) ? 'Mi perfil' : 'Perfil'),
+    label: ({ viewingOther, rol, puede }) => (viewingOther ? t('Perfil del cliente') : esMiembroSinEmpresa(rol, puede) ? t('Mi perfil') : t('Perfil')),
     detalle: ({ rol, puede }) =>
-      esMiembroSinEmpresa(rol, puede) ? 'Tu nombre, tu email, tu contraseña y tus accesos' : 'Datos fiscales, logo, facturación, email y contraseña',
+      esMiembroSinEmpresa(rol, puede) ? t('Tu nombre, tu email, tu contraseña y tus accesos') : t('Datos fiscales, logo, facturación, email y contraseña'),
+  },
+  {
+    id: 'idioma',
+    to: '/configuracion/idioma',
+    icon: Languages,
+    grupo: 'Tu cuenta',
+    permiso: null,
+    label: ({ viewingOther }) => (viewingOther ? t('Idioma del cliente') : t('Idioma')),
+    detalle: ({ viewingOther }) =>
+      viewingOther ? t('En qué idioma ve la app y recibe los correos de NomoTax') : t('La app y los correos de NomoTax en español o en inglés'),
   },
   {
     id: 'bancos',
@@ -41,8 +52,8 @@ export const SECCIONES_CONFIG: SeccionConfig[] = [
     icon: Landmark,
     grupo: 'Tu cuenta',
     permiso: 'empresa',
-    label: () => 'Cuentas bancarias',
-    detalle: () => 'Tus cuentas en euros, dólares, libras… para cobrar las facturas',
+    label: () => t('Cuentas bancarias'),
+    detalle: () => t('Tus cuentas en euros, dólares, libras… para cobrar las facturas'),
   },
   {
     id: 'usuarios',
@@ -50,8 +61,8 @@ export const SECCIONES_CONFIG: SeccionConfig[] = [
     icon: UsersRound,
     grupo: 'Equipo',
     permiso: 'usuarios',
-    label: () => 'Usuarios',
-    detalle: () => 'Quién entra en la cuenta y qué ve cada uno',
+    label: () => t('Usuarios'),
+    detalle: () => t('Quién entra en la cuenta y qué ve cada uno'),
   },
   {
     id: 'socio',
@@ -59,8 +70,8 @@ export const SECCIONES_CONFIG: SeccionConfig[] = [
     icon: PieChart,
     grupo: 'Equipo',
     permiso: 'socio',
-    label: () => 'Vista de socio',
-    detalle: () => 'Así ven tus socios la empresa',
+    label: () => t('Vista de socio'),
+    detalle: () => t('Así ven tus socios la empresa'),
   },
   {
     id: 'correo',
@@ -68,8 +79,8 @@ export const SECCIONES_CONFIG: SeccionConfig[] = [
     icon: Mail,
     grupo: 'Comunicación',
     permiso: 'empresa',
-    label: () => 'Correo',
-    detalle: () => 'Conecta el correo de tu dominio para enviar facturas, accesos, nóminas y presupuestos desde él',
+    label: () => t('Correo'),
+    detalle: () => t('Conecta el correo de tu dominio para enviar facturas, accesos, nóminas y presupuestos desde él'),
   },
   {
     id: 'plantillas',
@@ -77,8 +88,8 @@ export const SECCIONES_CONFIG: SeccionConfig[] = [
     icon: FileText,
     grupo: 'Comunicación',
     permiso: 'empresa',
-    label: () => 'Plantillas',
-    detalle: () => 'El texto de los correos: facturas, accesos, nóminas y presupuestos',
+    label: () => t('Plantillas'),
+    detalle: () => t('El texto de los correos: facturas, accesos, nóminas y presupuestos'),
   },
   {
     id: 'plan',
@@ -86,8 +97,8 @@ export const SECCIONES_CONFIG: SeccionConfig[] = [
     icon: CreditCard,
     grupo: 'Suscripción',
     permiso: 'empresa',
-    label: () => 'Plan',
-    detalle: ({ viewingOther }) => (viewingOther ? 'Plan del cliente, cobro y todos los planes' : 'Tu plan de NomoTax y todos los planes'),
+    label: () => t('Plan'),
+    detalle: ({ viewingOther }) => (viewingOther ? t('Plan del cliente, cobro y todos los planes') : t('Tu plan de NomoTax y todos los planes')),
   },
   {
     id: 'facturacion',
@@ -95,9 +106,9 @@ export const SECCIONES_CONFIG: SeccionConfig[] = [
     icon: Receipt,
     grupo: 'Suscripción',
     permiso: 'empresa',
-    label: () => 'Facturación',
+    label: () => t('Facturación'),
     detalle: ({ viewingOther }) =>
-      viewingOther ? 'Las facturas de NomoTax a este cliente y a qué email le llegan' : 'Las facturas de NomoTax y a qué email te llegan',
+      viewingOther ? t('Las facturas de NomoTax a este cliente y a qué email le llegan') : t('Las facturas de NomoTax y a qué email te llegan'),
   },
 ]
 

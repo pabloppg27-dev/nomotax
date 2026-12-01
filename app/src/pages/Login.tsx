@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { Button, Field, Input } from '../components/ui'
 import PantallaAcceso from '../components/PantallaAcceso'
+import { t } from '../lib/i18n'
 
 type Modo = 'entrar' | 'recuperar'
 
@@ -30,8 +31,8 @@ export default function Login() {
       if (error) {
         setError(
           error.message.toLowerCase().includes('invalid')
-            ? 'Email o contraseña incorrectos.'
-            : 'No se ha podido iniciar sesión. Inténtalo de nuevo.',
+            ? t('Email o contraseña incorrectos.')
+            : t('No se ha podido iniciar sesión. Inténtalo de nuevo.'),
         )
       }
     } else {
@@ -39,8 +40,8 @@ export default function Login() {
       const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
         redirectTo: `${window.location.origin}/nueva-contrasena`,
       })
-      if (error) setError('No se ha podido enviar el email. Escríbenos y te ayudamos.')
-      else setAviso('Si el email está dado de alta, recibirás un enlace para crear una contraseña nueva.')
+      if (error) setError(t('No se ha podido enviar el email. Escríbenos y te ayudamos.'))
+      else setAviso(t('Si el email está dado de alta, recibirás un enlace para crear una contraseña nueva.'))
     }
     setEnviando(false)
   }
@@ -48,12 +49,12 @@ export default function Login() {
   return (
     <PantallaAcceso>
       <h2 className="text-2xl font-semibold tracking-tight">
-        {modo === 'entrar' ? 'Inicia sesión' : 'Recupera tu contraseña'}
+        {modo === 'entrar' ? t('Inicia sesión') : t('Recupera tu contraseña')}
       </h2>
       <p className="mt-1 text-[15px] text-muted">
         {modo === 'entrar'
-          ? 'Entra con el email y la contraseña que te dio tu asesor.'
-          : 'Te enviaremos un enlace para crear una contraseña nueva.'}
+          ? t('Entra con el email y la contraseña que te dio tu asesor.')
+          : t('Te enviaremos un enlace para crear una contraseña nueva.')}
       </p>
 
       <form onSubmit={submit} className="mt-8 space-y-4">
@@ -64,11 +65,11 @@ export default function Login() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="tu@empresa.com"
+            placeholder={t('tu@empresa.com')}
           />
         </Field>
         {modo === 'entrar' && (
-          <Field label="Contraseña">
+          <Field label={t('Contraseña')}>
             <Input
               type="password"
               autoComplete="current-password"
@@ -83,7 +84,7 @@ export default function Login() {
         {aviso && <p className="rounded-lg bg-verde/10 px-3 py-2 text-sm text-verde">{aviso}</p>}
 
         <Button type="submit" className="w-full" loading={enviando}>
-          {modo === 'entrar' ? 'Entrar' : 'Enviar enlace'}
+          {modo === 'entrar' ? t('Entrar') : t('Enviar enlace')}
         </Button>
       </form>
 
@@ -96,13 +97,13 @@ export default function Login() {
         }}
         className="mt-5 text-sm text-muted underline-offset-2 hover:text-ink hover:underline"
       >
-        {modo === 'entrar' ? '¿Has olvidado la contraseña?' : 'Volver a iniciar sesión'}
+        {modo === 'entrar' ? t('¿Has olvidado la contraseña?') : t('Volver a iniciar sesión')}
       </button>
 
       <p className="mt-10 text-sm text-muted">
-        ¿Aún no eres cliente?{' '}
-        <a href="https://nomotax.io/contacto" className="font-medium text-ink underline-offset-2 hover:underline">
-          Habla con nosotros
+        {t('¿Aún no eres cliente?')}{' '}
+        <a href={t('https://nomotax.io/contacto')} className="font-medium text-ink underline-offset-2 hover:underline">
+          {t('Habla con nosotros')}
         </a>
       </p>
     </PantallaAcceso>

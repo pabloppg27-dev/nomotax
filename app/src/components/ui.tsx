@@ -11,6 +11,7 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 import { CheckCircle2, AlertCircle, Eye, EyeOff, X, Loader2 } from 'lucide-react'
+import { t } from '../lib/i18n'
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
 
@@ -87,9 +88,9 @@ const CampoClave = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputEle
       <button
         type="button"
         onClick={() => setVer((v) => !v)}
-        aria-label={ver ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+        aria-label={ver ? t('Ocultar contraseña') : t('Mostrar contraseña')}
         aria-pressed={ver}
-        title={ver ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+        title={ver ? t('Ocultar contraseña') : t('Mostrar contraseña')}
         className="absolute right-1 top-1/2 grid size-8 -translate-y-1/2 cursor-pointer place-items-center rounded-md text-muted transition-colors hover:bg-ink/5 hover:text-ink"
       >
         {ver ? <EyeOff className="size-[18px]" /> : <Eye className="size-[18px]" />}
@@ -261,7 +262,7 @@ export function Modal({
       >
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line py-2 pl-5 pr-2 sm:py-3 sm:pl-6 sm:pr-3">
           <h2 className="min-w-0 truncate text-lg font-semibold">{title}</h2>
-          <button onClick={onClose} className="grid size-11 shrink-0 place-items-center rounded-full bg-paper text-ink hover:bg-ink/10" aria-label="Cerrar">
+          <button onClick={onClose} className="grid size-11 shrink-0 place-items-center rounded-full bg-paper text-ink hover:bg-ink/10" aria-label={t('Cerrar')}>
             <X className="size-5" />
           </button>
         </div>
@@ -330,7 +331,7 @@ const confirmListeners = new Set<() => void>()
 
 export function confirmar(opts: { titulo: string; texto: string; accion?: string; peligro?: boolean }) {
   return new Promise<boolean>((resolve) => {
-    confirmReq = { accion: 'Confirmar', ...opts, resolve }
+    confirmReq = { accion: t('Confirmar'), ...opts, resolve }
     confirmListeners.forEach((l) => l())
   })
 }
@@ -358,7 +359,7 @@ export function ConfirmHost() {
       footer={
         <>
           <Button variant="secondary" onClick={() => close(false)}>
-            Cancelar
+            {t('Cancelar')}
           </Button>
           <Button variant={req?.peligro ? 'danger' : 'primary'} onClick={() => close(true)}>
             {req?.accion}
