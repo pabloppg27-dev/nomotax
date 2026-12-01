@@ -1811,14 +1811,77 @@ Deno.serve(async (req) => {
 			return json({ error: e instanceof Error ? e.message : String(e) }, 500);
 		}
 	}
+	const { data: sinEnviar } = await db.from("facturas_plan").select("id, cliente_id, periodo, email, invoice_id, invoices(numero, fecha, lineas, base, cuota_iva, cuota_irpf, total, file_path, emisor)").in("cliente_id", (clientes ?? []).map((c) => c.id)).gte("periodo", dias[0]).is("enviada_at", null).is("error", null);
+	if (body.reenviar) {
+		const fila = (sinEnviar ?? []).find((r) => r.email && r.invoices?.file_path);
+		if (!fila) return json({
+			hoy,
+			reenviar: true,
+			facturas: [],
+			pendientes: 0
+		});
+		const cli = clientes.find((c) => c.id === fila.cliente_id);
+		const fac = fila.invoices;
+		try {
+			const { data: archivo } = await db.storage.from(BUCKET).download(fac.file_path);
+			if (!archivo) throw new Error("No encuentro el PDF guardado");
+			const pdf = new Uint8Array(await archivo.arrayBuffer());
+			await enviarFactura(fila.email, {
+				nombre: cli.nombre,
+				numero: fac.numero,
+				fecha: fac.fecha,
+				lineas: fac.lineas,
+				base: fac.base,
+				cuota_iva: fac.cuota_iva,
+				cuota_irpf: fac.cuota_irpf,
+				total: fac.total,
+				iban: fac.emisor?.iban ?? emisor.iban ?? null,
+				prueba: false
+			}, fac.file_path.split("/").pop(), pdf);
+			await db.from("facturas_plan").update({ enviada_at: (/* @__PURE__ */ new Date()).toISOString() }).eq("id", fila.id);
+			return json({
+				hoy,
+				reenviar: true,
+				facturas: [{
+					cliente: cli.nombre,
+					numero: fac.numero,
+					destino: fila.email,
+					enviada: true
+				}],
+				pendientes: sinEnviar.length - 1
+			});
+		} catch (e) {
+			const msg = e instanceof Error ? e.message : String(e);
+			await db.from("facturas_plan").update({ error: msg }).eq("id", fila.id);
+			return json({
+				hoy,
+				reenviar: true,
+				facturas: [{
+					cliente: cli.nombre,
+					numero: fac.numero,
+					destino: fila.email,
+					enviada: false,
+					error: msg
+				}],
+				pendientes: sinEnviar.length - 1
+			});
+		}
+	}
+	const porHacer = [];
 	for (const cli of clientes ?? []) for (const dia of dias) {
 		const f = facturaDelDia(cli, dia);
 		if (!f) continue;
 		const { data: hecha } = await db.from("facturas_plan").select("id").eq("cliente_id", cli.id).eq("periodo", dia).maybeSingle();
-		if (hecha) continue;
-		const totales = calcularTotales(f.lineas, 15);
-		const destino = (cli.email_facturacion || cli.email || "").trim();
-		if (simular) {
+		if (!hecha) porHacer.push({
+			cli,
+			dia,
+			f
+		});
+	}
+	if (simular) {
+		for (const { cli, dia, f } of porHacer) {
+			const totales = calcularTotales(f.lineas, 15);
+			const destino = (cli.email_facturacion || cli.email || "").trim();
 			resultado.push({
 				cliente: cli.nombre,
 				dia,
@@ -1827,10 +1890,27 @@ Deno.serve(async (req) => {
 				...totales,
 				desglose: void 0
 			});
-			continue;
 		}
+		const sin_enviar = (sinEnviar ?? []).map((r) => ({
+			numero: r.invoices?.numero,
+			periodo: r.periodo,
+			email: r.email
+		}));
+		return json({
+			hoy,
+			simular,
+			emisor: emisor.email,
+			facturas: resultado,
+			sin_enviar
+		});
+	}
+	const siguiente = porHacer[0];
+	if (siguiente) {
+		const { cli, dia, f } = siguiente;
+		const totales = calcularTotales(f.lineas, 15);
+		const destino = (cli.email_facturacion || cli.email || "").trim();
 		try {
-			resultado.push(await emitir(db, emisor, cli, dia, hoy, f, totales, destino));
+			resultado.push(await emitir(db, emisor, cli, dia, hoy, f, totales, destino, false, dias[0]));
 		} catch (e) {
 			console.error("facturar-planes", cli.nombre, e);
 			resultado.push({
@@ -1844,10 +1924,11 @@ Deno.serve(async (req) => {
 		hoy,
 		simular,
 		emisor: emisor.email,
-		facturas: resultado
+		facturas: resultado,
+		pendientes: Math.max(0, porHacer.length - 1)
 	});
 });
-async function emitir(db, emisor, cli, dia, hoy, f, t, destino, prueba = false) {
+async function emitir(db, emisor, cli, dia, hoy, f, t, destino, prueba = false, desde = hoy) {
 	const datosCliente = {
 		nombre: cli.nombre,
 		nif: cli.nif,
@@ -1871,24 +1952,28 @@ async function emitir(db, emisor, cli, dia, hoy, f, t, destino, prueba = false) 
 		if (error) throw new Error(`Contacto: ${error.message}`);
 		contactId = c.id;
 	}
-	const { data: factura, error: eFac } = await db.from("invoices").insert({
-		owner_id: emisor.id,
-		contact_id: contactId,
-		origen: "app",
-		cliente: datosCliente,
-		serie: prueba ? "PRUEBA" : (emisor.serie_factura || "F").toUpperCase(),
-		fecha: hoy,
-		vencimiento: hoy,
-		lineas: f.lineas,
-		base: t.base,
-		cuota_iva: t.cuota_iva,
-		irpf_pct: 15,
-		cuota_irpf: t.cuota_irpf,
-		total: t.total,
-		estado: "emitida",
-		notas: prueba ? "Factura de PRUEBA del sistema de facturación automática. Sin validez fiscal." : null
-	}).select("*").single();
-	if (eFac) throw new Error(`Factura: ${eFac.message}`);
+	let factura = prueba ? null : await facturaSinRegistrar(db, emisor.id, contactId, desde, t.total);
+	if (!factura) {
+		const { data, error: eFac } = await db.from("invoices").insert({
+			owner_id: emisor.id,
+			contact_id: contactId,
+			origen: "app",
+			cliente: datosCliente,
+			serie: prueba ? "PRUEBA" : (emisor.serie_factura || "F").toUpperCase(),
+			fecha: hoy,
+			vencimiento: hoy,
+			lineas: f.lineas,
+			base: t.base,
+			cuota_iva: t.cuota_iva,
+			irpf_pct: 15,
+			cuota_irpf: t.cuota_irpf,
+			total: t.total,
+			estado: "emitida",
+			notas: prueba ? "Factura de PRUEBA del sistema de facturación automática. Sin validez fiscal." : null
+		}).select("*").single();
+		if (eFac) throw new Error(`Factura: ${eFac.message}`);
+		factura = data;
+	}
 	const emisorPdf = factura.emisor ?? emisor;
 	const logo = await cargarLogo(db, emisorPdf.logo_path);
 	const { doc, nombre } = await construirPdf("factura", factura, emisorPdf, {
@@ -1910,7 +1995,11 @@ async function emitir(db, emisor, cli, dia, hoy, f, t, destino, prueba = false) 
 	});
 	if (up2.error) throw new Error(`PDF cliente: ${up2.error.message}`);
 	const proveedor = emisor.nombre_comercial ? `${emisor.nombre_comercial} (${emisor.nombre})` : emisor.nombre;
-	const { data: gasto, error: eGas } = await db.from("expenses").insert({
+	const { data: gastoPrevio } = await db.from("expenses").select("id").eq("owner_id", cli.id).eq("numero", factura.numero).eq("proveedor_nif", emisor.nif).maybeSingle();
+	const { data: gasto, error: eGas } = gastoPrevio ? {
+		data: gastoPrevio,
+		error: null
+	} : await db.from("expenses").insert({
 		owner_id: cli.id,
 		fecha: hoy,
 		proveedor,
@@ -1967,6 +2056,15 @@ async function emitir(db, emisor, cli, dia, hoy, f, t, destino, prueba = false) 
 		enviada,
 		error: errorEnvio
 	};
+}
+/** Factura de este cliente ya emitida en los últimos días que no llegó a registrarse (llamada cortada) */
+async function facturaSinRegistrar(db, emisorId, contactId, desde, total) {
+	const { data: candidatas } = await db.from("invoices").select("*").eq("owner_id", emisorId).eq("contact_id", contactId).eq("estado", "emitida").neq("serie", "PRUEBA").gte("fecha", desde).eq("total", total).order("created_at", { ascending: true });
+	for (const c of candidatas ?? []) {
+		const { data: reg } = await db.from("facturas_plan").select("id").eq("invoice_id", c.id).maybeSingle();
+		if (!reg) return c;
+	}
+	return null;
 }
 async function cargarLogo(db, path) {
 	if (!path) return null;

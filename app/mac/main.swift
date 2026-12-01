@@ -5,9 +5,10 @@ import WebKit
 
 let URL_APP = URL(string: "https://clientes.nomotax.io")!
 
-final class App: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDelegate, NSWindowDelegate {
+final class App: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDelegate, NSWindowDelegate, WKDownloadDelegate {
     var ventana: NSWindow!
     var web: WKWebView!
+    var descargas: [ObjectIdentifier: URL] = [:]
 
     func applicationDidFinishLaunching(_ n: Notification) {
         let conf = WKWebViewConfiguration()
@@ -23,6 +24,9 @@ final class App: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDele
                            styleMask: [.titled, .closable, .miniaturizable, .resizable],
                            backing: .buffered, defer: false)
         ventana.title = "NomoTax Clientes"
+        // Al cerrarla se oculta, no se borra: el icono del Dock la vuelve a mostrar
+        // (antes se borraba y al pulsar el icono la app se cerraba de golpe)
+        ventana.isReleasedWhenClosed = false
         ventana.contentView = web
         ventana.setFrameAutosaveName("ClientesNomoTax")
         if !ventana.setFrameUsingName("ClientesNomoTax") { ventana.center() }
@@ -63,10 +67,44 @@ final class App: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDele
 
     // Enlaces a otras webs: fuera, en el navegador
     func webView(_ w: WKWebView, decidePolicyFor a: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        // «Descargar PDF» y demás descargas: se guardan en Descargas y se abren con su app (Vista Previa…).
+        // Antes el PDF ocupaba toda la ventana y no había forma de volver.
+        if a.shouldPerformDownload || ((a.targetFrame?.isMainFrame ?? true) && ["blob", "data"].contains(a.request.url?.scheme ?? "")) {
+            decisionHandler(.download); return
+        }
         if let u = a.request.url, a.navigationType == .linkActivated, let h = u.host, !h.hasSuffix("nomotax.io") {
             NSWorkspace.shared.open(u); decisionHandler(.cancel); return
         }
         decisionHandler(.allow)
+    }
+
+    // Lo que la ventana no sabe mostrar, se descarga
+    func webView(_ w: WKWebView, decidePolicyFor r: WKNavigationResponse, decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
+        decisionHandler(r.canShowMIMEType ? .allow : .download)
+    }
+
+    func webView(_ w: WKWebView, navigationAction a: WKNavigationAction, didBecome d: WKDownload) { d.delegate = self }
+    func webView(_ w: WKWebView, navigationResponse r: WKNavigationResponse, didBecome d: WKDownload) { d.delegate = self }
+
+    func download(_ d: WKDownload, decideDestinationUsing r: URLResponse, suggestedFilename nombre: String,
+                  completionHandler: @escaping (URL?) -> Void) {
+        let carpeta = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)[0]
+        let base = (nombre as NSString).deletingPathExtension, ext = (nombre as NSString).pathExtension
+        var destino = carpeta.appendingPathComponent(nombre)
+        var n = 2
+        while FileManager.default.fileExists(atPath: destino.path) {
+            destino = carpeta.appendingPathComponent(ext.isEmpty ? "\(base) (\(n))" : "\(base) (\(n)).\(ext)"); n += 1
+        }
+        descargas[ObjectIdentifier(d)] = destino
+        completionHandler(destino)
+    }
+
+    func downloadDidFinish(_ d: WKDownload) {
+        if let u = descargas.removeValue(forKey: ObjectIdentifier(d)) { NSWorkspace.shared.open(u) }
+    }
+
+    func download(_ d: WKDownload, didFailWithError e: Error, resumeData: Data?) {
+        descargas.removeValue(forKey: ObjectIdentifier(d))
     }
 
     // confirm() / alert() de la web

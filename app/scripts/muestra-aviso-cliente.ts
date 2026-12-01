@@ -15,6 +15,13 @@ const documento: DatosAvisoCliente = {
   nombre: null,
   doc: { titulo: 'Requerimiento IVA 2T 2026', tipo: 'requerimiento', organismo: 'AEAT', fecha: '2026-11-27', fecha_limite: '2026-12-11', notas: null },
 }
+const sinPlazo: DatosAvisoCliente = {
+  tipo: 'documento',
+  empresa: 'Nova Hiring',
+  nombre: null,
+  doc: { titulo: 'Certificado de estar al corriente con Hacienda', tipo: 'certificado', organismo: 'AEAT', fecha: '2026-11-30', fecha_limite: null, notas: null },
+}
+writeFileSync('test-data/Muestra correo aviso cliente - documento.html', htmlAvisoCliente(sinPlazo))
 writeFileSync('test-data/Muestra correo aviso cliente - impuesto presentado.html', htmlAvisoCliente(impuesto))
 writeFileSync('test-data/Muestra correo aviso cliente - documento con plazo.html', htmlAvisoCliente(documento))
-console.log(`✓ test-data/Muestra correo aviso cliente - … (2 correos)\n  «${asuntoAvisoCliente(impuesto)}»\n  «${asuntoAvisoCliente(documento)}»`)
+console.log(`✓ test-data/Muestra correo aviso cliente - … (3 correos)\n  «${asuntoAvisoCliente(impuesto)}»\n  «${asuntoAvisoCliente(documento)}»\n  «${asuntoAvisoCliente(sinPlazo)}»`)

@@ -12,7 +12,9 @@
 // Entrada (POST, cabecera x-cron-secret = secreto CRON_SECRET):
 //   {}                          → factura lo de hoy
 //   { "fecha": "2026-12-01" }   → como si hoy fuera esa fecha
-//   { "simular": true }         → solo dice qué haría (no emite, no guarda, no envía)
+//   { "simular": true }         → solo dice qué haría (no emite, no guarda, no envía) y qué correos quedaron sin enviar
+//   { "reenviar": true }        → envía UN correo de los que quedaron sin enviar (con el PDF ya guardado)
+//   Emite UNA factura por llamada (más agota los recursos); responde con «pendientes».
 //   { "cliente": "<uuid, email o nombre>" } → solo ese cliente
 //   { "prueba": true, "cliente": "…" [, "enviar_a": "otro@email"] }
 //        → factura de PRUEBA a ese cliente con su plan (serie PRUEBA, marca de agua, «sin validez»),
@@ -72,7 +74,7 @@ Deno.serve(async (req) => {
   const secreto = Deno.env.get("CRON_SECRET")?.trim();
   if (!secreto || req.headers.get("x-cron-secret")?.trim() !== secreto) return json({ error: "No autorizado" }, 401);
 
-  let body: { fecha?: string; simular?: boolean; cliente?: string; prueba?: boolean; enviar_a?: string } = {};
+  let body: { fecha?: string; simular?: boolean; cliente?: string; prueba?: boolean; enviar_a?: string; reenviar?: boolean } = {};
   try {
     body = await req.json();
   } catch {
@@ -127,31 +129,77 @@ Deno.serve(async (req) => {
     }
   }
 
+  // Facturas registradas sin correo enviado (ni error apuntado): las que se cortaron al enviar
+  const { data: sinEnviar } = await db
+    .from("facturas_plan")
+    .select("id, cliente_id, periodo, email, invoice_id, invoices(numero, fecha, lineas, base, cuota_iva, cuota_irpf, total, file_path, emisor)")
+    .in("cliente_id", (clientes ?? []).map((c) => c.id))
+    .gte("periodo", dias[0])
+    .is("enviada_at", null)
+    .is("error", null);
+
+  if (body.reenviar) {
+    // Reenvía UNA por llamada (el PDF ya está guardado: no se vuelve a generar)
+    const fila = ((sinEnviar ?? []) as Perfil[]).find((r) => r.email && r.invoices?.file_path);
+    if (!fila) return json({ hoy, reenviar: true, facturas: [], pendientes: 0 });
+    const cli = clientes!.find((c) => c.id === fila.cliente_id)!;
+    const fac = fila.invoices;
+    try {
+      const { data: archivo } = await db.storage.from(BUCKET).download(fac.file_path);
+      if (!archivo) throw new Error("No encuentro el PDF guardado");
+      const pdf = new Uint8Array(await archivo.arrayBuffer());
+      await enviarFactura(
+        fila.email,
+        { nombre: cli.nombre, numero: fac.numero, fecha: fac.fecha, lineas: fac.lineas, base: fac.base, cuota_iva: fac.cuota_iva, cuota_irpf: fac.cuota_irpf, total: fac.total, iban: fac.emisor?.iban ?? emisor.iban ?? null, prueba: false },
+        fac.file_path.split("/").pop(),
+        pdf,
+      );
+      await db.from("facturas_plan").update({ enviada_at: new Date().toISOString() }).eq("id", fila.id);
+      return json({ hoy, reenviar: true, facturas: [{ cliente: cli.nombre, numero: fac.numero, destino: fila.email, enviada: true }], pendientes: sinEnviar!.length - 1 });
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      await db.from("facturas_plan").update({ error: msg }).eq("id", fila.id);
+      return json({ hoy, reenviar: true, facturas: [{ cliente: cli.nombre, numero: fac.numero, destino: fila.email, enviada: false, error: msg }], pendientes: sinEnviar!.length - 1 });
+    }
+  }
+
+  // Lo que queda por facturar
+  const porHacer: { cli: Perfil; dia: string; f: NonNullable<ReturnType<typeof facturaDelDia>> }[] = [];
   for (const cli of clientes ?? []) {
     for (const dia of dias) {
       const f = facturaDelDia(cli, dia);
       if (!f) continue;
-
       const { data: hecha } = await db.from("facturas_plan").select("id").eq("cliente_id", cli.id).eq("periodo", dia).maybeSingle();
-      if (hecha) continue;
-
-      const totales = calcularTotales(f.lineas, IRPF_NOMOTAX);
-      const destino = (cli.email_facturacion || cli.email || "").trim();
-      if (simular) {
-        resultado.push({ cliente: cli.nombre, dia, destino, lineas: f.lineas, ...totales, desglose: undefined });
-        continue;
-      }
-
-      try {
-        resultado.push(await emitir(db, emisor, cli, dia, hoy, f, totales, destino));
-      } catch (e) {
-        console.error("facturar-planes", cli.nombre, e);
-        resultado.push({ cliente: cli.nombre, dia, error: e instanceof Error ? e.message : String(e) });
-      }
+      if (!hecha) porHacer.push({ cli, dia, f });
     }
   }
 
-  return json({ hoy, simular, emisor: emisor.email, facturas: resultado });
+  if (simular) {
+    for (const { cli, dia, f } of porHacer) {
+      const totales = calcularTotales(f.lineas, IRPF_NOMOTAX);
+      const destino = (cli.email_facturacion || cli.email || "").trim();
+      resultado.push({ cliente: cli.nombre, dia, destino, lineas: f.lineas, ...totales, desglose: undefined });
+    }
+    const sin_enviar = ((sinEnviar ?? []) as Perfil[]).map((r) => ({ numero: r.invoices?.numero, periodo: r.periodo, email: r.email }));
+    return json({ hoy, simular, emisor: emisor.email, facturas: resultado, sin_enviar });
+  }
+
+  // UNA factura por llamada: generar varios PDF seguidos agota la memoria/CPU de la función
+  // (WORKER_RESOURCE_LIMIT, 1-12-2026). El cron llama cada 5 minutos y va sacando las que queden.
+  const siguiente = porHacer[0];
+  if (siguiente) {
+    const { cli, dia, f } = siguiente;
+    const totales = calcularTotales(f.lineas, IRPF_NOMOTAX);
+    const destino = (cli.email_facturacion || cli.email || "").trim();
+    try {
+      resultado.push(await emitir(db, emisor, cli, dia, hoy, f, totales, destino, false, dias[0]));
+    } catch (e) {
+      console.error("facturar-planes", cli.nombre, e);
+      resultado.push({ cliente: cli.nombre, dia, error: e instanceof Error ? e.message : String(e) });
+    }
+  }
+
+  return json({ hoy, simular, emisor: emisor.email, facturas: resultado, pendientes: Math.max(0, porHacer.length - 1) });
 });
 
 // deno-lint-ignore no-explicit-any
@@ -169,6 +217,7 @@ async function emitir(
   t: { base: number; cuota_iva: number; cuota_irpf: number; total: number },
   destino: string,
   prueba = false,
+  desde = hoy,
 ) {
   // 1. Contacto del cliente en la cuenta emisora (por NIF; si no, se crea)
   const datosCliente = {
@@ -192,8 +241,12 @@ async function emitir(
     contactId = c.id;
   }
 
-  // 2. Factura emitida en la cuenta emisora (la base de datos pone número y datos del emisor)
-  const { data: factura, error: eFac } = await db
+  // 2. Factura emitida en la cuenta emisora (la base de datos pone número y datos del emisor).
+  // Si una llamada anterior se cortó después de crearla, se reaprovecha: las emitidas no se borran
+  // y crear otra la duplicaría.
+  let factura: Perfil | null = prueba ? null : await facturaSinRegistrar(db, emisor.id, contactId!, desde, t.total);
+  if (!factura) {
+    const { data, error: eFac } = await db
     .from("invoices")
     .insert({
       owner_id: emisor.id,
@@ -214,7 +267,9 @@ async function emitir(
     })
     .select("*")
     .single();
-  if (eFac) throw new Error(`Factura: ${eFac.message}`);
+    if (eFac) throw new Error(`Factura: ${eFac.message}`);
+    factura = data as Perfil;
+  }
 
   // 3. PDF con el diseño de la app
   const emisorPdf = (factura.emisor ?? emisor) as Emisor;
@@ -239,7 +294,9 @@ async function emitir(
   const up2 = await db.storage.from(BUCKET).upload(rutaCliente, pdf, { contentType: "application/pdf", upsert: true });
   if (up2.error) throw new Error(`PDF cliente: ${up2.error.message}`);
   const proveedor = emisor.nombre_comercial ? `${emisor.nombre_comercial} (${emisor.nombre})` : emisor.nombre;
-  const { data: gasto, error: eGas } = await db
+  const { data: gastoPrevio } = await db
+    .from("expenses").select("id").eq("owner_id", cli.id).eq("numero", factura.numero).eq("proveedor_nif", emisor.nif).maybeSingle();
+  const { data: gasto, error: eGas } = gastoPrevio ? { data: gastoPrevio, error: null } : await db
     .from("expenses")
     .insert({
       owner_id: cli.id,
@@ -303,6 +360,25 @@ async function emitir(
   }
 
   return { cliente: cli.nombre, dia, numero: factura.numero, total: t.total, destino, enviada, error: errorEnvio };
+}
+
+/** Factura de este cliente ya emitida en los últimos días que no llegó a registrarse (llamada cortada) */
+async function facturaSinRegistrar(db: Db, emisorId: string, contactId: string, desde: string, total: number): Promise<Perfil | null> {
+  const { data: candidatas } = await db
+    .from("invoices")
+    .select("*")
+    .eq("owner_id", emisorId)
+    .eq("contact_id", contactId)
+    .eq("estado", "emitida")
+    .neq("serie", "PRUEBA")
+    .gte("fecha", desde)
+    .eq("total", total)
+    .order("created_at", { ascending: true });
+  for (const c of candidatas ?? []) {
+    const { data: reg } = await db.from("facturas_plan").select("id").eq("invoice_id", c.id).maybeSingle();
+    if (!reg) return c;
+  }
+  return null;
 }
 
 async function cargarLogo(db: Db, path: string | null | undefined): Promise<LogoPdf | null> {
