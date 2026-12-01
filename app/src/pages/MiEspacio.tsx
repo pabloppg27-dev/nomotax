@@ -15,6 +15,7 @@ import DescargaFichajes from '../components/DescargaFichajes'
 import MisAusencias from './MisAusencias'
 import { enDemo } from '../lib/demoFichaje'
 import { Badge, Card, Empty, Loading, confirmar, cx, notify } from '../components/ui'
+import { t } from '../lib/i18n'
 
 export const SECCIONES = ['tickets', 'nominas', 'ausencias', 'documentos', 'ficha']
 
@@ -86,7 +87,7 @@ export default function MiEspacio() {
 
   const borrar = async (g: Expense) => {
     if (soloMirar) return notify(AVISO_SOLO_MIRAR)
-    const ok = await confirmar({ titulo: 'Borrar el ticket', texto: 'Se borra el ticket y su archivo. Solo se puede mientras nadie lo ha revisado.', accion: 'Borrar', peligro: true })
+    const ok = await confirmar({ titulo: t('Borrar el ticket'), texto: t('Se borra el ticket y su archivo. Solo se puede mientras nadie lo ha revisado.'), accion: t('Borrar'), peligro: true })
     if (!ok) return
     if (g.file_path) await supabase.storage.from(BUCKET).remove([g.file_path])
     const { error } = await supabase.from('expenses').delete().eq('id', g.id)
@@ -94,24 +95,24 @@ export default function MiEspacio() {
     cargar()
   }
 
-  const verDoc = (path: string) => (path ? abrirDocumento(path) : notify('Es un documento de ejemplo: no tiene archivo.'))
+  const verDoc = (path: string) => (path ? abrirDocumento(path) : notify(t('Es un documento de ejemplo: no tiene archivo.')))
 
   if (!SECCIONES.includes(seccion ?? '')) return <Navigate to="/mi-espacio/tickets" replace />
 
-  const titulo = { tickets: 'Mis tickets de gasto', nominas: 'Mis nóminas', ausencias: 'Ausencias', documentos: 'Mis documentos', ficha: 'Mi ficha' }[seccion as string]
+  const titulo = { tickets: t('Mis tickets de gasto'), nominas: t('Mis nóminas'), ausencias: t('Ausencias'), documentos: t('Mis documentos'), ficha: t('Mi ficha') }[seccion as string]
   const sub = {
-    tickets: 'Haz una foto al ticket o sube el PDF: lo leemos solo y administración lo revisa.',
-    nominas: `Tus nóminas en ${owner.nombre_comercial || owner.nombre}: elige el mes para ver el desglose.`,
-    ausencias: 'Vacaciones, permisos y bajas: pídelos o comunícalos aquí; la empresa los aprueba y quedan registrados.',
-    documentos: 'Contrato, alta en la Seguridad Social, certificado de retenciones para la renta y el resto de papeles que tiene la empresa de ti.',
-    ficha: 'Los datos de tu contrato.',
+    tickets: t('Haz una foto al ticket o sube el PDF: lo leemos solo y administración lo revisa.'),
+    nominas: t('Tus nóminas en {v1}: elige el mes para ver el desglose.', { v1: owner.nombre_comercial || owner.nombre }),
+    ausencias: t('Vacaciones, permisos y bajas: pídelos o comunícalos aquí; la empresa los aprueba y quedan registrados.'),
+    documentos: t('Contrato, alta en la Seguridad Social, certificado de retenciones para la renta y el resto de papeles que tiene la empresa de ti.'),
+    ficha: t('Los datos de tu contrato.'),
   }[seccion as string]
 
   const sinVincular = (
     <Card className="p-5 sm:p-6">
       <p className="flex items-start gap-2 text-sm text-muted">
         <AlertCircle className="mt-0.5 size-4 shrink-0" />
-        Tu usuario aún no está vinculado a tu ficha de trabajador. Pídeselo a la empresa para verlo aquí.
+        {t('Tu usuario aún no está vinculado a tu ficha de trabajador. Pídeselo a la empresa para verlo aquí.')}
       </p>
     </Card>
   )
@@ -127,30 +128,30 @@ export default function MiEspacio() {
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_1.3fr] lg:items-start">
           <Card className="p-5 sm:p-6" guia="subir-ticket">
             <h2 className="mb-4 flex items-center gap-2 font-semibold">
-              <Receipt className="size-4" /> Subir un ticket
+              <Receipt className="size-4" /> {t('Subir un ticket')}
             </h2>
-            <UploadZone onFiles={subir} titulo="Subir tickets" texto="Foto o PDF · puedes subir varios y seguir usando la app mientras se leen" compacto fotoPrimero />
+            <UploadZone onFiles={subir} titulo={t('Subir tickets')} texto={t('Foto o PDF · puedes subir varios y seguir usando la app mientras se leen')} compacto fotoPrimero />
           </Card>
 
           <Card className="divide-y divide-line">
             {tickets.length === 0 ? (
-              <Empty icon={<Wallet className="size-5" />} title="Aún no has subido tickets" text="Comidas, parking, taxis, material… todo lo que hayas pagado tú para la empresa." />
+              <Empty icon={<Wallet className="size-5" />} title={t('Aún no has subido tickets')} text={t('Comidas, parking, taxis, material… todo lo que hayas pagado tú para la empresa.')} />
             ) : (
               tickets.map((g) => (
                 <div key={g.id} className="flex items-center gap-3 px-4 py-3 sm:px-5">
                   <button className="min-w-0 flex-1 text-left" onClick={() => g.file_path && abrirDocumento(g.file_path)}>
-                    <p className="truncate font-medium">{g.proveedor || g.concepto || 'Ticket'}</p>
+                    <p className="truncate font-medium">{g.proveedor || g.concepto || t('Ticket')}</p>
                     <p className="text-sm text-muted">
-                      {g.fecha ? fecha(g.fecha) : `Subido el ${fecha(g.created_at)}`}
+                      {g.fecha ? fecha(g.fecha) : t('Subido el {v1}', { v1: fecha(g.created_at) })}
                       {g.concepto && g.proveedor ? ` · ${g.concepto}` : ''}
                     </p>
                   </button>
                   <div className="text-right">
                     <p className="num font-medium">{Number(g.total) ? eur(Number(g.total)) : '—'}</p>
-                    {g.estado === 'revisado' ? <Badge tono="verde">Revisado</Badge> : <Badge tono="ambar">Pendiente de revisar</Badge>}
+                    {g.estado === 'revisado' ? <Badge tono="verde">{t('Revisado')}</Badge> : <Badge tono="ambar">{t('Pendiente de revisar')}</Badge>}
                   </div>
                   {g.estado === 'pendiente' && (
-                    <button onClick={() => borrar(g)} className="rounded-full p-2 text-muted hover:bg-ink/5 hover:text-rojo" aria-label="Borrar ticket">
+                    <button onClick={() => borrar(g)} className="rounded-full p-2 text-muted hover:bg-ink/5 hover:text-rojo" aria-label={t('Borrar ticket')}>
                       <Trash2 className="size-4" />
                     </button>
                   )}
@@ -167,7 +168,7 @@ export default function MiEspacio() {
         ) : nominasVer.length === 0 ? (
           <Card className="p-5 sm:p-6">
             <p className="flex items-center gap-2 text-sm text-muted">
-              <FileText className="size-4" /> Todavía no hay nóminas publicadas.
+              <FileText className="size-4" /> {t('Todavía no hay nóminas publicadas.')}
             </p>
           </Card>
         ) : (
@@ -189,7 +190,7 @@ export default function MiEspacio() {
           sinVincular
         ) : docsVer.length === 0 ? (
           <Card>
-            <Empty icon={<FolderOpen className="size-5" />} title="Todavía no hay documentos" text="Cuando la empresa suba tu contrato u otros papeles, los verás aquí." />
+            <Empty icon={<FolderOpen className="size-5" />} title={t('Todavía no hay documentos')} text={t('Cuando la empresa suba tu contrato u otros papeles, los verás aquí.')} />
           </Card>
         ) : (
           <Card className="max-w-2xl divide-y divide-line px-5 sm:px-6">
@@ -206,11 +207,11 @@ export default function MiEspacio() {
                         aria-expanded={certAbierto}
                       >
                         <span className="flex items-center gap-2.5">
-                          <FileText className="size-4 text-muted" /> Certificado de retenciones (IRPF)
-                          <Badge tono="lima">Para la renta</Badge>
+                          <FileText className="size-4 text-muted" /> {t('Certificado de retenciones (IRPF)')}
+                          <Badge tono="lima">{t('Para la renta')}</Badge>
                         </span>
                         <span className="flex items-center gap-2 text-sm text-muted">
-                          {certs.length} {certs.length === 1 ? 'año' : 'años'}
+                          {certs.length} {certs.length === 1 ? t('año') : t('años')}
                           <ChevronDown className={cx('size-4 transition-transform', certAbierto && 'rotate-180')} />
                         </span>
                       </button>
@@ -261,21 +262,21 @@ export function FichaContrato({ ficha }: { ficha: Trabajador }) {
   return (
     <Card className="max-w-2xl p-5 sm:p-6" guia="ficha-contrato">
       <h2 className="flex items-center gap-2 font-semibold">
-        <IdCard className="size-4" /> Datos de tu contrato
+        <IdCard className="size-4" /> {t('Datos de tu contrato')}
       </h2>
       <dl className="mt-3 divide-y divide-line text-[15px]">
         {[
-          ['Puesto', ficha.puesto],
-          ['Contrato', ficha.tipo_contrato ? nombreContrato(ficha.tipo_contrato) : null],
-          ['Desde', fecha(ficha.fecha_inicio)],
-          ['Convenio', ficha.convenio],
-          ['Categoría', ficha.clasificacion],
-          ['Periodo de prueba', textoPrueba(ficha.fecha_inicio, ficha.prueba_meses)],
-          ['Vacaciones', textoVacaciones(ficha.vacaciones_dias, ficha.vacaciones_nota)],
-          ['Jornada', ficha.jornada === 'completa' ? 'Completa' : `Parcial${ficha.horas_semana ? ` · ${ficha.horas_semana} h/semana` : ''}`],
-          ['Salario bruto anual', eur(Math.round(Number(ficha.salario_bruto_mensual) * Number(ficha.pagas || 12)))],
-          [`Bruto por paga (${ficha.pagas} pagas)`, eur(Number(ficha.salario_bruto_mensual))],
-          ['Retención IRPF', ficha.irpf_pct != null ? `${num(Number(ficha.irpf_pct))}%` : null],
+          [t('Puesto'), ficha.puesto],
+          [t('Contrato'), ficha.tipo_contrato ? nombreContrato(ficha.tipo_contrato) : null],
+          [t('Desde'), fecha(ficha.fecha_inicio)],
+          [t('Convenio'), ficha.convenio],
+          [t('Categoría'), ficha.clasificacion],
+          [t('Periodo de prueba'), textoPrueba(ficha.fecha_inicio, ficha.prueba_meses)],
+          [t('Vacaciones'), textoVacaciones(ficha.vacaciones_dias, ficha.vacaciones_nota)],
+          [t('Jornada'), ficha.jornada === 'completa' ? t('Completa') : t('Parcial{v1}', { v1: ficha.horas_semana ? t(' · {horas_semana} h/semana', { horas_semana: ficha.horas_semana }) : '' })],
+          [t('Salario bruto anual'), eur(Math.round(Number(ficha.salario_bruto_mensual) * Number(ficha.pagas || 12)))],
+          [t('Bruto por paga ({pagas} pagas)', { pagas: ficha.pagas }), eur(Number(ficha.salario_bruto_mensual))],
+          [t('Retención IRPF'), ficha.irpf_pct != null ? `${num(Number(ficha.irpf_pct))}%` : null],
         ]
           .filter(([, v]) => v)
           .map(([k, v]) => (
@@ -285,7 +286,7 @@ export function FichaContrato({ ficha }: { ficha: Trabajador }) {
             </div>
           ))}
       </dl>
-      <p className="mt-4 text-xs text-muted">¿Algún dato no es correcto? Avisa a la empresa.</p>
+      <p className="mt-4 text-xs text-muted">{t('¿Algún dato no es correcto? Avisa a la empresa.')}</p>
     </Card>
   )
 }

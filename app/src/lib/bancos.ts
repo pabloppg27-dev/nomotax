@@ -1,5 +1,6 @@
 // Sin dependencias del navegador: lo usa también scripts/sincronizar.ts
 import { MESES_CORTOS, fecha } from './format.ts'
+import { t } from './i18n.ts'
 
 export type FormatoExtracto = 'pdf' | 'csv' | 'excel'
 
@@ -33,11 +34,11 @@ const TIPOS: Record<string, { formato: FormatoExtracto; mime: string }> = {
 /** Se decide por la extensión: Windows suele mandar los CSV como «application/vnd.ms-excel» o sin tipo */
 export function tipoExtracto(file: File) {
   const ext = file.name.toLowerCase().split('.').pop() ?? ''
-  const t = TIPOS[ext]
-  if (!t) throw new Error(`«${file.name}» no es un PDF, CSV ni Excel`)
-  if (file.size > 15 * 1024 * 1024) throw new Error(`«${file.name}» supera los 15 MB`)
-  if (!file.size) throw new Error(`«${file.name}» está vacío`)
-  return { ...t, ext }
+  const tipo = TIPOS[ext]
+  if (!tipo) throw new Error(t('«{name}» no es un PDF, CSV ni Excel', { name: file.name }))
+  if (file.size > 15 * 1024 * 1024) throw new Error(t('«{name}» supera los 15 MB', { name: file.name }))
+  if (!file.size) throw new Error(t('«{name}» está vacío', { name: file.name }))
+  return { ...tipo, ext }
 }
 
 /* ------------------------------------------------------------- Periodos */
@@ -45,13 +46,13 @@ export function tipoExtracto(file: File) {
 export type TipoPeriodo = 'mes' | 'trimestre' | 'anio' | 'personalizado'
 
 export const TIPOS_PERIODO: { id: TipoPeriodo; label: string }[] = [
-  { id: 'mes', label: 'Mes' },
-  { id: 'trimestre', label: 'Trimestre' },
-  { id: 'anio', label: 'Año' },
-  { id: 'personalizado', label: 'Personalizado' },
+  { id: 'mes', label: t('Mes') },
+  { id: 'trimestre', label: t('Trimestre') },
+  { id: 'anio', label: t('Año') },
+  { id: 'personalizado', label: t('Personalizado') },
 ]
 
-export const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']
+export const MESES = [t('Enero'), t('Febrero'), t('Marzo'), t('Abril'), t('Mayo'), t('Junio'), t('Julio'), t('Agosto'), t('Septiembre'), t('Octubre'), t('Noviembre'), t('Diciembre')]
 
 const dd = (n: number) => String(n).padStart(2, '0')
 const ultimoDia = (anio: number, mes: number) => new Date(anio, mes, 0).getDate() // mes 1-12

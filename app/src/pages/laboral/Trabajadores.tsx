@@ -8,13 +8,14 @@ import { ESTADOS_TRABAJADOR, nombreContrato } from '../../lib/laboral'
 import type { EstadoTrabajador, Nomina, Trabajador } from '../../lib/types'
 import { Badge, Button, Card, Empty, Input, Loading, cx } from '../../components/ui'
 import LaboralTabs from './LaboralTabs'
+import { t } from '../../lib/i18n'
 
 const FILTROS: { id: 'activos' | EstadoTrabajador | 'todos'; label: string }[] = [
-  { id: 'activos', label: 'Activos y en trámite' },
-  { id: 'solicitada', label: 'Solicitadas' },
-  { id: 'alta', label: 'De alta' },
-  { id: 'baja', label: 'De baja' },
-  { id: 'todos', label: 'Todos' },
+  { id: 'activos', label: t('Activos y en trámite') },
+  { id: 'solicitada', label: t('Solicitadas') },
+  { id: 'alta', label: t('De alta') },
+  { id: 'baja', label: t('De baja') },
+  { id: 'todos', label: t('Todos') },
 ]
 
 export default function Trabajadores() {
@@ -62,13 +63,13 @@ export default function Trabajadores() {
 
   const nueva = (
     <Button variant="accent" icon={<UserPlus className="size-4" />} onClick={() => navigate('/laboral/alta')}>
-      Nueva alta
+      {t('Nueva alta')}
     </Button>
   )
 
   return (
     <>
-      <LaboralTabs subtitle="Pide altas, consulta a tus trabajadores y lo que te cuestan." actions={nueva} />
+      <LaboralTabs subtitle={t('Pide altas, consulta a tus trabajadores y lo que te cuestan.')} actions={nueva} />
 
       {lista === null ? (
         <Loading />
@@ -76,8 +77,8 @@ export default function Trabajadores() {
         <Card>
           <Empty
             icon={<UserPlus className="size-5" />}
-            title="Todavía no tienes trabajadores aquí"
-            text="Pide el alta de un trabajador: rellenas sus datos en dos minutos y nosotros hacemos el resto."
+            title={t('Todavía no tienes trabajadores aquí')}
+            text={t('Pide el alta de un trabajador: rellenas sus datos en dos minutos y nosotros hacemos el resto.')}
             action={nueva}
           />
         </Card>
@@ -100,7 +101,7 @@ export default function Trabajadores() {
             </div>
             <div className="relative md:w-64">
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
-              <Input placeholder="Buscar" value={q} onChange={(e) => setQ(e.target.value)} className="!h-9 pl-9 !text-sm" />
+              <Input placeholder={t('Buscar')} value={q} onChange={(e) => setQ(e.target.value)} className="!h-9 pl-9 !text-sm" />
             </div>
           </div>
 
@@ -108,11 +109,11 @@ export default function Trabajadores() {
             <table className="w-full text-left text-[15px]">
               <thead className="hidden border-b border-line bg-paper text-xs uppercase tracking-wide text-muted md:table-header-group">
                 <tr>
-                  <th className="px-4 py-3 font-medium">Trabajador</th>
-                  <th className="px-4 py-3 font-medium">Contrato</th>
-                  <th className="px-4 py-3 font-medium">Inicio</th>
-                  <th className="px-4 py-3 font-medium">Estado</th>
-                  <th className="px-4 py-3 text-right font-medium">Coste último mes</th>
+                  <th className="px-4 py-3 font-medium">{t('Trabajador')}</th>
+                  <th className="px-4 py-3 font-medium">{t('Contrato')}</th>
+                  <th className="px-4 py-3 font-medium">{t('Inicio')}</th>
+                  <th className="px-4 py-3 font-medium">{t('Estado')}</th>
+                  <th className="px-4 py-3 text-right font-medium">{t('Coste último mes')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -144,11 +145,11 @@ export default function Trabajadores() {
                 })}
               </tbody>
             </table>
-            {visibles.length === 0 && <p className="py-10 text-center text-sm text-muted">Nadie en este filtro.</p>}
+            {visibles.length === 0 && <p className="py-10 text-center text-sm text-muted">{t('Nadie en este filtro.')}</p>}
           </Card>
           <div className="mt-4 md:hidden">
             <Button className="w-full" variant="secondary" icon={<Plus className="size-4" />} onClick={() => navigate('/laboral/alta')}>
-              Nueva alta
+              {t('Nueva alta')}
             </Button>
           </div>
         </>

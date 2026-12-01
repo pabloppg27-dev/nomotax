@@ -19,7 +19,7 @@ export default function PantallaAcceso({ children }: { children: ReactNode }) {
             {t('Sube tus gastos con una foto, crea presupuestos y facturas, y consulta cómo va tu negocio cada trimestre.')}
           </p>
         </div>
-        <p className="relative z-10 text-sm text-white/40">© {new Date().getFullYear()} NomoTax · {t('Asesoría fiscal')}</p>
+        <p className="relative z-10 text-sm text-white/40">© {new Date().getFullYear()} {t('NomoTax ·')} {t('Asesoría fiscal')}</p>
         <div className="pointer-events-none absolute -bottom-40 -right-40 size-[480px] rounded-full bg-lima/10 blur-3xl" />
       </div>
 

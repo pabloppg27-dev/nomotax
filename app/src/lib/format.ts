@@ -1,4 +1,4 @@
-import { paisEnIdioma } from './paises'
+import { paisEnIdioma } from './paises.ts'
 
 /**
  * Formato español de Pablo: punto de miles siempre (también en 4 cifras: 1.234),
@@ -25,9 +25,20 @@ export function fecha(iso: string | null | undefined): string {
   return `${d}/${m}/${y}`
 }
 
+/**
+ * Idioma de los textos de este archivo (meses, periodos). Lo pone la app (src/lib/i18n.ts) según el usuario;
+ * las Edge Functions no lo tocan: siempre español. Aquí no se importa i18n para no meter React en las funciones.
+ */
+let idiomaFormato: 'es' | 'en' = 'es'
+export function setIdiomaFormato(i: 'es' | 'en') {
+  idiomaFormato = i
+  MESES_CORTOS.splice(0, 12, ...(i === 'en' ? MESES_CORTOS_EN : MESES_CORTOS_ES))
+  MESES_LARGOS.splice(0, 12, ...(i === 'en' ? MESES_LARGOS_EN : MESES_LARGOS_ES))
+}
+
 export function fechaLarga(iso: string): string {
   const d = new Date(iso.slice(0, 10) + 'T12:00:00')
-  return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })
+  return d.toLocaleDateString(idiomaFormato === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'long', year: 'numeric' })
 }
 
 export function hoyISO(): string {
@@ -41,7 +52,10 @@ export function sumarDias(iso: string, dias: number): string {
   return d.toISOString().slice(0, 10)
 }
 
-export const MESES_CORTOS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
+const MESES_CORTOS_ES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
+const MESES_CORTOS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+/** En el idioma de la app (setIdiomaFormato) */
+export const MESES_CORTOS = [...MESES_CORTOS_ES]
 
 /**
  * Periodo elegido en el selector. Por defecto, año (trimestre 0) o trimestre.
@@ -50,10 +64,19 @@ export const MESES_CORTOS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'a
  */
 export type Periodo = { anio: number; trimestre: 0 | 1 | 2 | 3 | 4; mes?: number; desde?: string; hasta?: string }
 
-const MESES_LARGOS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
+const MESES_LARGOS_ES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
+const MESES_LARGOS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+/** En el idioma de la app (setIdiomaFormato) */
+export const MESES_LARGOS = [...MESES_LARGOS_ES]
 
 /** Texto del periodo para frases: en = «en el 3.er trimestre de 2026» / «en octubre de 2026» / «del 01/02/2026 al 15/05/2026»; del = «del 3T de 2026»… */
 export function textoPeriodo(p: Periodo): { en: string; del: string; archivo: string } {
+  if (idiomaFormato === 'en') {
+    if (p.desde && p.hasta) return { en: `from ${fecha(p.desde)} to ${fecha(p.hasta)}`, del: `from ${fecha(p.desde)} to ${fecha(p.hasta)}`, archivo: `${p.desde} to ${p.hasta}` }
+    if (p.mes) return { en: `in ${MESES_LARGOS_EN[p.mes - 1]} ${p.anio}`, del: `for ${MESES_LARGOS_EN[p.mes - 1]} ${p.anio}`, archivo: `${p.anio}-${String(p.mes).padStart(2, '0')}` }
+    if (p.trimestre) return { en: `in Q${p.trimestre} ${p.anio}`, del: `for Q${p.trimestre} ${p.anio}`, archivo: `${p.anio}-Q${p.trimestre}` }
+    return { en: `in ${p.anio}`, del: `for ${p.anio}`, archivo: `${p.anio}` }
+  }
   if (p.desde && p.hasta)
     return { en: `del ${fecha(p.desde)} al ${fecha(p.hasta)}`, del: `del ${fecha(p.desde)} al ${fecha(p.hasta)}`, archivo: `${p.desde} a ${p.hasta}` }
   if (p.mes) {

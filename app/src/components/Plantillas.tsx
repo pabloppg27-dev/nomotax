@@ -23,6 +23,7 @@ import {
 import { Badge, Button, Card, Field, Input, Textarea, cx, notify } from './ui'
 import SelectorColor, { hexValido, normalizarHex } from './SelectorColor'
 import { VistaPreviaCorreo, nombreEmpresa, useLogoUrl, useRemitente } from './CorreoComun'
+import { t } from '../lib/i18n'
 
 type Borrador = { asunto: string; mensaje: string }
 type ColoresCorreo = { color: string; cabecera: string; boton: string }
@@ -32,11 +33,11 @@ const NEGRO = '#111110'
 
 /** Combinaciones listas para elegir (vacío = el color de NomoTax: negro y lima) */
 const COMBINACIONES: { nombre: string; colores: ColoresCorreo }[] = [
-  { nombre: 'Negro y lima', colores: { color: '', cabecera: '', boton: '' } },
-  { nombre: 'Azul', colores: { color: '#7FB2FF', cabecera: '#12307A', boton: '#12307A' } },
-  { nombre: 'Verde', colores: { color: '#7BE0A8', cabecera: '#0F3D2E', boton: '#0F3D2E' } },
-  { nombre: 'Granate', colores: { color: '#F5A3B5', cabecera: '#5A1424', boton: '#5A1424' } },
-  { nombre: 'Claro', colores: { color: '#111110', cabecera: '#F2F2EE', boton: '#111110' } },
+  { nombre: t('Negro y lima'), colores: { color: '', cabecera: '', boton: '' } },
+  { nombre: t('Azul'), colores: { color: '#7FB2FF', cabecera: '#12307A', boton: '#12307A' } },
+  { nombre: t('Verde'), colores: { color: '#7BE0A8', cabecera: '#0F3D2E', boton: '#0F3D2E' } },
+  { nombre: t('Granate'), colores: { color: '#F5A3B5', cabecera: '#5A1424', boton: '#5A1424' } },
+  { nombre: t('Claro'), colores: { color: '#111110', cabecera: '#F2F2EE', boton: '#111110' } },
 ]
 
 export default function Plantillas() {
@@ -158,7 +159,7 @@ export default function Plantillas() {
   }
 
   const guardarColores = async () => {
-    if (!coloresOk) return notify('Los colores tienen que ser como #1D4FD7', 'error')
+    if (!coloresOk) return notify(t('Los colores tienen que ser como #1D4FD7'), 'error')
     setGuardandoColores(true)
     const { error } = await supabase
       .from('profiles')
@@ -167,12 +168,12 @@ export default function Plantillas() {
     setGuardandoColores(false)
     if (error) return notify(await errorMessage(error), 'error')
     await refresh()
-    notify('Diseño guardado')
+    notify(t('Diseño guardado'))
   }
 
   const guardar = async () => {
-    if (!actual.asunto.trim()) return notify('El asunto no puede quedar vacío', 'error')
-    if (!actual.mensaje.trim()) return notify('El mensaje no puede quedar vacío', 'error')
+    if (!actual.asunto.trim()) return notify(t('El asunto no puede quedar vacío'), 'error')
+    if (!actual.mensaje.trim()) return notify(t('El mensaje no puede quedar vacío'), 'error')
     setGuardando(true)
     const { error } = await supabase
       .from('profiles')
@@ -185,13 +186,13 @@ export default function Plantillas() {
     setGuardando(false)
     if (error) return notify(await errorMessage(error), 'error')
     await refresh()
-    notify('Plantilla guardada')
+    notify(t('Plantilla guardada'))
   }
 
   return (
     <div className="space-y-6">
       {/* Qué correo se edita */}
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Plantillas">
+      <div className="flex flex-wrap gap-2" role="tablist" aria-label={t('Plantillas')}>
         {PLANTILLAS.map((p) => (
           <button
             key={p.tipo}
@@ -212,20 +213,19 @@ export default function Plantillas() {
         <div className="space-y-6">
           {!columnasOk && (
             <div className="rounded-xl bg-ambar/10 px-4 py-3 text-sm text-ambar">
-              Falta activar las plantillas en la base de datos ({tipo === 'factura' ? 'supabase/envio-facturas.sql' : 'supabase/correo-empresa.sql'}). Hasta
-              entonces no se pueden guardar.
+              {t('Falta activar las plantillas en la base de datos (')}{tipo === 'factura' ? 'supabase/envio-facturas.sql' : 'supabase/correo-empresa.sql'}{t('). Hasta entonces no se pueden guardar.')}
             </div>
           )}
           <Card className="space-y-4 p-5">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h4 className="font-semibold">Correo de {def.titulo.toLowerCase()}</h4>
-                  {!def.enUso && <Badge tono="ambar">Preparada</Badge>}
+                  <h4 className="font-semibold">{t('Correo de')} {def.titulo.toLowerCase()}</h4>
+                  {!def.enUso && <Badge tono="ambar">{t('Preparada')}</Badge>}
                 </div>
                 <p className="mt-1 text-sm text-muted">{def.detalle}</p>
                 {!def.enUso && (
-                  <p className="mt-1 text-sm text-muted">Ya puedes dejarla a tu gusto: se usará en cuanto se puedan enviar desde la plataforma.</p>
+                  <p className="mt-1 text-sm text-muted">{t('Ya puedes dejarla a tu gusto: se usará en cuanto se puedan enviar desde la plataforma.')}</p>
                 )}
               </div>
               <Button
@@ -235,10 +235,10 @@ export default function Plantillas() {
                 onClick={() => poner({ asunto: def.porDefecto.asunto, mensaje: def.porDefecto.mensaje })}
                 disabled={esDefecto}
               >
-                Por defecto
+                {t('Por defecto')}
               </Button>
             </div>
-            <Field label="Asunto">
+            <Field label={t('Asunto')}>
               <Input
                 ref={refAsunto}
                 value={actual.asunto}
@@ -247,7 +247,7 @@ export default function Plantillas() {
                 onChange={(e) => poner({ asunto: e.target.value })}
               />
             </Field>
-            <Field label="Mensaje">
+            <Field label={t('Mensaje')}>
               <Textarea
                 ref={refMensaje}
                 rows={11}
@@ -258,7 +258,7 @@ export default function Plantillas() {
               />
             </Field>
             <div>
-              <p className="mb-2 text-[13px] font-medium text-ink/80">Insertar dato</p>
+              <p className="mb-2 text-[13px] font-medium text-ink/80">{t('Insertar dato')}</p>
               <div className="flex flex-wrap gap-1.5">
                 {def.variables.map((v) => (
                   <button
@@ -275,11 +275,11 @@ export default function Plantillas() {
               </div>
               <p className="mt-2 text-xs text-muted">
                 {tipo === 'factura'
-                  ? 'A los clientes de fuera de España se les envía en inglés, igual que el PDF. '
+                  ? t('A los clientes de fuera de España se les envía en inglés, igual que el PDF. ')
                   : tipo === 'acceso'
-                    ? 'El usuario, la contraseña y el botón de entrada se añaden solos debajo del mensaje. Los empleados reciben un correo propio de equipo, con el aviso del registro de jornada (míralo en la vista previa). '
-                    : 'El PDF va adjunto y se añade solo un resumen debajo del mensaje. '}
-                El logo y el color son los de tu Perfil.
+                    ? t('El usuario, la contraseña y el botón de entrada se añaden solos debajo del mensaje. Los empleados reciben un correo propio de equipo, con el aviso del registro de jornada (míralo en la vista previa). ')
+                    : t('El PDF va adjunto y se añade solo un resumen debajo del mensaje. ')}
+                {t('El logo y el color son los de tu Perfil.')}
               </p>
             </div>
           </Card>
@@ -287,17 +287,17 @@ export default function Plantillas() {
           <Card className="space-y-4 p-5">
             <div>
               <h4 className="flex items-center gap-2 font-semibold">
-                <Palette className="size-4" /> Diseño de tus correos
+                <Palette className="size-4" /> {t('Diseño de tus correos')}
               </h4>
-              <p className="mt-1 text-sm text-muted">Los colores valen para todos los correos. El texto se ajusta solo para que siempre se lea.</p>
+              <p className="mt-1 text-sm text-muted">{t('Los colores valen para todos los correos. El texto se ajusta solo para que siempre se lea.')}</p>
             </div>
             {!disenoActivo && (
               <div className="rounded-xl bg-ambar/10 px-4 py-3 text-sm text-ambar">
-                Falta activar los colores en la base de datos (supabase/plantillas-diseno.sql). Hasta entonces solo se puede cambiar el color de acento.
+                {t('Falta activar los colores en la base de datos (supabase/plantillas-diseno.sql). Hasta entonces solo se puede cambiar el color de acento.')}
               </div>
             )}
             <div>
-              <p className="mb-2 text-[13px] font-medium text-ink/80">Combinaciones</p>
+              <p className="mb-2 text-[13px] font-medium text-ink/80">{t('Combinaciones')}</p>
               <div className="flex flex-wrap gap-2">
                 {COMBINACIONES.map((c) => (
                   <button
@@ -318,22 +318,22 @@ export default function Plantillas() {
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <SelectorColor
-                label="Fondo de la cabecera"
-                hint="Donde van el logo y tu nombre. Vacío: negro."
+                label={t('Fondo de la cabecera')}
+                hint={t('Donde van el logo y tu nombre. Vacío: negro.')}
                 valor={colores.cabecera}
                 porDefecto={NEGRO}
                 onChange={(v) => disenoActivo && setColores((c) => ({ ...c, cabecera: v }))}
               />
               <SelectorColor
-                label="Color de acento"
-                hint="Franja, etiquetas y caja del total. También es el color de marca de tus PDF. Vacío: lima."
+                label={t('Color de acento')}
+                hint={t('Franja, etiquetas y caja del total. También es el color de marca de tus PDF. Vacío: lima.')}
                 valor={colores.color}
                 porDefecto={LIMA}
                 onChange={(v) => setColores((c) => ({ ...c, color: v }))}
               />
               <SelectorColor
-                label="Botón de entrada"
-                hint="El botón del correo de accesos. Vacío: negro."
+                label={t('Botón de entrada')}
+                hint={t('El botón del correo de accesos. Vacío: negro.')}
                 valor={colores.boton}
                 porDefecto={NEGRO}
                 onChange={(v) => disenoActivo && setColores((c) => ({ ...c, boton: v }))}
@@ -341,7 +341,7 @@ export default function Plantillas() {
             </div>
             <div className="flex justify-end">
               <Button variant="secondary" icon={<Save className="size-4" />} onClick={guardarColores} loading={guardandoColores} disabled={!coloresCambiados || !coloresOk}>
-                Guardar diseño
+                {t('Guardar diseño')}
               </Button>
             </div>
           </Card>
@@ -350,27 +350,27 @@ export default function Plantillas() {
             <p className="text-sm text-muted">
               {remitente.propio ? (
                 <>
-                  Sale desde <strong className="text-ink">{remitente.direccion}</strong>.
+                  {t('Sale desde')} <strong className="text-ink">{remitente.direccion}</strong>.
                 </>
               ) : (
                 <>
-                  Sale desde <strong className="text-ink">{remitente.direccion}</strong>. Para enviarlo desde tu dominio, conéctalo en «Correo».
+                  {t('Sale desde')} <strong className="text-ink">{remitente.direccion}</strong>{t('. Para enviarlo desde tu dominio, conéctalo en «Correo».')}
                 </>
               )}
             </p>
             <Button variant="accent" icon={<Save className="size-4" />} onClick={guardar} loading={guardando} disabled={!cambiado || !columnasOk}>
-              Guardar
+              {t('Guardar')}
             </Button>
           </div>
         </div>
 
         <div className="lg:sticky lg:top-0 lg:self-start">
-          <p className="mb-2 text-[13px] font-medium text-ink/80">Vista previa (con datos de ejemplo)</p>
+          <p className="mb-2 text-[13px] font-medium text-ink/80">{t('Vista previa (con datos de ejemplo)')}</p>
           {tipo === 'acceso' && (
-            <div className="mb-3 flex flex-wrap gap-2" role="tablist" aria-label="Correo de accesos según el rol">
+            <div className="mb-3 flex flex-wrap gap-2" role="tablist" aria-label={t('Correo de accesos según el rol')}>
               {[
-                { equipo: false, texto: 'Administración, socio y comercial' },
-                { equipo: true, texto: 'Empleados' },
+                { equipo: false, texto: t('Administración, socio y comercial') },
+                { equipo: true, texto: t('Empleados') },
               ].map((o) => (
                 <button
                   key={o.texto}
@@ -389,7 +389,7 @@ export default function Plantillas() {
             </div>
           )}
           {tipo === 'acceso' && verEquipo && (
-            <p className="mb-3 text-xs text-muted">Este correo tiene un texto fijo: no cambia con la plantilla de la izquierda.</p>
+            <p className="mb-3 text-xs text-muted">{t('Este correo tiene un texto fijo: no cambia con la plantilla de la izquierda.')}</p>
           )}
           <VistaPreviaCorreo de={remitente.de} responder={responder} asunto={asuntoListo} html={html} />
         </div>

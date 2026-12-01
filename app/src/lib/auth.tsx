@@ -3,6 +3,7 @@ import type { Session } from '@supabase/supabase-js'
 import { supabase } from './supabase'
 import type { Miembro, Permiso, Profile, RolEnCuenta } from './types'
 import { puedeRol } from './permisos'
+import { t as tr } from './i18n.ts'
 
 const OWNER_KEY = 'nt-cuenta-activa'
 
@@ -125,7 +126,7 @@ export function verFichaDev(): boolean {
 const VER_COMO_KEY = 'nt-ver-trabajador'
 
 /** Lo que sale si el asesor intenta hacer algo mientras ve lo que ve un trabajador */
-export const AVISO_SOLO_MIRAR = 'Estás viendo lo que ve el trabajador: desde aquí no se guarda nada.'
+export const AVISO_SOLO_MIRAR = tr('Estás viendo lo que ve el trabajador: desde aquí no se guarda nada.')
 
 /** Trabajador cuya vista se enseña, con el rol con el que entraría (empleado o comercial).
  *  cuenta: la empresa en la que se pidió (al cambiar de empresa deja de valer); fichaje: si la empresa se lo tiene activado */

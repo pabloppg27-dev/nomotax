@@ -20,11 +20,12 @@ import { abrirDocumento, errorMessage, supabase } from '../lib/supabase'
 import type { Profile } from '../lib/types'
 import NumInput from './NumInput'
 import { Button, Field, Input, Modal, Select, cx, notify } from './ui'
+import { localeApp, t } from '../lib/i18n'
 
 type PerfilPlan = Pick<Profile, 'id' | 'nombre' | 'email' | 'plan' | 'plan_periodo' | 'plan_proximo_cobro' | 'plan_precio' | 'plan_nominas' | 'plan_nomina_precio'>
 
 const fechaCorta = (iso: string) =>
-  new Date(iso + 'T12:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }).replace('.', '')
+  new Date(iso + 'T12:00:00').toLocaleDateString(localeApp(), { day: 'numeric', month: 'short', year: 'numeric' }).replace('.', '')
 
 /** Tarjeta «Tu plan» de la barra lateral (fondo oscuro). Al pulsar lleva a Configuración → Plan. */
 export function PlanLateral({ perfil }: { perfil: PerfilPlan | null }) {
@@ -40,9 +41,9 @@ export function PlanLateral({ perfil }: { perfil: PerfilPlan | null }) {
       >
         <Sparkles className="size-[18px] shrink-0 text-lima" />
         <span className="min-w-0 flex-1">
-          <span className="block text-[11px] uppercase tracking-wider text-white/50">Tu plan · {cuota.periodo}</span>
+          <span className="block text-[11px] uppercase tracking-wider text-white/50">{t('Tu plan ·')} {cuota.periodo}</span>
           <span className="block truncate text-[15px] font-medium text-white">{cuota.plan.nombre}</span>
-          {cobro && <span className="block truncate text-xs text-white/50">Próximo cobro: {fechaCorta(cobro)}</span>}
+          {cobro && <span className="block truncate text-xs text-white/50">{t('Próximo cobro:')} {fechaCorta(cobro)}</span>}
         </span>
         <ChevronRight className="size-4 shrink-0 text-white/40" />
       </button>
@@ -53,7 +54,7 @@ export function PlanLateral({ perfil }: { perfil: PerfilPlan | null }) {
 /** Tarjeta «Tu plan» para Mi perfil (fondo claro) */
 export function PlanTarjeta({
   perfil,
-  titulo = 'Tu plan',
+  titulo = t('Tu plan'),
   editable = false,
   onGuardado,
   conComparador = true,
@@ -81,27 +82,27 @@ export function PlanTarjeta({
             <>
               <p className="text-lg font-semibold leading-tight">{cuota.plan.nombre}</p>
               <p className="num text-sm text-muted">
-                {cuota.texto} + IVA{cuota.personalizado && editable ? ' · precio personalizado' : ''}
+                {cuota.texto} {t('+ IVA')}{cuota.personalizado && editable ? t(' · precio personalizado') : ''}
               </p>
             </>
           ) : (
-            <p className="text-[15px] text-muted">Sin plan asignado</p>
+            <p className="text-[15px] text-muted">{t('Sin plan asignado')}</p>
           )}
         </div>
       </div>
       {cuota?.laboral && (
         <div className="mt-4 space-y-1.5 rounded-xl border border-line p-3 text-sm">
           <div className="flex justify-between gap-3">
-            <span className="text-muted">Plan {cuota.plan.nombre}</span>
+            <span className="text-muted">{t('Plan')} {cuota.plan.nombre}</span>
             <span className="num">{cuota.texto}</span>
           </div>
           <div className="flex justify-between gap-3">
-            <span className="text-muted">Laboral · {cuota.laboral.texto}</span>
+            <span className="text-muted">{t('Laboral ·')} {cuota.laboral.texto}</span>
             <span className="num">{importe(cuota.laboral.total)}/mes</span>
           </div>
           {cuota.totalMes !== null && (
             <div className="flex justify-between gap-3 border-t border-line pt-1.5 font-semibold">
-              <span>Total</span>
+              <span>{t('Total')}</span>
               <span className="num">{importe(cuota.totalMes)}/mes + IVA</span>
             </div>
           )}
@@ -110,12 +111,12 @@ export function PlanTarjeta({
       {cuota && (
         <dl className="mt-4 grid grid-cols-2 gap-3 rounded-xl bg-paper p-3 text-sm">
           <div>
-            <dt className="text-xs text-muted">Modalidad</dt>
-            <dd className="font-medium">{cuota.periodo === 'anual' ? 'Pago anual' : 'Pago mensual'}</dd>
+            <dt className="text-xs text-muted">{t('Modalidad')}</dt>
+            <dd className="font-medium">{cuota.periodo === 'anual' ? t('Pago anual') : t('Pago mensual')}</dd>
           </div>
           <div>
             <dt className="flex items-center gap-1 text-xs text-muted">
-              <CalendarClock className="size-3.5" /> Próximo cobro
+              <CalendarClock className="size-3.5" /> {t('Próximo cobro')}
             </dt>
             <dd className="font-medium">{cobro ? fechaLarga(cobro) : '—'}</dd>
           </div>
@@ -125,12 +126,12 @@ export function PlanTarjeta({
       <div className="mt-4 flex flex-wrap gap-2">
         {conComparador && (
           <Button variant="secondary" size="sm" onClick={() => setAbierto(true)}>
-            Ver y comparar planes
+            {t('Ver y comparar planes')}
           </Button>
         )}
         {editable && (
           <Button size="sm" onClick={() => setEditando(true)}>
-            Editar plan y cobro
+            {t('Editar plan y cobro')}
           </Button>
         )}
       </div>
@@ -202,7 +203,7 @@ export function EditorPlan({
     setGuardando(false)
     if (error) return notify(await errorMessage(error), 'error')
     await onGuardado()
-    notify('Plan guardado')
+    notify(t('Plan guardado'))
     onClose()
   }
 
@@ -210,27 +211,27 @@ export function EditorPlan({
     <Modal
       open={!!perfil}
       onClose={onClose}
-      title={`Plan de ${perfil?.nombre || perfil?.email || 'cliente'}`}
+      title={t('Plan de {v1}', { v1: perfil?.nombre || perfil?.email || 'cliente' })}
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
-            Cancelar
+            {t('Cancelar')}
           </Button>
           <Button onClick={guardar} loading={guardando}>
-            Guardar
+            {t('Guardar')}
           </Button>
         </>
       }
     >
       <div className="space-y-4">
-        <Field label="Plan">
+        <Field label={t('Plan')}>
           <Select value={plan} onChange={(e) => setPlan(e.target.value)}>
             <OpcionesPlan />
           </Select>
         </Field>
         {plan && (
           <>
-            <Field label="Modalidad de pago">
+            <Field label={t('Modalidad de pago')}>
               <div className="inline-flex rounded-full bg-paper p-1">
                 {(['mensual', 'anual'] as Periodo[]).map((p) => (
                   <button
@@ -242,14 +243,14 @@ export function EditorPlan({
                       periodo === p ? 'bg-ink text-white' : 'text-ink/70 hover:bg-ink/5',
                     )}
                   >
-                    {p === 'mensual' ? 'Mensual' : 'Anual'}
+                    {p === 'mensual' ? t('Mensual') : t('Anual')}
                   </button>
                 ))}
               </div>
             </Field>
             <Field
-              label="Próximo cobro"
-              hint="Cuando pase esta fecha, el cliente verá automáticamente la siguiente (un mes o un año después)."
+              label={t('Próximo cobro')}
+              hint={t('Cuando pase esta fecha, el cliente verá automáticamente la siguiente (un mes o un año después).')}
             >
               <Input type="date" value={cobro} onChange={(e) => setCobro(e.target.value)} />
             </Field>
@@ -264,25 +265,25 @@ export function EditorPlan({
                     if (e.target.checked && !precio && tarifa) setPrecio(tarifa)
                   }}
                 />
-                Precio personalizado
+                {t('Precio personalizado')}
               </label>
               {personalizado ? (
                 <div className="mt-3 flex items-center gap-2">
                   <NumInput value={precio} onValue={setPrecio} className="w-32" />
-                  <span className="text-sm text-muted">{unidad} sin IVA</span>
+                  <span className="text-sm text-muted">{unidad} {t('sin IVA')}</span>
                 </div>
               ) : (
                 <p className="mt-1 text-sm text-muted">
-                  Precio de tarifa: {tarifa !== null ? `${elegido?.desde ? 'desde ' : ''}${importe(tarifa)}${unidad.replace('€', '')}` : '—'} sin IVA
+                  {t('Precio de tarifa:')} {tarifa !== null ? `${elegido?.desde ? 'desde ' : ''}${importe(tarifa)}${unidad.replace('€', '')}` : '—'} {t('sin IVA')}
                 </p>
               )}
             </div>
 
             <div className="rounded-xl border border-line p-3">
-              <p className="text-[15px] font-medium">Laboral</p>
+              <p className="text-[15px] font-medium">{t('Laboral')}</p>
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <NumInput value={nominas} onValue={(v) => setNominas(Math.max(0, Math.floor(v)))} inputMode="numeric" className="w-20" />
-                <span className="text-sm text-muted">nóminas al mes</span>
+                <span className="text-sm text-muted">{t('nóminas al mes')}</span>
               </div>
               {n > 0 && (
                 <>
@@ -296,30 +297,30 @@ export function EditorPlan({
                         if (e.target.checked && !nominaPrecio) setNominaPrecio(tarifaNomina(n))
                       }}
                     />
-                    Precio personalizado por nómina
+                    {t('Precio personalizado por nómina')}
                   </label>
                   {nominaPers ? (
                     <div className="mt-2 flex items-center gap-2">
                       <NumInput value={nominaPrecio} onValue={setNominaPrecio} className="w-24" />
-                      <span className="text-sm text-muted">€ por nómina y mes sin IVA</span>
+                      <span className="text-sm text-muted">{t('€ por nómina y mes sin IVA')}</span>
                     </div>
                   ) : (
-                    <p className="mt-1 text-sm text-muted">Tarifa: {importe(tarifaNomina(n))} por nómina (1 → 25€ · 2–9 → 18€ · 10+ → 12€)</p>
+                    <p className="mt-1 text-sm text-muted">{t('Tarifa:')} {importe(tarifaNomina(n))} {t('por nómina (1 → 25€ · 2–9 → 18€ · 10+ → 12€)')}</p>
                   )}
                   <p className="num mt-2 text-sm">
-                    Laboral: {n} × {importe(precioNomina)} = <strong>{importe(totalLaboral)}/mes</strong>
+                    {t('Laboral:')} {n} × {importe(precioNomina)} = <strong>{importe(totalLaboral)}/mes</strong>
                   </p>
                 </>
               )}
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl bg-paper px-3 py-2.5 text-[15px]">
-              <span>Total que paga</span>
+              <span>{t('Total que paga')}</span>
               <span className="num font-semibold">
                 {periodo === 'mensual'
                   ? `${importe(base + totalLaboral)}/mes`
                   : `${importe(base)}/año${totalLaboral ? ` + ${importe(totalLaboral)}/mes` : ''}`}{' '}
-                <span className="font-normal text-muted">+ IVA</span>
+                <span className="font-normal text-muted">{t('+ IVA')}</span>
               </span>
             </div>
           </>
@@ -332,15 +333,15 @@ export function EditorPlan({
 export function OpcionesPlan() {
   return (
     <>
-      <option value="">Sin plan</option>
-      <optgroup label="Sociedades">
+      <option value="">{t('Sin plan')}</option>
+      <optgroup label={t('Sociedades')}>
         {PLANES.filter((p) => p.familia === 'empresa').map((p) => (
           <option key={p.id} value={p.id}>
             {p.nombre}
           </option>
         ))}
       </optgroup>
-      <optgroup label="Autónomos">
+      <optgroup label={t('Autónomos')}>
         {PLANES.filter((p) => p.familia === 'autonomo').map((p) => (
           <option key={p.id} value={p.id}>
             {p.nombre}
@@ -364,7 +365,7 @@ export function ComparadorPlanes({
   tuPrecio?: string
 }) {
   return (
-    <Modal open={open} onClose={onClose} title="Planes de NomoTax" wide>
+    <Modal open={open} onClose={onClose} title={t('Planes de NomoTax')} wide>
       <TablaPlanes planId={planId} tuPrecio={tuPrecio} />
     </Modal>
   )
@@ -388,7 +389,7 @@ export function TablaPlanes({ planId, tuPrecio }: { planId: string | null; tuPre
     setEnviando(null)
     if (error) return notify(await errorMessage(error), 'error')
     setSolicitado(p.id)
-    notify(`Solicitud enviada: ${p.nombre}`)
+    notify(t('Solicitud enviada: {nombre}', { nombre: p.nombre }))
   }
 
   return (
@@ -404,22 +405,22 @@ export function TablaPlanes({ planId, tuPrecio }: { planId: string | null; tuPre
                 familia === f ? 'bg-ink text-white' : 'text-ink/70 hover:bg-ink/5',
               )}
             >
-              {f === 'empresa' ? 'Sociedades' : 'Autónomos'}
+              {f === 'empresa' ? t('Sociedades') : t('Autónomos')}
             </button>
           ))}
         </div>
         {solicitado ? (
           <p className="flex items-center gap-2 text-sm text-verde">
             <CheckCircle2 className="size-4 shrink-0" />
-            Hemos recibido tu solicitud de {planPorId(solicitado)?.nombre}. Tu asesor te confirmará el cambio en breve.
+            {t('Hemos recibido tu solicitud de')} {planPorId(solicitado)?.nombre}{t('. Tu asesor te confirmará el cambio en breve.')}
           </p>
         ) : (
           <p className="text-sm text-muted">
             {puedeSolicitar
-              ? 'Elige un plan y pulsa «Solicitar»: tu asesor te confirmará el cambio.'
+              ? t('Elige un plan y pulsa «Solicitar»: tu asesor te confirmará el cambio.')
               : isAdvisor
-                ? 'El cliente puede solicitar el cambio desde aquí.'
-                : 'El cambio de plan lo solicita el titular de la cuenta.'}
+                ? t('El cliente puede solicitar el cambio desde aquí.')
+                : t('El cambio de plan lo solicita el titular de la cuenta.')}
           </p>
         )}
       </div>
@@ -435,7 +436,7 @@ export function TablaPlanes({ planId, tuPrecio }: { planId: string | null; tuPre
               puedeSolicitar && p.id !== actual?.id ? (
                 solicitado === p.id ? (
                   <span className="inline-flex h-8 items-center gap-1.5 text-sm font-medium text-verde">
-                    <CheckCircle2 className="size-4" /> Solicitado
+                    <CheckCircle2 className="size-4" /> {t('Solicitado')}
                   </span>
                 ) : (
                   <Button
@@ -446,7 +447,7 @@ export function TablaPlanes({ planId, tuPrecio }: { planId: string | null; tuPre
                     disabled={!!enviando || !!solicitado}
                     onClick={() => solicitar(p)}
                   >
-                    {actual && p.familia === actual.familia && p.precio > actual.precio ? 'Solicitar upgrade' : 'Solicitar este plan'}
+                    {actual && p.familia === actual.familia && p.precio > actual.precio ? t('Solicitar upgrade') : t('Solicitar este plan')}
                   </Button>
                 )
               ) : null
@@ -487,7 +488,7 @@ export function TablaPlanes({ planId, tuPrecio }: { planId: string | null; tuPre
           </tbody>
         </table>
       </div>
-      <p className="mt-4 text-xs text-muted">Precios sin IVA.</p>
+      <p className="mt-4 text-xs text-muted">{t('Precios sin IVA.')}</p>
     </div>
   )
 }
@@ -496,15 +497,15 @@ function TarjetaPlan({ plan, actual, tuPrecio, accion }: { plan: Plan; actual: b
   return (
     <div className={cx('relative flex flex-col rounded-2xl border p-4', actual ? 'border-ink bg-lima/30' : 'border-line')}>
       {actual && (
-        <span className="absolute -top-2.5 left-4 rounded-full bg-ink px-2.5 py-0.5 text-[11px] font-medium text-white">Tu plan</span>
+        <span className="absolute -top-2.5 left-4 rounded-full bg-ink px-2.5 py-0.5 text-[11px] font-medium text-white">{t('Tu plan')}</span>
       )}
       <p className="font-semibold">{plan.nombre}</p>
       <p className="mt-1">
-        {plan.desde && <span className="text-sm text-muted">Desde </span>}
+        {plan.desde && <span className="text-sm text-muted">{t('Desde')} </span>}
         <span className="num text-2xl font-semibold">{plan.precio}€</span>
         <span className="text-sm text-muted">/mes</span>
       </p>
-      {tuPrecio && <p className="num mt-1 text-sm font-medium">Tu precio: {tuPrecio}</p>}
+      {tuPrecio && <p className="num mt-1 text-sm font-medium">{t('Tu precio:')} {tuPrecio}</p>}
       <p className="mt-2 flex-1 text-sm text-muted">{plan.desc}</p>
       {accion && <div className="mt-4">{accion}</div>}
     </div>
@@ -541,18 +542,18 @@ export function HistorialFacturacion({ perfil }: { perfil: PerfilPlan }) {
       {cuota && cobro && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl bg-lima/30 px-3 py-2.5 text-sm">
           <span className="flex items-center gap-1.5">
-            <CalendarClock className="size-4" /> Próximo cobro: <strong>{fechaLarga(cobro)}</strong>
+            <CalendarClock className="size-4" /> {t('Próximo cobro:')} <strong>{fechaLarga(cobro)}</strong>
           </span>
-          {cuota.totalMes !== null && <span className="num">{importe(cuota.totalMes)} + IVA</span>}
+          {cuota.totalMes !== null && <span className="num">{importe(cuota.totalMes)} {t('+ IVA')}</span>}
         </div>
       )}
       {cobros === null ? (
-        <p className="py-6 text-center text-sm text-muted">Cargando…</p>
+        <p className="py-6 text-center text-sm text-muted">{t('Cargando…')}</p>
       ) : cobros.length === 0 ? (
         <div className="py-8 text-center">
           <FileText className="mx-auto size-8 text-muted/50" />
-          <p className="mt-2 text-[15px] font-medium">Aún no hay facturas</p>
-          <p className="text-sm text-muted">Cada mes, el día de cobro, te enviaremos la factura por email y aparecerá aquí.</p>
+          <p className="mt-2 text-[15px] font-medium">{t('Aún no hay facturas')}</p>
+          <p className="text-sm text-muted">{t('Cada mes, el día de cobro, te enviaremos la factura por email y aparecerá aquí.')}</p>
         </div>
       ) : (
         <>
@@ -561,11 +562,11 @@ export function HistorialFacturacion({ perfil }: { perfil: PerfilPlan }) {
               <li key={c.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-3">
                 <span className="min-w-0 flex-1">
                   <span className="block font-medium">
-                    {c.expense?.numero ?? 'Factura'} · {fechaLarga(c.expense?.fecha ?? c.periodo)}
+                    {c.expense?.numero ?? t('Factura')} · {fechaLarga(c.expense?.fecha ?? c.periodo)}
                   </span>
                   <span className="block truncate text-sm text-muted">{c.expense?.concepto ?? ''}</span>
                   <span className={cx('block text-xs', c.enviada_at ? 'text-verde' : 'text-muted')}>
-                    {c.enviada_at ? `Enviada a ${c.email}` : 'Disponible aquí (no se pudo enviar por email)'}
+                    {c.enviada_at ? t('Enviada a {email}', { email: c.email }) : t('Disponible aquí (no se pudo enviar por email)')}
                   </span>
                 </span>
                 <span className="num font-semibold">{eur(Number(c.expense?.total ?? 0))}</span>
@@ -578,7 +579,7 @@ export function HistorialFacturacion({ perfil }: { perfil: PerfilPlan }) {
             ))}
           </ul>
           <p className="num mt-3 border-t border-line pt-3 text-right text-sm text-muted">
-            {cobros.length} {cobros.length === 1 ? 'factura' : 'facturas'} · total facturado <strong className="text-ink">{eur(total)}</strong>
+            {cobros.length} {cobros.length === 1 ? 'factura' : 'facturas'} {t('· total facturado')} <strong className="text-ink">{eur(total)}</strong>
           </p>
         </>
       )}

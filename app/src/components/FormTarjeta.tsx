@@ -4,6 +4,7 @@ import type { ConfigTarjeta, Persona, Tarjeta } from '../lib/tarjetas'
 import NumInput from './NumInput'
 import TarjetaVisual from './TarjetaVisual'
 import { Button, Field, Input, Modal, Select, notify } from './ui'
+import { t as tr } from '../lib/i18n'
 
 /** Valor del desplegable «¿Quién la usa?»: '' empresa · u:<id> usuario · t:<id> trabajador · __otra nombre escrito */
 function valorPersona(c: ConfigTarjeta, otra: boolean): string {
@@ -19,17 +20,17 @@ export function CamposTarjeta({ c, setC, personas }: { c: ConfigTarjeta; setC: (
   const trabajadores = personas.filter((p) => p.tipo === 'trabajador')
   return (
     <>
-      <Field label="Nombre de la tarjeta" hint="Para distinguirla: «Publicidad», «Viajes», «Software»…">
-        <Input value={c.alias} maxLength={60} onChange={(e) => setC({ ...c, alias: e.target.value })} placeholder="Publicidad" />
+      <Field label={tr('Nombre de la tarjeta')} hint={tr('Para distinguirla: «Publicidad», «Viajes», «Software»…')}>
+        <Input value={c.alias} maxLength={60} onChange={(e) => setC({ ...c, alias: e.target.value })} placeholder={tr('Publicidad')} />
       </Field>
       <Field
-        label="¿Quién la usa?"
+        label={tr('¿Quién la usa?')}
         hint={
           c.user_id
-            ? 'La verá en su menú, en «Mi tarjeta», con sus límites y sus compras.'
+            ? tr('La verá en su menú, en «Mi tarjeta», con sus límites y sus compras.')
             : personas.length
-              ? 'Su nombre sale en la tarjeta. Si es un usuario de la empresa, además la verá en «Mi tarjeta».'
-              : 'Cuando des acceso a personas (Usuarios) o des de alta trabajadores (Laboral), podrás elegirlas aquí.'
+              ? tr('Su nombre sale en la tarjeta. Si es un usuario de la empresa, además la verá en «Mi tarjeta».')
+              : tr('Cuando des acceso a personas (Usuarios) o des de alta trabajadores (Laboral), podrás elegirlas aquí.')
         }
       >
         <Select
@@ -51,9 +52,9 @@ export function CamposTarjeta({ c, setC, personas }: { c: ConfigTarjeta; setC: (
             }
           }}
         >
-          <option value="">La empresa (sin asignar)</option>
+          <option value="">{tr('La empresa (sin asignar)')}</option>
           {usuarios.length > 0 && (
-            <optgroup label="Usuarios de la empresa">
+            <optgroup label={tr('Usuarios de la empresa')}>
               {usuarios.map((p) => (
                 <option key={p.id} value={`u:${p.id}`}>
                   {p.nombre}
@@ -63,7 +64,7 @@ export function CamposTarjeta({ c, setC, personas }: { c: ConfigTarjeta; setC: (
             </optgroup>
           )}
           {trabajadores.length > 0 && (
-            <optgroup label="Trabajadores">
+            <optgroup label={tr('Trabajadores')}>
               {trabajadores.map((p) => (
                 <option key={p.id} value={`t:${p.id}`}>
                   {p.nombre}
@@ -71,19 +72,19 @@ export function CamposTarjeta({ c, setC, personas }: { c: ConfigTarjeta; setC: (
               ))}
             </optgroup>
           )}
-          <option value="__otra">Otra persona…</option>
+          <option value="__otra">{tr('Otra persona…')}</option>
         </Select>
       </Field>
       {otra && (
-        <Field label="Nombre de la persona">
-          <Input value={c.asignada_a ?? ''} maxLength={26} onChange={(e) => setC({ ...c, asignada_a: e.target.value })} placeholder="Nombre y apellido" />
+        <Field label={tr('Nombre de la persona')}>
+          <Input value={c.asignada_a ?? ''} maxLength={26} onChange={(e) => setC({ ...c, asignada_a: e.target.value })} placeholder={tr('Nombre y apellido')} />
         </Field>
       )}
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Límite al mes (€)" hint="Vacío = sin límite.">
+        <Field label={tr('Límite al mes (€)')} hint={tr('Vacío = sin límite.')}>
           <NumInput value={c.limite_mensual ?? 0} onValue={(n) => setC({ ...c, limite_mensual: n > 0 ? n : null })} />
         </Field>
-        <Field label="Máximo por compra (€)" hint="Vacío = sin máximo.">
+        <Field label={tr('Máximo por compra (€)')} hint={tr('Vacío = sin máximo.')}>
           <NumInput value={c.limite_compra ?? 0} onValue={(n) => setC({ ...c, limite_compra: n > 0 ? n : null })} />
         </Field>
       </div>
@@ -93,8 +94,8 @@ export function CamposTarjeta({ c, setC, personas }: { c: ConfigTarjeta; setC: (
 
 /** Comprueba lo básico antes de mandar la tarjeta (nombre y, si es «otra persona», su nombre) */
 function validar(c: ConfigTarjeta): string | null {
-  if (!c.alias.trim()) return 'Ponle un nombre a la tarjeta'
-  if (c.asignada_a !== null && !c.trabajador_id && !c.user_id && c.asignada_a.trim().length < 2) return 'Escribe el nombre de la persona'
+  if (!c.alias.trim()) return tr('Ponle un nombre a la tarjeta')
+  if (c.asignada_a !== null && !c.trabajador_id && !c.user_id && c.asignada_a.trim().length < 2) return tr('Escribe el nombre de la persona')
   return null
 }
 
@@ -144,14 +145,14 @@ export function NuevaTarjeta({
     <Modal
       open
       onClose={onClose}
-      title={inicial?.asignada_a ? `Tarjeta para ${inicial.asignada_a}` : 'Nueva tarjeta'}
+      title={inicial?.asignada_a ? tr('Tarjeta para {asignada_a}', { asignada_a: inicial.asignada_a }) : tr('Nueva tarjeta')}
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
-            Cancelar
+            {tr('Cancelar')}
           </Button>
           <Button loading={trabajando} onClick={crear}>
-            Crear tarjeta
+            {tr('Crear tarjeta')}
           </Button>
         </>
       }
@@ -159,10 +160,10 @@ export function NuevaTarjeta({
       <div className="space-y-4">
         <TarjetaVisual titular={c.asignada_a || titular} alias={c.alias} ultimos4="0000" exp_mes={null} exp_anio={null} tipo={tipo} />
         <CamposTarjeta c={c} setC={setC} personas={personas} />
-        <Field label="Tipo" hint={tipo === 'fisica' ? 'La física llega por correo en unos días a la dirección de tu empresa.' : 'La virtual la tienes al instante.'}>
+        <Field label={tr('Tipo')} hint={tipo === 'fisica' ? tr('La física llega por correo en unos días a la dirección de tu empresa.') : tr('La virtual la tienes al instante.')}>
           <Select value={tipo} onChange={(e) => setTipo(e.target.value as 'virtual' | 'fisica')}>
-            <option value="virtual">Virtual</option>
-            <option value="fisica">Física</option>
+            <option value="virtual">{tr('Virtual')}</option>
+            <option value="fisica">{tr('Física')}</option>
           </Select>
         </Field>
       </div>
@@ -198,11 +199,11 @@ export function ConfigurarTarjeta({
     <Modal
       open
       onClose={onClose}
-      title={`Configurar «${t.alias}»`}
+      title={tr('Configurar «{alias}»', { alias: t.alias })}
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
-            Cancelar
+            {tr('Cancelar')}
           </Button>
           <Button
             loading={trabajando}
@@ -218,7 +219,7 @@ export function ConfigurarTarjeta({
               }
             }}
           >
-            Guardar
+            {tr('Guardar')}
           </Button>
         </>
       }
@@ -226,7 +227,7 @@ export function ConfigurarTarjeta({
       <div className="space-y-4">
         <TarjetaVisual titular={c.asignada_a || titular} alias={c.alias} ultimos4={t.ultimos4} exp_mes={t.exp_mes} exp_anio={t.exp_anio} tipo={t.tipo} estado={t.estado} />
         <CamposTarjeta c={c} setC={setC} personas={personas} />
-        {t.tipo === 'fisica' && <p className="text-xs text-muted">En una tarjeta física ya impresa, cambiar la persona no cambia el nombre grabado: para eso, cancélala y crea una nueva.</p>}
+        {t.tipo === 'fisica' && <p className="text-xs text-muted">{tr('En una tarjeta física ya impresa, cambiar la persona no cambia el nombre grabado: para eso, cancélala y crea una nueva.')}</p>}
       </div>
     </Modal>
   )

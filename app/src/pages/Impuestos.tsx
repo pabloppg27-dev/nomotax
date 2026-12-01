@@ -21,6 +21,7 @@ import {
 } from '../lib/impuestos'
 import NumInput from '../components/NumInput'
 import { Badge, Button, Card, Empty, Field, Input, Loading, Modal, PageHeader, Select, Textarea, confirmar, cx, notify } from '../components/ui'
+import { t } from '../lib/i18n'
 
 type Vista = 'impuestos' | 'archivo'
 
@@ -52,18 +53,18 @@ export default function Impuestos() {
   return (
     <>
       <PageHeader
-        title="Impuestos"
-        subtitle="Los impuestos presentados y tus documentos oficiales, siempre a mano."
+        title={t('Impuestos')}
+        subtitle={t('Los impuestos presentados y tus documentos oficiales, siempre a mano.')}
         actions={
           vista === 'impuestos' ? (
             isAdvisor && (
               <Button icon={<Plus className="size-4" />} onClick={() => setEditImp({ anio: new Date().getFullYear(), periodo: trimestreAnterior(), resultado: 'ingresar', importe: 0, fecha_presentacion: hoyISO() })}>
-                Subir impuesto
+                {t('Subir impuesto')}
               </Button>
             )
           ) : (
             <Button icon={<Plus className="size-4" />} onClick={() => setEditDoc({ tipo: 'notificacion', fecha: hoyISO() })}>
-              Subir documento
+              {t('Subir documento')}
             </Button>
           )
         }
@@ -74,8 +75,8 @@ export default function Impuestos() {
       <div className="mb-6 flex gap-1 overflow-x-auto border-b border-line">
         {(
           [
-            ['impuestos', 'Presentados', Landmark],
-            ['archivo', 'Archivo', Archive],
+            ['impuestos', t('Presentados'), Landmark],
+            ['archivo', t('Archivo'), Archive],
           ] as const
         ).map(([id, label, Icono]) => (
           <button
@@ -118,8 +119,8 @@ export function AvisoPlazos({ lista, onVer }: { lista: DocArchivo[]; onVer: () =
     <button onClick={onVer} className="mb-5 flex w-full items-start gap-2 rounded-xl bg-rojo/10 px-4 py-3 text-left text-sm text-rojo">
       <AlertTriangle className="mt-0.5 size-4 shrink-0" />
       <span>
-        <strong>{d.titulo}</strong>: plazo {dias < 0 ? `vencido hace ${-dias} día${dias === -1 ? '' : 's'}` : dias === 0 ? 'hoy' : `en ${dias} día${dias === 1 ? '' : 's'}`} ({fecha(d.fecha_limite)})
-        {lista.length > 1 && ` · y ${lista.length - 1} más`}
+        <strong>{d.titulo}</strong>{t(': plazo')} {dias < 0 ? t('vencido hace {v1} día{v2}', { v1: -dias, v2: dias === -1 ? '' : 's' }) : dias === 0 ? 'hoy' : t('en {dias} día{v2}', { dias, v2: dias === 1 ? '' : 's' })} ({fecha(d.fecha_limite)})
+        {lista.length > 1 && t(' · y {v1} más', { v1: lista.length - 1 })}
       </span>
     </button>
   )
@@ -130,7 +131,7 @@ function ListaImpuestos({ lista, editable, onEditar }: { lista: Impuesto[]; edit
   if (!lista.length)
     return (
       <Card>
-        <Empty icon={<Landmark className="size-5" />} title="Todavía no hay impuestos" text="Aquí aparecerán los modelos que presente tu asesor, con su justificante." />
+        <Empty icon={<Landmark className="size-5" />} title={t('Todavía no hay impuestos')} text={t('Aquí aparecerán los modelos que presente tu asesor, con su justificante.')} />
       </Card>
     )
   return (
@@ -144,10 +145,10 @@ function ListaImpuestos({ lista, editable, onEditar }: { lista: Impuesto[]; edit
             <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="text-lg font-semibold">{anio}</h2>
               <p className="text-sm text-muted">
-                Pagado <strong className="num text-ink">{eur(pagado)}</strong>
+                {t('Pagado')} <strong className="num text-ink">{eur(pagado)}</strong>
                 {devolver > 0 && (
                   <>
-                    {' '}· a devolver <strong className="num text-ink">{eur(devolver)}</strong>
+                    {' '}{t('· a devolver')} <strong className="num text-ink">{eur(devolver)}</strong>
                   </>
                 )}
               </p>
@@ -160,10 +161,10 @@ function ListaImpuestos({ lista, editable, onEditar }: { lista: Impuesto[]; edit
                     <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-paper text-sm font-semibold">{i.modelo}</span>
                     <span className="min-w-0 flex-1 basis-40">
                       <span className="block font-medium">
-                        {nombreModelo(i.modelo)} · {nombrePeriodo(i.periodo)}
+                        {t(nombreModelo(i.modelo))} · {t(nombrePeriodo(i.periodo))}
                       </span>
                       <span className="block text-sm text-muted">
-                        {i.fecha_presentacion ? `Presentado el ${fecha(i.fecha_presentacion)}` : 'Pendiente de presentar'}
+                        {i.fecha_presentacion ? t('Presentado el {v1}', { v1: fecha(i.fecha_presentacion) }) : t('Pendiente de presentar')}
                         {i.notas ? ` · ${i.notas}` : ''}
                       </span>
                     </span>
@@ -174,11 +175,11 @@ function ListaImpuestos({ lista, editable, onEditar }: { lista: Impuesto[]; edit
                     <span className="flex gap-1">
                       {i.file_path && (
                         <Button size="sm" variant="secondary" icon={<FileText className="size-4" />} onClick={() => abrirDocumento(i.file_path!)}>
-                          Ver
+                          {t('Ver')}
                         </Button>
                       )}
                       {editable && (
-                        <button className="grid size-8 place-items-center rounded-full text-muted hover:bg-ink/5" onClick={() => onEditar(i)} aria-label="Editar">
+                        <button className="grid size-8 place-items-center rounded-full text-muted hover:bg-ink/5" onClick={() => onEditar(i)} aria-label={t('Editar')}>
                           <Pencil className="size-4" />
                         </button>
                       )}
@@ -201,8 +202,8 @@ function ListaArchivo({ lista, isAdvisor, onEditar, onChanged }: { lista: DocArc
       <Card>
         <Empty
           icon={<Archive className="size-5" />}
-          title="El archivo está vacío"
-          text="Notificaciones de Hacienda o la Seguridad Social, requerimientos, certificados, escrituras… Si te llega una carta, súbela aquí y la vemos."
+          title={t('El archivo está vacío')}
+          text={t('Notificaciones de Hacienda o la Seguridad Social, requerimientos, certificados, escrituras… Si te llega una carta, súbela aquí y la vemos.')}
         />
       </Card>
     )
@@ -213,7 +214,7 @@ function ListaArchivo({ lista, isAdvisor, onEditar, onChanged }: { lista: DocArc
     onChanged()
   }
   const borrar = async (d: DocArchivo) => {
-    if (!(await confirmar({ titulo: 'Eliminar documento', texto: `¿Eliminar «${d.titulo}»?`, accion: 'Eliminar', peligro: true }))) return
+    if (!(await confirmar({ titulo: t('Eliminar documento'), texto: t('¿Eliminar «{titulo}»?', { titulo: d.titulo }), accion: t('Eliminar'), peligro: true }))) return
     if (d.file_path) await supabase.storage.from(BUCKET).remove([d.file_path])
     const { error } = await supabase.from('archivo').delete().eq('id', d.id)
     if (error) return notify(await errorMessage(error), 'error')
@@ -231,7 +232,7 @@ function ListaArchivo({ lista, isAdvisor, onEditar, onChanged }: { lista: DocArc
               <span className="flex flex-wrap items-center gap-2">
                 <span className="font-medium">{d.titulo}</span>
                 <Badge tono="gris">{TIPOS_ARCHIVO[d.tipo]}</Badge>
-                {d.fecha_limite && d.atendida && <Badge tono="verde">Atendida</Badge>}
+                {d.fecha_limite && d.atendida && <Badge tono="verde">{t('Atendida')}</Badge>}
               </span>
               <span className="block text-sm text-muted">
                 {[d.organismo, fecha(d.fecha)].filter(Boolean).join(' · ')}
@@ -239,29 +240,29 @@ function ListaArchivo({ lista, isAdvisor, onEditar, onChanged }: { lista: DocArc
               </span>
               {d.fecha_limite && !d.atendida && (
                 <span className={cx('mt-0.5 block text-sm font-medium', urgente ? 'text-rojo' : 'text-ambar')}>
-                  Plazo: {fecha(d.fecha_limite)}
-                  {dias !== null && (dias < 0 ? ' · vencido' : dias === 0 ? ' · hoy' : ` · quedan ${dias} día${dias === 1 ? '' : 's'}`)}
+                  {t('Plazo:')} {fecha(d.fecha_limite)}
+                  {dias !== null && (dias < 0 ? t(' · vencido') : dias === 0 ? t(' · hoy') : t(' · quedan {dias} día{v2}', { dias, v2: dias === 1 ? '' : 's' }))}
                 </span>
               )}
             </span>
             <span className="flex items-center gap-1">
               {d.file_path && (
                 <Button size="sm" variant="secondary" icon={<FileText className="size-4" />} onClick={() => abrirDocumento(d.file_path!)}>
-                  Ver
+                  {t('Ver')}
                 </Button>
               )}
               {isAdvisor && d.fecha_limite && (
-                <button className="grid size-8 place-items-center rounded-full text-muted hover:bg-ink/5" onClick={() => atendida(d)} aria-label="Marcar atendida" title={d.atendida ? 'Marcar pendiente' : 'Marcar atendida'}>
+                <button className="grid size-8 place-items-center rounded-full text-muted hover:bg-ink/5" onClick={() => atendida(d)} aria-label={t('Marcar atendida')} title={d.atendida ? t('Marcar pendiente') : t('Marcar atendida')}>
                   <CheckCircle2 className={cx('size-4', d.atendida && 'text-verde')} />
                 </button>
               )}
               {isAdvisor && (
-                <button className="grid size-8 place-items-center rounded-full text-muted hover:bg-ink/5" onClick={() => onEditar(d)} aria-label="Editar">
+                <button className="grid size-8 place-items-center rounded-full text-muted hover:bg-ink/5" onClick={() => onEditar(d)} aria-label={t('Editar')}>
                   <Pencil className="size-4" />
                 </button>
               )}
               {(isAdvisor || d.subido_por === me?.id) && (
-                <button className="grid size-8 place-items-center rounded-full text-muted hover:bg-rojo/10 hover:text-rojo" onClick={() => borrar(d)} aria-label="Eliminar">
+                <button className="grid size-8 place-items-center rounded-full text-muted hover:bg-rojo/10 hover:text-rojo" onClick={() => borrar(d)} aria-label={t('Eliminar')}>
                   <Trash2 className="size-4" />
                 </button>
               )}
@@ -276,15 +277,15 @@ function ListaArchivo({ lista, isAdvisor, onEditar, onChanged }: { lista: DocArc
 /** Correo al cliente (función avisar-cliente): «Hemos presentado tu modelo 303» o «Hemos subido un documento» */
 async function avisarCliente(tipo: 'impuesto' | 'documento', id: string) {
   const { data, error } = await supabase.functions.invoke('avisar-cliente', { body: { tipo, id } })
-  if (error || data?.error) return notify(`Guardado, pero no se ha podido avisar al cliente: ${data?.error ?? (await errorMessage(error))}`, 'error')
-  if (data?.para?.length) notify(`Avisado por correo: ${data.para.join(', ')}`)
+  if (error || data?.error) return notify(t('Guardado, pero no se ha podido avisar al cliente: {v1}', { v1: data?.error ?? (await errorMessage(error)) }), 'error')
+  if (data?.para?.length) notify(t('Avisado por correo: {v1}', { v1: data.para.join(', ') }))
 }
 
 function CasillaAviso({ marcada, onCambio }: { marcada: boolean; onCambio: (v: boolean) => void }) {
   return (
     <label className="mr-auto flex w-full items-center gap-2 text-sm sm:w-auto">
       <input type="checkbox" className="size-4 accent-ink" checked={marcada} onChange={(e) => onCambio(e.target.checked)} />
-      Avisar al cliente por correo
+      {t('Avisar al cliente por correo')}
     </label>
   )
 }
@@ -292,10 +293,10 @@ function CasillaAviso({ marcada, onCambio }: { marcada: boolean; onCambio: (v: b
 /** Selector de archivo sencillo (PDF o foto) */
 function ElegirArchivo({ archivo, actual, onArchivo }: { archivo: File | null; actual?: string | null; onArchivo: (f: File | null) => void }) {
   return (
-    <Field label="Documento (PDF o foto)">
+    <Field label={t('Documento (PDF o foto)')}>
       <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-line px-4 py-3 text-sm hover:border-ink/40">
         <FileText className="size-5 shrink-0 text-muted" />
-        <span className="min-w-0 flex-1 truncate">{archivo ? archivo.name : actual ? 'Ya hay un documento. Pulsa para cambiarlo.' : 'Pulsa para elegir el archivo'}</span>
+        <span className="min-w-0 flex-1 truncate">{archivo ? archivo.name : actual ? t('Ya hay un documento. Pulsa para cambiarlo.') : t('Pulsa para elegir el archivo')}</span>
         <input type="file" accept="application/pdf,image/*" className="hidden" onChange={(e) => onArchivo(e.target.files?.[0] ?? null)} />
       </label>
     </Field>
@@ -310,7 +311,7 @@ function EditorImpuesto({ inicial, ownerId, onClose, onSaved }: { inicial: Parti
   const set = <K extends keyof Impuesto>(k: K, v: Impuesto[K]) => setI({ ...i, [k]: v })
 
   const guardar = async () => {
-    if (!i.modelo || !i.anio || !i.periodo) return notify('Falta el modelo, el año o el periodo', 'error')
+    if (!i.modelo || !i.anio || !i.periodo) return notify(t('Falta el modelo, el año o el periodo'), 'error')
     setGuardando(true)
     try {
       let file_path = i.file_path ?? null
@@ -331,7 +332,7 @@ function EditorImpuesto({ inicial, ownerId, onClose, onSaved }: { inicial: Parti
         : await supabase.from('impuestos').insert(fila).select('id').single()
       if (r.error) throw new Error(await errorMessage(r.error))
       if (archivo && i.id && inicial.file_path) await supabase.storage.from(BUCKET).remove([inicial.file_path])
-      notify('Impuesto guardado')
+      notify(t('Impuesto guardado'))
       if (avisar) await avisarCliente('impuesto', r.data.id)
       onSaved()
       onClose()
@@ -342,7 +343,7 @@ function EditorImpuesto({ inicial, ownerId, onClose, onSaved }: { inicial: Parti
   }
 
   const borrar = async () => {
-    if (!i.id || !(await confirmar({ titulo: 'Eliminar impuesto', texto: 'Se borrará el registro y su justificante.', accion: 'Eliminar', peligro: true }))) return
+    if (!i.id || !(await confirmar({ titulo: t('Eliminar impuesto'), texto: t('Se borrará el registro y su justificante.'), accion: t('Eliminar'), peligro: true }))) return
     if (i.file_path) await supabase.storage.from(BUCKET).remove([i.file_path])
     await supabase.from('impuestos').delete().eq('id', i.id)
     onSaved()
@@ -354,69 +355,69 @@ function EditorImpuesto({ inicial, ownerId, onClose, onSaved }: { inicial: Parti
     <Modal
       open
       onClose={onClose}
-      title={i.id ? 'Editar impuesto' : 'Subir impuesto presentado'}
+      title={i.id ? t('Editar impuesto') : t('Subir impuesto presentado')}
       footer={
         <>
           {i.id && (
             <Button variant="ghost" className="mr-auto text-rojo" icon={<Trash2 className="size-4" />} onClick={borrar}>
-              Eliminar
+              {t('Eliminar')}
             </Button>
           )}
           <CasillaAviso marcada={avisar} onCambio={setAvisar} />
           <Button variant="secondary" onClick={onClose}>
-            Cancelar
+            {t('Cancelar')}
           </Button>
           <Button onClick={guardar} loading={guardando}>
-            Guardar
+            {t('Guardar')}
           </Button>
         </>
       }
     >
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
-        <Field label="Modelo" className="sm:col-span-2">
+        <Field label={t('Modelo')} className="sm:col-span-2">
           <Select value={i.modelo ?? ''} onChange={(e) => set('modelo', e.target.value)}>
-            <option value="">Elige el modelo</option>
+            <option value="">{t('Elige el modelo')}</option>
             {MODELOS.map((m) => (
               <option key={m.id} value={m.id}>
-                {m.id === 'otro' || m.id === 'CCAA' ? m.nombre : `${m.id} · ${m.nombre}`}
+                {m.id === 'otro' || m.id === 'CCAA' ? t(m.nombre) : `${m.id} · ${t(m.nombre)}`}
               </option>
             ))}
           </Select>
         </Field>
-        <Field label="Año">
+        <Field label={t('Año')}>
           <NumInput value={i.anio ?? new Date().getFullYear()} onValue={(n) => set('anio', Math.round(n))} />
         </Field>
-        <Field label="Periodo">
+        <Field label={t('Periodo')}>
           <Select value={i.periodo ?? '1T'} onChange={(e) => set('periodo', e.target.value)}>
             {PERIODOS.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.nombre}
+                {t(p.nombre)}
               </option>
             ))}
           </Select>
         </Field>
-        <Field label="Resultado">
+        <Field label={t('Resultado')}>
           <Select value={i.resultado ?? 'ingresar'} onChange={(e) => set('resultado', e.target.value as Resultado)}>
             {Object.entries(RESULTADOS).map(([k, v]) => (
               <option key={k} value={k}>
-                {v.label}
+                {t(v.label)}
               </option>
             ))}
           </Select>
         </Field>
         {conImporte && (
-          <Field label="Importe">
+          <Field label={t('Importe')}>
             <NumInput className="text-right" value={Number(i.importe) || 0} onValue={(n) => set('importe', n)} />
           </Field>
         )}
-        <Field label="Fecha de presentación">
+        <Field label={t('Fecha de presentación')}>
           <Input type="date" value={i.fecha_presentacion ?? ''} onChange={(e) => set('fecha_presentacion', e.target.value || null)} />
         </Field>
         <div className="sm:col-span-2">
           <ElegirArchivo archivo={archivo} actual={i.file_path} onArchivo={setArchivoSel} />
         </div>
-        <Field label="Nota para el cliente (opcional)" className="sm:col-span-2">
-          <Input value={i.notas ?? ''} onChange={(e) => set('notas', e.target.value)} placeholder="Ej.: domiciliado el 20/10" />
+        <Field label={t('Nota para el cliente (opcional)')} className="sm:col-span-2">
+          <Input value={i.notas ?? ''} onChange={(e) => set('notas', e.target.value)} placeholder={t('Ej.: domiciliado el 20/10')} />
         </Field>
       </div>
     </Modal>
@@ -432,8 +433,8 @@ function EditorDoc({ inicial, ownerId, isAdvisor, onClose, onSaved }: { inicial:
   const set = <K extends keyof DocArchivo>(k: K, v: DocArchivo[K]) => setD({ ...d, [k]: v })
 
   const guardar = async () => {
-    if (!d.titulo?.trim()) return notify('Ponle un título', 'error')
-    if (!d.id && !archivo) return notify('Elige el documento', 'error')
+    if (!d.titulo?.trim()) return notify(t('Ponle un título'), 'error')
+    if (!d.id && !archivo) return notify(t('Elige el documento'), 'error')
     setGuardando(true)
     try {
       let file_path = d.file_path ?? null
@@ -453,7 +454,7 @@ function EditorDoc({ inicial, ownerId, isAdvisor, onClose, onSaved }: { inicial:
         : await supabase.from('archivo').insert({ ...fila, subido_por: me?.id }).select('id').single()
       if (r.error) throw new Error(await errorMessage(r.error))
       if (archivo && d.id && inicial.file_path) await supabase.storage.from(BUCKET).remove([inicial.file_path])
-      notify(isAdvisor ? 'Documento guardado' : 'Documento subido. Tu asesor lo revisará.')
+      notify(isAdvisor ? t('Documento guardado') : t('Documento subido. Tu asesor lo revisará.'))
       if (isAdvisor && avisar) await avisarCliente('documento', r.data.id)
       onSaved()
       onClose()
@@ -467,24 +468,24 @@ function EditorDoc({ inicial, ownerId, isAdvisor, onClose, onSaved }: { inicial:
     <Modal
       open
       onClose={onClose}
-      title={d.id ? 'Editar documento' : 'Subir documento'}
+      title={d.id ? t('Editar documento') : t('Subir documento')}
       footer={
         <>
           {isAdvisor && <CasillaAviso marcada={avisar} onCambio={setAvisar} />}
           <Button variant="secondary" onClick={onClose}>
-            Cancelar
+            {t('Cancelar')}
           </Button>
           <Button onClick={guardar} loading={guardando}>
-            Guardar
+            {t('Guardar')}
           </Button>
         </>
       }
     >
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
-        <Field label="Título" className="sm:col-span-2">
-          <Input value={d.titulo ?? ''} onChange={(e) => set('titulo', e.target.value)} placeholder="Ej.: Requerimiento IVA 2T 2026" autoFocus />
+        <Field label={t('Título')} className="sm:col-span-2">
+          <Input value={d.titulo ?? ''} onChange={(e) => set('titulo', e.target.value)} placeholder={t('Ej.: Requerimiento IVA 2T 2026')} autoFocus />
         </Field>
-        <Field label="Tipo">
+        <Field label={t('Tipo')}>
           <Select value={d.tipo ?? 'notificacion'} onChange={(e) => set('tipo', e.target.value as TipoArchivo)}>
             {Object.entries(TIPOS_ARCHIVO).map(([k, v]) => (
               <option key={k} value={k}>
@@ -493,19 +494,19 @@ function EditorDoc({ inicial, ownerId, isAdvisor, onClose, onSaved }: { inicial:
             ))}
           </Select>
         </Field>
-        <Field label="Organismo (opcional)">
-          <Input value={d.organismo ?? ''} onChange={(e) => set('organismo', e.target.value)} placeholder="AEAT, Seguridad Social…" />
+        <Field label={t('Organismo (opcional)')}>
+          <Input value={d.organismo ?? ''} onChange={(e) => set('organismo', e.target.value)} placeholder={t('AEAT, Seguridad Social…')} />
         </Field>
-        <Field label="Fecha del documento">
+        <Field label={t('Fecha del documento')}>
           <Input type="date" value={d.fecha ?? ''} onChange={(e) => set('fecha', e.target.value)} />
         </Field>
-        <Field label="Plazo para contestar (opcional)">
+        <Field label={t('Plazo para contestar (opcional)')}>
           <Input type="date" value={d.fecha_limite ?? ''} onChange={(e) => set('fecha_limite', e.target.value || null)} />
         </Field>
         <div className="sm:col-span-2">
           <ElegirArchivo archivo={archivo} actual={d.file_path} onArchivo={setArchivoSel} />
         </div>
-        <Field label="Nota (opcional)" className="sm:col-span-2">
+        <Field label={t('Nota (opcional)')} className="sm:col-span-2">
           <Textarea value={d.notas ?? ''} onChange={(e) => set('notas', e.target.value)} rows={2} />
         </Field>
       </div>

@@ -15,6 +15,7 @@ import DocPreview from './DocPreview'
 import NumInput from './NumInput'
 import SelectBuscable from './SelectBuscable'
 import { Button, Field, Input, Modal, confirmar, notify } from './ui'
+import { t as tr } from '../lib/i18n'
 
 type Form = Pick<
   Expense,
@@ -165,7 +166,7 @@ export default function ExpenseReview({
         cuota_irpf: imp.cuota_irpf,
         total: imp.total,
       })
-      notify('Datos leídos. Revísalos y confirma.')
+      notify(tr('Datos leídos. Revísalos y confirma.'))
     } catch (e) {
       notify((e as Error).message, 'error')
     }
@@ -173,10 +174,10 @@ export default function ExpenseReview({
   }
 
   const guardar = async () => {
-    if (!form.fecha) return notify('Falta la fecha de la factura', 'error')
+    if (!form.fecha) return notify(tr('Falta la fecha de la factura'), 'error')
     const d = dec as Decision
     const decidido = isAdvisor && dec ? dec.tipo : null
-    if (decidido === 'inmovilizado' && (!d.fecha_inicio || !d.coeficiente)) return notify('Falta la fecha de alta o el coeficiente del inmovilizado', 'error')
+    if (decidido === 'inmovilizado' && (!d.fecha_inicio || !d.coeficiente)) return notify(tr('Falta la fecha de alta o el coeficiente del inmovilizado'), 'error')
     setGuardando(true)
     const cambios: Record<string, unknown> = {
       ...form,
@@ -204,7 +205,7 @@ export default function ExpenseReview({
       const fila = {
         owner_id: gasto.owner_id,
         expense_id: gasto.id,
-        nombre: d.nombre.trim() || form.concepto || form.proveedor || 'Inmovilizado',
+        nombre: d.nombre.trim() || form.concepto || form.proveedor || tr('Inmovilizado'),
         tipo: clase.id,
         cuenta: clase.cuenta,
         cuenta_amortizacion: clase.amortizacion,
@@ -221,23 +222,23 @@ export default function ExpenseReview({
       await supabase.from('inmovilizados').delete().eq('id', d.inmoId)
     }
     setGuardando(false)
-    notify(decidido === 'inmovilizado' ? 'Guardado como inmovilizado: se amortizará cada mes' : 'Gasto guardado')
+    notify(decidido === 'inmovilizado' ? tr('Guardado como inmovilizado: se amortizará cada mes') : tr('Gasto guardado'))
     onChanged()
     onClose()
   }
 
   const borrar = async () => {
     const ok = await confirmar({
-      titulo: 'Eliminar gasto',
-      texto: 'Se borrará el gasto y el documento adjunto. No se puede deshacer.',
-      accion: 'Eliminar',
+      titulo: tr('Eliminar gasto'),
+      texto: tr('Se borrará el gasto y el documento adjunto. No se puede deshacer.'),
+      accion: tr('Eliminar'),
       peligro: true,
     })
     if (!ok) return
     if (gasto.file_path) await supabase.storage.from(BUCKET).remove([gasto.file_path])
     const { error } = await supabase.from('expenses').delete().eq('id', gasto.id)
     if (error) return notify(await errorMessage(error), 'error')
-    notify('Gasto eliminado')
+    notify(tr('Gasto eliminado'))
     onChanged()
     onClose()
   }
@@ -247,17 +248,17 @@ export default function ExpenseReview({
       open
       wide
       onClose={onClose}
-      title={gasto.estado === 'pendiente' ? 'Revisa los datos del gasto' : 'Gasto'}
+      title={gasto.estado === 'pendiente' ? tr('Revisa los datos del gasto') : tr('Gasto')}
       footer={
         <>
           <Button variant="ghost" className="mr-auto text-rojo" icon={<Trash2 className="size-4" />} onClick={borrar}>
-            Eliminar
+            {tr('Eliminar')}
           </Button>
           <Button variant="secondary" onClick={onClose}>
-            Cancelar
+            {tr('Cancelar')}
           </Button>
           <Button icon={<Check className="size-4" />} loading={guardando} onClick={guardar}>
-            {gasto.estado === 'pendiente' ? 'Confirmar gasto' : 'Guardar'}
+            {gasto.estado === 'pendiente' ? tr('Confirmar gasto') : tr('Guardar')}
           </Button>
         </>
       }
@@ -278,7 +279,7 @@ export default function ExpenseReview({
               loading={leyendo}
               onClick={releer}
             >
-              {leyendo ? 'Leyendo…' : 'Leer de nuevo'}
+              {leyendo ? tr('Leyendo…') : tr('Leer de nuevo')}
             </Button>
           )}
         </div>
@@ -288,7 +289,7 @@ export default function ExpenseReview({
             <div className="flex gap-2 rounded-xl bg-lima/35 px-3 py-2.5 text-sm">
               <Sparkles className="mt-0.5 size-4 shrink-0" />
               <span className="min-w-0">
-                Leído automáticamente. Revísalo y confirma.
+                {tr('Leído automáticamente. Revísalo y confirma.')}
                 {ocr.notas && <NotaIA texto={ocr.notas} />}
               </span>
             </div>
@@ -296,52 +297,52 @@ export default function ExpenseReview({
           {ocr?.divisa && (
             <div className="rounded-xl bg-paper px-3 py-2.5 text-sm">
               <p className="font-medium">
-                Factura en {ocr.divisa.moneda}: {importeMoneda(ocr.divisa.originales.total, ocr.divisa.moneda)} = {eur(form.total)}
+                {tr('Factura en')} {ocr.divisa.moneda}: {importeMoneda(ocr.divisa.originales.total, ocr.divisa.moneda)} = {eur(form.total)}
               </p>
               <p className="text-muted">
-                Cambio oficial del BCE del {fmtFecha(ocr.divisa.fecha_cambio)}: 1€ = {num(ocr.divisa.tasa, 4)} {ocr.divisa.moneda}. Los importes de abajo ya están en euros.
+                {tr('Cambio oficial del BCE del')} {fmtFecha(ocr.divisa.fecha_cambio)}: 1€ = {num(ocr.divisa.tasa, 4)} {ocr.divisa.moneda}{tr('. Los importes de abajo ya están en euros.')}
               </p>
             </div>
           )}
           {ocr && !ocr.es_factura && (
             <div className="flex gap-2 rounded-xl bg-ambar/10 px-3 py-2.5 text-sm text-ambar">
               <AlertTriangle className="mt-0.5 size-4 shrink-0" />
-              Este documento no parece una factura ni un ticket.
+              {tr('Este documento no parece una factura ni un ticket.')}
             </div>
           )}
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Proveedor" className="sm:col-span-2">
+            <Field label={tr('Proveedor')} className="sm:col-span-2">
               <Input value={form.proveedor ?? ''} onChange={(e) => set('proveedor', e.target.value)} />
             </Field>
-            <Field label="NIF del proveedor">
+            <Field label={tr('NIF del proveedor')}>
               <Input value={form.proveedor_nif ?? ''} onChange={(e) => set('proveedor_nif', e.target.value)} />
             </Field>
-            <Field label="Nº de factura">
+            <Field label={tr('Nº de factura')}>
               <Input value={form.numero ?? ''} onChange={(e) => set('numero', e.target.value)} />
             </Field>
-            <Field label="Fecha">
+            <Field label={tr('Fecha')}>
               <Input type="date" value={form.fecha ?? ''} onChange={(e) => cambiarFecha(e.target.value || null)} />
             </Field>
-            <Field label="Categoría">
+            <Field label={tr('Categoría')}>
               <SelectBuscable
                 value={form.categoria ?? ''}
                 onChange={(v) => set('categoria', v)}
                 opciones={CATEGORIAS.map((c) => ({ value: c.id, label: c.nombre }))}
-                buscarPlaceholder="Buscar categoría…"
+                buscarPlaceholder={tr('Buscar categoría…')}
               />
             </Field>
-            <Field label="Concepto" className="sm:col-span-2">
+            <Field label={tr('Concepto')} className="sm:col-span-2">
               <Input value={form.concepto ?? ''} onChange={(e) => set('concepto', e.target.value)} />
             </Field>
           </div>
 
           <div className="rounded-xl border border-line p-4">
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Base imponible">
+              <Field label={tr('Base imponible')}>
                 <NumInput className="text-right" value={form.base} onValue={(n) => set('base', n)} />
               </Field>
-              <Field label={varios ? 'IVA (varios tipos)' : 'Tipo de IVA %'}>
+              <Field label={varios ? tr('IVA (varios tipos)') : tr('Tipo de IVA %')}>
                 <NumInput
                   className="text-right"
                   value={form.iva_pct ?? 0}
@@ -349,13 +350,13 @@ export default function ExpenseReview({
                   onValue={(n) => setForm({ ...form, iva_pct: n, cuota_iva: round2((form.base * n) / 100) })}
                 />
               </Field>
-              <Field label="Cuota de IVA">
+              <Field label={tr('Cuota de IVA')}>
                 <NumInput className="text-right" value={form.cuota_iva} onValue={(n) => set('cuota_iva', n)} />
               </Field>
-              <Field label="Retención IRPF">
+              <Field label={tr('Retención IRPF')}>
                 <NumInput className="text-right" value={form.cuota_irpf} onValue={(n) => set('cuota_irpf', n)} />
               </Field>
-              <Field label="Total factura" className="col-span-2">
+              <Field label={tr('Total factura')} className="col-span-2">
                 <NumInput className="text-right text-lg font-semibold" value={form.total} onValue={(n) => set('total', n)} />
               </Field>
             </div>
@@ -363,7 +364,7 @@ export default function ExpenseReview({
               <div className="mt-3 space-y-0.5 text-xs text-muted">
                 {ocr.desglose_iva.map((d, i) => (
                   <p key={i} className="num">
-                    IVA {num(d.tipo)}%: base {eur(d.base)} · cuota {eur(d.cuota)}
+                    IVA {num(d.tipo)}{tr('%: base')} {eur(d.base)} {tr('· cuota')} {eur(d.cuota)}
                   </p>
                 ))}
               </div>
@@ -371,7 +372,7 @@ export default function ExpenseReview({
             {descuadre && (
               <p className="mt-3 flex items-center gap-1.5 text-sm text-ambar">
                 <AlertTriangle className="size-4" />
-                Base + IVA − IRPF = {eur(calculado)}, no coincide con el total.
+                {tr('Base + IVA − IRPF =')} {eur(calculado)}{tr(', no coincide con el total.')}
               </p>
             )}
           </div>
@@ -390,11 +391,11 @@ export default function ExpenseReview({
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
             <label className="flex items-center gap-2">
               <input type="checkbox" className="size-4 accent-ink" checked={form.pagado} onChange={(e) => set('pagado', e.target.checked)} />
-              Ya está pagada
+              {tr('Ya está pagada')}
             </label>
             {form.pagado && (
               <label className="flex items-center gap-2 text-muted">
-                el día
+                {tr('el día')}
                 <Input
                   type="date"
                   className="!h-9 w-40 !text-sm"
@@ -408,21 +409,21 @@ export default function ExpenseReview({
           {!isAdvisor && gasto.revision === 'pendiente' && (
             <div className="flex gap-2 rounded-xl bg-ambar/10 px-3 py-2.5 text-sm text-ambar">
               <Landmark className="mt-0.5 size-4 shrink-0" />
-              Parece una compra duradera (más de 300 €). Tu asesor revisará si se amortiza en varios años.
+              {tr('Parece una compra duradera (más de 300 €). Tu asesor revisará si se amortiza en varios años.')}
             </div>
           )}
 
           {isAdvisor && dec && (
             <div className="rounded-xl border border-line p-4">
               <p className="mb-1 flex items-center gap-2 font-medium">
-                <Landmark className="size-4" /> Contabilidad (solo asesor)
+                <Landmark className="size-4" /> {tr('Contabilidad (solo asesor)')}
               </p>
               <p className="mb-3 text-sm text-muted">
                 {gasto.revision === 'pendiente'
-                  ? 'La IA cree que es una inversión. ¿Es gasto del año o inmovilizado que se amortiza?'
+                  ? tr('La IA cree que es una inversión. ¿Es gasto del año o inmovilizado que se amortiza?')
                   : form.naturaleza === 'inversion'
-                    ? 'La IA lo marcó como inversión.'
-                    : '¿Cómo se contabiliza?'}
+                    ? tr('La IA lo marcó como inversión.')
+                    : tr('¿Cómo se contabiliza?')}
               </p>
               <div className="mb-3 inline-flex rounded-full bg-paper p-1 text-sm">
                 {(['gasto', 'inmovilizado'] as const).map((t) => (
@@ -432,25 +433,25 @@ export default function ExpenseReview({
                     onClick={() => setDec({ ...dec, tipo: t })}
                     className={`rounded-full px-4 py-1.5 ${dec.tipo === t ? 'bg-ink text-white' : 'text-muted hover:text-ink'}`}
                   >
-                    {t === 'gasto' ? 'Es gasto' : 'Es inmovilizado'}
+                    {t === 'gasto' ? tr('Es gasto') : tr('Es inmovilizado')}
                   </button>
                 ))}
               </div>
               {dec.tipo === 'gasto' && (
-                <Field label="Cuenta de gasto (opcional)">
+                <Field label={tr('Cuenta de gasto (opcional)')}>
                   <Input
                     value={dec.cuenta}
                     onChange={(e) => setDec({ ...dec, cuenta: e.target.value.replace(/\D/g, '') })}
-                    placeholder={`Por la categoría: ${CUENTA_CATEGORIA[form.categoria] ?? '629'}`}
+                    placeholder={tr('Por la categoría: {v1}', { v1: CUENTA_CATEGORIA[form.categoria] ?? '629' })}
                   />
                 </Field>
               )}
               {dec.tipo === 'inmovilizado' && (
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <Field label="Nombre del bien" className="sm:col-span-2">
-                    <Input value={dec.nombre} onChange={(e) => setDec({ ...dec, nombre: e.target.value })} placeholder="Ej.: MacBook Pro 14" />
+                  <Field label={tr('Nombre del bien')} className="sm:col-span-2">
+                    <Input value={dec.nombre} onChange={(e) => setDec({ ...dec, nombre: e.target.value })} placeholder={tr('Ej.: MacBook Pro 14')} />
                   </Field>
-                  <Field label="Tipo de bien" className="sm:col-span-2">
+                  <Field label={tr('Tipo de bien')} className="sm:col-span-2">
                     <SelectBuscable
                       value={dec.clase}
                       onChange={(v) => {
@@ -458,18 +459,18 @@ export default function ExpenseReview({
                         setDec({ ...dec, clase: c.id, coeficiente: c.coeficiente })
                       }}
                       opciones={TIPOS_INMOVILIZADO.map((t) => ({ value: t.id, label: t.nombre, detalle: t.cuenta }))}
-                      buscarPlaceholder="Buscar tipo de bien o cuenta…"
+                      buscarPlaceholder={tr('Buscar tipo de bien o cuenta…')}
                     />
                   </Field>
-                  <Field label="Coeficiente anual %">
+                  <Field label={tr('Coeficiente anual %')}>
                     <NumInput className="text-right" value={dec.coeficiente} onValue={(n) => setDec({ ...dec, coeficiente: n })} />
                   </Field>
-                  <Field label="Puesta en funcionamiento">
+                  <Field label={tr('Puesta en funcionamiento')}>
                     <Input type="date" value={dec.fecha_inicio} onChange={(e) => setDec({ ...dec, fecha_inicio: e.target.value })} />
                   </Field>
                   <p className="text-sm text-muted sm:col-span-2">
-                    Valor {eur(form.base)} · cuota anual {eur(round2((form.base * dec.coeficiente) / 100))} · se amortiza en unos{' '}
-                    {dec.coeficiente ? Math.ceil(100 / dec.coeficiente) : '–'} años
+                    {tr('Valor')} {eur(form.base)} {tr('· cuota anual')} {eur(round2((form.base * dec.coeficiente) / 100))} {tr('· se amortiza en unos')}{' '}
+                    {dec.coeficiente ? Math.ceil(100 / dec.coeficiente) : '–'} {tr('años')}
                   </p>
                 </div>
               )}
@@ -484,7 +485,7 @@ export default function ExpenseReview({
                 checked={form.contabilizado}
                 onChange={(e) => set('contabilizado', e.target.checked)}
               />
-              Contabilizado por el asesor
+              {tr('Contabilizado por el asesor')}
             </label>
           )}
         </div>
@@ -502,7 +503,7 @@ function NotaIA({ texto }: { texto: string }) {
       <span className={larga && !abierta ? 'line-clamp-2' : undefined}>{texto}</span>
       {larga && (
         <button type="button" className="mt-0.5 font-medium text-ink underline underline-offset-2" onClick={() => setAbierta(!abierta)}>
-          {abierta ? 'Ver menos' : 'Ver más'}
+          {abierta ? tr('Ver menos') : tr('Ver más')}
         </button>
       )}
     </span>

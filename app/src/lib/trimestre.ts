@@ -8,6 +8,7 @@ import type { Expense, Invoice, Nomina, Profile } from './types.ts'
 import type { Impuesto, Resultado } from './impuestos.ts'
 import { formaPorNif, type Fiscal, type Forma } from './regimenFiscal.ts'
 import { codigoPais } from './paises.ts'
+import { t as tr } from './i18n.ts'
 
 export type FacturaT = Pick<Invoice, 'fecha' | 'estado' | 'base' | 'cuota_iva' | 'cuota_irpf' | 'total' | 'cliente' | 'fecha_cobro'>
 export type GastoT = Pick<
@@ -198,8 +199,8 @@ export function modelosDelTrimestre(d: DatosEmpresa, anio: number, t: Trimestre)
         estado: manual303.length ? 'manual' : 'pendiente',
         ...conResultado(rep - sop, t === 4 ? 'devolver' : 'compensar'),
         desglose: [
-          { texto: `IVA repercutido (${fIva.length} factura${fIva.length === 1 ? '' : 's'})`, importe: rep },
-          { texto: `IVA soportado (${gIva.length} gasto${gIva.length === 1 ? '' : 's'})`, importe: -sop },
+          { texto: tr('IVA repercutido ({length} factura{v2})', { length: fIva.length, v2: fIva.length === 1 ? '' : 's' }), importe: rep },
+          { texto: tr('IVA soportado ({length} gasto{v2})', { length: gIva.length, v2: gIva.length === 1 ? '' : 's' }), importe: -sop },
         ],
         notas,
       }),
@@ -223,13 +224,13 @@ export function modelosDelTrimestre(d: DatosEmpresa, anio: number, t: Trimestre)
       )
       let rendimiento = r2(ingresos - gastosAc - personal)
       const desglose = [
-        { texto: 'Ingresos del año hasta el trimestre', importe: ingresos },
-        { texto: 'Gastos deducibles', importe: -gastosAc },
+        { texto: tr('Ingresos del año hasta el trimestre'), importe: ingresos },
+        { texto: tr('Gastos deducibles'), importe: -gastosAc },
       ]
-      if (personal) desglose.push({ texto: 'Nóminas (bruto + SS empresa)', importe: -personal })
+      if (personal) desglose.push({ texto: tr('Nóminas (bruto + SS empresa)'), importe: -personal })
       if (fiscal.irpf !== 'directa_normal' && rendimiento > 0) {
         const dificil = r2(Math.min(rendimiento * 0.05, 2000))
-        desglose.push({ texto: 'Gastos de difícil justificación (5%, máx. 2.000€)', importe: -dificil })
+        desglose.push({ texto: tr('Gastos de difícil justificación (5%, máx. 2.000€)'), importe: -dificil })
         rendimiento = r2(rendimiento - dificil)
       }
       const pago = r2(Math.max(0, rendimiento) * 0.2)
@@ -241,9 +242,9 @@ export function modelosDelTrimestre(d: DatosEmpresa, anio: number, t: Trimestre)
         anteriores.filter((p) => p.resultado === 'ingresar'),
         (p) => p.importe,
       )
-      desglose.push({ texto: `20% del rendimiento (${fmt(rendimiento)}€)`, importe: pago })
-      desglose.push({ texto: 'Retenciones de sus facturas', importe: -retenciones })
-      if (pagado) desglose.push({ texto: 'Pagos del 130 de trimestres anteriores', importe: -pagado })
+      desglose.push({ texto: tr('20% del rendimiento ({v1}€)', { v1: fmt(rendimiento) }), importe: pago })
+      desglose.push({ texto: tr('Retenciones de sus facturas'), importe: -retenciones })
+      if (pagado) desglose.push({ texto: tr('Pagos del 130 de trimestres anteriores'), importe: -pagado })
       const neto = r2(pago - retenciones - pagado)
       const notas = ['No incluye amortizaciones ni la cuota de autónomos si no está subida como gasto.']
       const faltan = [1, 2, 3].filter((k) => k < t && !anteriores.some((p) => p.periodo === `${k}T`))
@@ -285,8 +286,8 @@ export function modelosDelTrimestre(d: DatosEmpresa, anio: number, t: Trimestre)
       nuevo('111', periodo, {
         ...conResultado(irpfNominas + retProf),
         desglose: [
-          { texto: `IRPF de nóminas (${nT.length})`, importe: irpfNominas },
-          { texto: `Retenciones a profesionales (${profesionales.length})`, importe: retProf },
+          { texto: tr('IRPF de nóminas ({length})', { length: nT.length }), importe: irpfNominas },
+          { texto: tr('Retenciones a profesionales ({length})', { length: profesionales.length }), importe: retProf },
         ],
         notas,
       }),
@@ -318,8 +319,8 @@ export function modelosDelTrimestre(d: DatosEmpresa, anio: number, t: Trimestre)
         importe: r2(suma(ventasUE, (f) => f.base) + suma(comprasUE, (g) => g.base)),
         resultado: 'informativa',
         desglose: [
-          { texto: `Entregas y servicios a la UE (${ventasUE.length})`, importe: suma(ventasUE, (f) => f.base) },
-          { texto: `Adquisiciones a la UE (${comprasUE.length})`, importe: suma(comprasUE, (g) => g.base) },
+          { texto: tr('Entregas y servicios a la UE ({length})', { length: ventasUE.length }), importe: suma(ventasUE, (f) => f.base) },
+          { texto: tr('Adquisiciones a la UE ({length})', { length: comprasUE.length }), importe: suma(comprasUE, (g) => g.base) },
         ],
         notas,
       }),
@@ -351,16 +352,16 @@ export function modelosDelTrimestre(d: DatosEmpresa, anio: number, t: Trimestre)
           importe: r2(rep - sop),
           resultado: 'informativa',
           desglose: [
-            { texto: 'IVA repercutido del año', importe: rep },
-            { texto: 'IVA soportado del año', importe: -sop },
+            { texto: tr('IVA repercutido del año'), importe: rep },
+            { texto: tr('IVA soportado del año'), importe: -sop },
           ],
         }),
       )
     }
     const irpfAnual = suma(nominas, (n) => n.irpf) + suma(gA.filter((g) => Number(g.cuota_irpf) > 0 && g.categoria !== 'alquiler'), (g) => g.cuota_irpf)
-    if (irpfAnual > 0) modelos.push(nuevo('190', '0A', { importe: r2(irpfAnual), resultado: 'informativa', desglose: [{ texto: 'Retenciones del año (111)', importe: r2(irpfAnual) }] }))
+    if (irpfAnual > 0) modelos.push(nuevo('190', '0A', { importe: r2(irpfAnual), resultado: 'informativa', desglose: [{ texto: tr('Retenciones del año (111)'), importe: r2(irpfAnual) }] }))
     const alqAnual = suma(gA.filter((g) => g.categoria === 'alquiler' && Number(g.cuota_irpf) > 0), (g) => g.cuota_irpf)
-    if (alqAnual > 0) modelos.push(nuevo('180', '0A', { importe: alqAnual, resultado: 'informativa', desglose: [{ texto: 'Retenciones de alquileres del año (115)', importe: alqAnual }] }))
+    if (alqAnual > 0) modelos.push(nuevo('180', '0A', { importe: alqAnual, resultado: 'informativa', desglose: [{ texto: tr('Retenciones de alquileres del año (115)'), importe: alqAnual }] }))
 
     // 347: terceros españoles por encima de 3.005,06€ en el año (total con IVA), sin operaciones con retención ni de la UE
     const terceros = new Map<string, { nombre: string; total: number; tipo: 'cliente' | 'proveedor' }>()

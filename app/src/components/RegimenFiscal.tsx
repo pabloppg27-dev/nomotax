@@ -14,6 +14,7 @@ import {
   type TipoIs,
 } from '../lib/regimenFiscal'
 import { Button, Field, Modal, Select, cx, notify } from './ui'
+import { t } from '../lib/i18n'
 
 type PerfilFiscal = Pick<Profile, 'id' | 'nombre' | 'email' | 'nif' | 'fiscal'>
 
@@ -54,9 +55,9 @@ export function EditorFiscal({ perfil, onClose, onGuardado }: { perfil: PerfilFi
     setGuardando(false)
     if (error) {
       const msg = await errorMessage(error)
-      return notify(/fiscal/.test(msg) ? 'Falta ejecutar supabase/panel-asesor.sql en Supabase' : msg, 'error')
+      return notify(/fiscal/.test(msg) ? t('Falta ejecutar supabase/panel-asesor.sql en Supabase') : msg, 'error')
     }
-    notify('Régimen fiscal guardado')
+    notify(t('Régimen fiscal guardado'))
     await onGuardado()
     onClose()
   }
@@ -75,20 +76,20 @@ export function EditorFiscal({ perfil, onClose, onGuardado }: { perfil: PerfilFi
     <Modal
       open={Boolean(perfil)}
       onClose={onClose}
-      title={`Régimen fiscal${perfil?.nombre ? ` · ${perfil.nombre}` : ''}`}
+      title={t('Régimen fiscal{v1}', { v1: perfil?.nombre ? ` · ${perfil.nombre}` : '' })}
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
-            Cancelar
+            {t('Cancelar')}
           </Button>
           <Button onClick={guardar} loading={guardando}>
-            Guardar
+            {t('Guardar')}
           </Button>
         </>
       }
     >
       <div className="space-y-5">
-        <Field label="Forma">
+        <Field label={t('Forma')}>
           <Select value={f.forma ?? 'autonomo'} onChange={(e) => cambiar({ forma: e.target.value as Forma })}>
             {Object.entries(FORMAS).map(([id, nombre]) => (
               <option key={id} value={id}>
@@ -119,7 +120,7 @@ export function EditorFiscal({ perfil, onClose, onGuardado }: { perfil: PerfilFi
         )}
 
         {f.forma === 'sociedad' && (
-          <Field label="Impuesto de Sociedades">
+          <Field label={t('Impuesto de Sociedades')}>
             <Select value={f.is ?? 'general'} onChange={(e) => cambiar({ is: e.target.value as TipoIs })}>
               {Object.entries(TIPOS_IS).map(([id, nombre]) => (
                 <option key={id} value={id}>
@@ -131,15 +132,15 @@ export function EditorFiscal({ perfil, onClose, onGuardado }: { perfil: PerfilFi
         )}
 
         <div>
-          <p className="mb-1 text-[13px] font-medium text-ink/80">IVA: regímenes especiales</p>
-          <p className="mb-2 text-xs text-muted">Sin marcar ninguno, va por el régimen general.</p>
+          <p className="mb-1 text-[13px] font-medium text-ink/80">{t('IVA: regímenes especiales')}</p>
+          <p className="mb-2 text-xs text-muted">{t('Sin marcar ninguno, va por el régimen general.')}</p>
           <div className="grid gap-2 sm:grid-cols-2">
             {REGIMENES_IVA.map((r) => casilla(Boolean(f.iva?.includes(r.id)), (v) => conIva(r.id, v), r.nombre, r.detalle))}
           </div>
         </div>
 
         <div>
-          <p className="mb-2 text-[13px] font-medium text-ink/80">Registros</p>
+          <p className="mb-2 text-[13px] font-medium text-ink/80">{t('Registros')}</p>
           <div className="grid gap-2 sm:grid-cols-3">
             {casilla(Boolean(f.roi), (v) => cambiar({ roi: v }), 'ROI', 'Operador intracomunitario')}
             {casilla(Boolean(f.redeme), (v) => cambiar({ redeme: v }), 'REDEME', 'Devolución mensual de IVA')}
@@ -148,8 +149,7 @@ export function EditorFiscal({ perfil, onClose, onGuardado }: { perfil: PerfilFi
         </div>
 
         <p className="rounded-xl bg-paper px-3 py-2.5 text-sm text-muted">
-          De momento queda anotado en su ficha. Los cálculos propios de módulos, recargo de equivalencia, REBU y demás se irán añadiendo, y el apartado Trimestre lo usará para decir
-          qué modelos le tocan.
+          {t('De momento queda anotado en su ficha. Los cálculos propios de módulos, recargo de equivalencia, REBU y demás se irán añadiendo, y el apartado Trimestre lo usará para decir qué modelos le tocan.')}
         </p>
       </div>
     </Modal>

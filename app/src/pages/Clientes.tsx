@@ -6,6 +6,7 @@ import { eur } from '../lib/format'
 import type { Contact } from '../lib/types'
 import ContactForm from '../components/ContactForm'
 import { Button, Card, Empty, Input, Loading, PageHeader, confirmar, notify } from '../components/ui'
+import { t } from '../lib/i18n'
 
 export default function Clientes() {
   const { ownerId, soloDe } = useAuth()
@@ -57,15 +58,15 @@ export default function Clientes() {
 
   const borrar = async (c: Contact) => {
     const ok = await confirmar({
-      titulo: 'Eliminar cliente',
-      texto: `¿Eliminar a ${c.nombre}? Las facturas y presupuestos que ya tiene se conservan.`,
-      accion: 'Eliminar',
+      titulo: t('Eliminar cliente'),
+      texto: t('¿Eliminar a {nombre}? Las facturas y presupuestos que ya tiene se conservan.', { nombre: c.nombre }),
+      accion: t('Eliminar'),
       peligro: true,
     })
     if (!ok) return
     const { error } = await supabase.from('contacts').delete().eq('id', c.id)
     if (error) return notify(await errorMessage(error), 'error')
-    notify('Cliente eliminado')
+    notify(t('Cliente eliminado'))
     cargar()
   }
 
@@ -74,8 +75,8 @@ export default function Clientes() {
   return (
     <>
       <PageHeader
-        title="Clientes"
-        subtitle="Tu agenda de clientes para hacer presupuestos y facturas."
+        title={t('Clientes')}
+        subtitle={t('Tu agenda de clientes para hacer presupuestos y facturas.')}
         actions={
           <Button
             icon={<Plus className="size-4" />}
@@ -84,7 +85,7 @@ export default function Clientes() {
               setAbierto(true)
             }}
           >
-            Nuevo cliente
+            {t('Nuevo cliente')}
           </Button>
         }
       />
@@ -95,11 +96,11 @@ export default function Clientes() {
         <Card>
           <Empty
             icon={<Users className="size-5" />}
-            title="Todavía no tienes clientes"
-            text="Añade a tus clientes una vez y los tendrás a mano cada vez que factures."
+            title={t('Todavía no tienes clientes')}
+            text={t('Añade a tus clientes una vez y los tendrás a mano cada vez que factures.')}
             action={
               <Button icon={<Plus className="size-4" />} onClick={() => setAbierto(true)}>
-                Añadir el primero
+                {t('Añadir el primero')}
               </Button>
             }
           />
@@ -108,7 +109,7 @@ export default function Clientes() {
         <>
           <div className="relative mb-4 max-w-sm">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
-            <Input placeholder="Buscar por nombre, NIF o ciudad" value={q} onChange={(e) => setQ(e.target.value)} className="pl-9" />
+            <Input placeholder={t('Buscar por nombre, NIF o ciudad')} value={q} onChange={(e) => setQ(e.target.value)} className="pl-9" />
           </div>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {lista.map((c) => (
@@ -116,7 +117,7 @@ export default function Clientes() {
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="truncate font-medium">{c.nombre}</p>
-                    <p className="text-sm text-muted">{c.nif || 'Sin NIF'}</p>
+                    <p className="text-sm text-muted">{c.nif || t('Sin NIF')}</p>
                   </div>
                   <div className="flex shrink-0">
                     <button
@@ -125,14 +126,14 @@ export default function Clientes() {
                         setEditando(c)
                         setAbierto(true)
                       }}
-                      aria-label="Editar"
+                      aria-label={t('Editar')}
                     >
                       <Pencil className="size-4" />
                     </button>
                     <button
                       className="rounded-full p-1.5 text-muted hover:bg-rojo/10 hover:text-rojo"
                       onClick={() => borrar(c)}
-                      aria-label="Eliminar"
+                      aria-label={t('Eliminar')}
                     >
                       <Trash2 className="size-4" />
                     </button>
@@ -154,13 +155,13 @@ export default function Clientes() {
                   {c.ciudad && <p className="text-muted">{[c.ciudad, c.pais !== 'España' ? c.pais : null].filter(Boolean).join(', ')}</p>}
                 </div>
                 <div className="mt-auto flex items-baseline justify-between border-t border-line pt-3 text-sm">
-                  <span className="text-muted">Facturado este año</span>
+                  <span className="text-muted">{t('Facturado este año')}</span>
                   <span className="num font-medium">{eur(facturado[c.id] ?? 0)}</span>
                 </div>
               </Card>
             ))}
           </div>
-          {lista.length === 0 && <p className="py-10 text-center text-sm text-muted">Ningún cliente coincide con «{q}».</p>}
+          {lista.length === 0 && <p className="py-10 text-center text-sm text-muted">{t('Ningún cliente coincide con «')}{q}».</p>}
         </>
       )}
 

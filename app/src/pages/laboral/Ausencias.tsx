@@ -11,6 +11,7 @@ import type { Trabajador } from '../../lib/types'
 import { AvisoCalendario, FilaAusencia, ModalAusencia, TONO_TIPO, hoyIso, useCalendario } from '../../components/Ausencias'
 import { Button, Card, Empty, Field, Input, Loading, cx, notify } from '../../components/ui'
 import LaboralTabs from './LaboralTabs'
+import { localeApp, t as tx } from '../../lib/i18n'
 
 const SEMANA = ['L', 'M', 'X', 'J', 'V', 'S', 'D']
 const iniciales = (n: string) =>
@@ -89,19 +90,19 @@ export default function Ausencias() {
   return (
     <>
       <LaboralTabs
-        subtitle="Vacaciones, permisos y bajas del equipo. Lo que se aprueba aquí no cuenta como «sin fichar» en el informe de los lunes."
+        subtitle={tx('Vacaciones, permisos y bajas del equipo. Lo que se aprueba aquí no cuenta como «sin fichar» en el informe de los lunes.')}
         actions={
           <Button icon={<Plus className="size-4" />} onClick={() => setApuntar(true)} disabled={trabajadores.length === 0}>
-            Apuntar ausencia
+            {tx('Apuntar ausencia')}
           </Button>
         }
       />
 
       {demo && (
         <p className="mb-4 rounded-xl bg-lima/40 px-4 py-3 text-sm">
-          Modo demo: datos de ejemplo, no se guarda nada.{' '}
+          {tx('Modo demo: datos de ejemplo, no se guarda nada.')}{' '}
           <Link to="/mi-espacio/ausencias?demo" className="font-medium underline">
-            Ver la pantalla del trabajador
+            {tx('Ver la pantalla del trabajador')}
           </Link>
         </p>
       )}
@@ -110,7 +111,7 @@ export default function Ausencias() {
       {pendientes.length > 0 && (
         <Card className="mb-4 divide-y divide-line">
           <h2 className="flex items-center gap-2 px-4 py-3 font-semibold sm:px-5">
-            <AlertTriangle className="size-4 text-ambar" /> Por aprobar ({pendientes.length})
+            <AlertTriangle className="size-4 text-ambar" /> {tx('Por aprobar (')}{pendientes.length})
           </h2>
           {pendientes.map((a) => (
             <FilaAusencia key={a.id} a={a} nombre={nombre(a.trabajador_id)} admin festivos={cal.festivos} onCambio={cargar} />
@@ -123,13 +124,13 @@ export default function Ausencias() {
           {/* Calendario del mes */}
           <Card className="p-4 sm:p-5">
             <div className="mb-3 flex items-center justify-between gap-2">
-              <button onClick={() => moverMes(-1)} className="grid size-10 place-items-center rounded-full hover:bg-ink/5" aria-label="Mes anterior">
+              <button onClick={() => moverMes(-1)} className="grid size-10 place-items-center rounded-full hover:bg-ink/5" aria-label={tx('Mes anterior')}>
                 <ChevronLeft className="size-5" />
               </button>
               <h2 className="font-semibold capitalize">
                 {MESES[Number(mes.slice(5)) - 1]} {anio}
               </h2>
-              <button onClick={() => moverMes(1)} className="grid size-10 place-items-center rounded-full hover:bg-ink/5" aria-label="Mes siguiente">
+              <button onClick={() => moverMes(1)} className="grid size-10 place-items-center rounded-full hover:bg-ink/5" aria-label={tx('Mes siguiente')}>
                 <ChevronRight className="size-5" />
               </button>
             </div>
@@ -178,26 +179,26 @@ export default function Ausencias() {
               })}
             </div>
             <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
-              <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-lima" /> Vacaciones</span>
-              <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-[#c9d6f7]" /> Permiso</span>
-              <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-rojo/30" /> Baja</span>
-              <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-lima/30 ring-1 ring-line" /> Festivo</span>
-              <span>Transparente: por aprobar</span>
+              <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-lima" /> {tx('Vacaciones')}</span>
+              <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-[#c9d6f7]" /> {tx('Permiso')}</span>
+              <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-rojo/30" /> {tx('Baja')}</span>
+              <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-lima/30 ring-1 ring-line" /> {tx('Festivo')}</span>
+              <span>{tx('Transparente: por aprobar')}</span>
             </div>
             {diaSel && (
               <div className="mt-3 rounded-xl bg-paper px-4 py-3 text-sm">
                 <p className="font-medium">
-                  {new Date(diaSel + 'T12:00:00').toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}
+                  {new Date(diaSel + 'T12:00:00').toLocaleDateString(localeApp(), { weekday: 'long', day: 'numeric', month: 'long' })}
                   {cal.festivos.get(diaSel) ? ` · ${cal.festivos.get(diaSel)}` : ''}
                 </p>
                 {verDia.length === 0 ? (
-                  <p className="text-muted">Todo el equipo trabaja.</p>
+                  <p className="text-muted">{tx('Todo el equipo trabaja.')}</p>
                 ) : (
                   <ul className="mt-1 space-y-0.5">
                     {verDia.map(({ t, a }) => (
                       <li key={t.id}>
                         {t.nombre}: {a.tipo === 'vacaciones' ? 'vacaciones' : a.tipo === 'permiso' ? 'permiso' : 'baja'}
-                        {a.estado === 'pendiente' ? ' (por aprobar)' : ''}
+                        {a.estado === 'pendiente' ? tx(' (por aprobar)') : ''}
                       </li>
                     ))}
                   </ul>
@@ -208,10 +209,10 @@ export default function Ausencias() {
 
           <Card className="divide-y divide-line">
             <h2 className="px-4 py-3 font-semibold sm:px-5">
-              Ausencias de {MESES[Number(mes.slice(5)) - 1]}
+              {tx('Ausencias de')} {MESES[Number(mes.slice(5)) - 1]}
             </h2>
             {delMes.length === 0 ? (
-              <Empty icon={<Umbrella className="size-5" />} title="Nadie falta este mes" text="Las vacaciones, permisos y bajas aprobadas o por aprobar salen aquí." />
+              <Empty icon={<Umbrella className="size-5" />} title={tx('Nadie falta este mes')} text={tx('Las vacaciones, permisos y bajas aprobadas o por aprobar salen aquí.')} />
             ) : (
               delMes.map((a) => <FilaAusencia key={a.id} a={a} nombre={nombre(a.trabajador_id)} admin festivos={cal.festivos} onCambio={cargar} />)
             )}
@@ -221,18 +222,18 @@ export default function Ausencias() {
         <div className="space-y-4">
           {/* Saldo de vacaciones de cada uno */}
           <Card className="p-5 sm:p-6">
-            <h2 className="font-semibold">Vacaciones {anio}</h2>
-            <p className="mt-0.5 text-sm text-muted">Días laborables: los del contrato (proporcionales si entró este año).</p>
+            <h2 className="font-semibold">{tx('Vacaciones')} {anio}</h2>
+            <p className="mt-0.5 text-sm text-muted">{tx('Días laborables: los del contrato (proporcionales si entró este año).')}</p>
             {trabajadores.length === 0 ? (
-              <p className="mt-3 text-sm text-muted">No hay trabajadores de alta.</p>
+              <p className="mt-3 text-sm text-muted">{tx('No hay trabajadores de alta.')}</p>
             ) : (
               <table className="num mt-3 w-full text-sm">
                 <thead>
                   <tr className="text-left text-xs text-muted">
-                    <th className="pb-1 font-medium">Persona</th>
-                    <th className="pb-1 text-right font-medium">Tiene</th>
-                    <th className="pb-1 text-right font-medium">Usados</th>
-                    <th className="pb-1 text-right font-medium">Quedan</th>
+                    <th className="pb-1 font-medium">{tx('Persona')}</th>
+                    <th className="pb-1 text-right font-medium">{tx('Tiene')}</th>
+                    <th className="pb-1 text-right font-medium">{tx('Usados')}</th>
+                    <th className="pb-1 text-right font-medium">{tx('Quedan')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line">
@@ -242,7 +243,7 @@ export default function Ausencias() {
                       <tr key={t.id}>
                         <td className="py-2 pr-2">
                           <span className="block truncate">{t.nombre}</span>
-                          {s.sinDato && <span className="text-xs text-ambar">Sin días en la ficha: mínimo legal</span>}
+                          {s.sinDato && <span className="text-xs text-ambar">{tx('Sin días en la ficha: mínimo legal')}</span>}
                         </td>
                         <td className="py-2 text-right">{s.derecho}</td>
                         <td className="py-2 text-right">
@@ -292,10 +293,10 @@ function Festivos({ ownerId, anio, cal }: { ownerId: string; anio: number; cal: 
   const [verTodos, setVerTodos] = useState(false)
   const locales = cal.locales.filter((f) => f.fecha.startsWith(String(anio)))
   const oficiales = [...cal.festivos.entries()].filter(([f]) => f.startsWith(String(anio)) && !locales.some((l) => l.fecha === f)).sort(([a], [b]) => a.localeCompare(b))
-  const fmt = (f: string) => new Date(f + 'T12:00:00').toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' })
+  const fmt = (f: string) => new Date(f + 'T12:00:00').toLocaleDateString(localeApp(), { weekday: 'short', day: 'numeric', month: 'short' })
 
   const poner = async () => {
-    if (!fecha || !nombre.trim()) return notify('Pon la fecha y el nombre del festivo', 'error')
+    if (!fecha || !nombre.trim()) return notify(tx('Pon la fecha y el nombre del festivo'), 'error')
     setGuardando(true)
     try {
       await ponerFestivoLocal(ownerId, fecha, nombre)
@@ -303,7 +304,7 @@ function Festivos({ ownerId, anio, cal }: { ownerId: string; anio: number; cal: 
       setNombre('')
       cal.recargar()
     } catch (e) {
-      notify(e instanceof Error ? e.message : 'No se ha podido guardar', 'error')
+      notify(e instanceof Error ? e.message : tx('No se ha podido guardar'), 'error')
     } finally {
       setGuardando(false)
     }
@@ -312,15 +313,15 @@ function Festivos({ ownerId, anio, cal }: { ownerId: string; anio: number; cal: 
   return (
     <Card className="p-5 sm:p-6">
       <h2 className="flex items-center gap-2 font-semibold">
-        <CalendarDays className="size-4" /> Festivos {anio}
+        <CalendarDays className="size-4" /> {tx('Festivos')} {anio}
       </h2>
       <p className="mt-0.5 text-sm text-muted">
-        {cal.comunidad ? `Nacionales y de ${cal.comunidad} (BOE)` : 'Nacionales (BOE)'}, más los 2 locales de vuestro municipio, que los pones tú.
+        {cal.comunidad ? tx('Nacionales y de {comunidad} (BOE)', { comunidad: cal.comunidad }) : tx('Nacionales (BOE)')}{tx(', más los 2 locales de vuestro municipio, que los pones tú.')}
       </p>
 
-      <h3 className="mt-4 text-xs font-medium tracking-wide text-muted uppercase">Locales de la empresa</h3>
+      <h3 className="mt-4 text-xs font-medium tracking-wide text-muted uppercase">{tx('Locales de la empresa')}</h3>
       {locales.length === 0 ? (
-        <p className="mt-1 text-sm text-ambar">Aún no hay festivos locales de {anio}: añade los 2 de vuestro ayuntamiento.</p>
+        <p className="mt-1 text-sm text-ambar">{tx('Aún no hay festivos locales de')} {anio}{tx(': añade los 2 de vuestro ayuntamiento.')}</p>
       ) : (
         <ul className="mt-1 divide-y divide-line text-sm">
           {locales.map((f) => (
@@ -336,7 +337,7 @@ function Festivos({ ownerId, anio, cal }: { ownerId: string; anio: number; cal: 
                         .catch((e) => notify(e.message, 'error'))
                     }
                     className="grid size-8 place-items-center rounded-full text-muted hover:bg-ink/5 hover:text-rojo"
-                    aria-label={`Quitar ${f.nombre}`}
+                    aria-label={tx('Quitar {nombre}', { nombre: f.nombre })}
                   >
                     <Trash2 className="size-4" />
                   </button>
@@ -347,18 +348,18 @@ function Festivos({ ownerId, anio, cal }: { ownerId: string; anio: number; cal: 
         </ul>
       )}
       <div className="mt-2 grid grid-cols-[auto_1fr] gap-2 sm:grid-cols-[auto_1fr_auto]">
-        <Field label="Día">
+        <Field label={tx('Día')}>
           <Input type="date" className="!w-[9.5rem]" value={fecha} onChange={(e) => setFecha(e.target.value)} />
         </Field>
-        <Field label="Nombre">
-          <Input value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Fiesta mayor" />
+        <Field label={tx('Nombre')}>
+          <Input value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder={tx('Fiesta mayor')} />
         </Field>
         <Button className="col-span-2 self-end sm:col-span-1" variant="secondary" loading={guardando} onClick={poner}>
-          Añadir
+          {tx('Añadir')}
         </Button>
       </div>
 
-      <h3 className="mt-5 text-xs font-medium tracking-wide text-muted uppercase">Oficiales</h3>
+      <h3 className="mt-5 text-xs font-medium tracking-wide text-muted uppercase">{tx('Oficiales')}</h3>
       <ul className="mt-1 divide-y divide-line text-sm">
         {(verTodos ? oficiales : oficiales.filter(([f]) => f >= hoyIso()).slice(0, 4)).map(([f, n]) => (
           <li key={f} className="flex justify-between gap-3 py-1.5">
@@ -369,7 +370,7 @@ function Festivos({ ownerId, anio, cal }: { ownerId: string; anio: number; cal: 
       </ul>
       {oficiales.length > 4 && (
         <button onClick={() => setVerTodos((v) => !v)} className="mt-1 text-sm font-medium underline">
-          {verTodos ? 'Ver solo los próximos' : `Ver los ${oficiales.length} del año`}
+          {verTodos ? tx('Ver solo los próximos') : tx('Ver los {length} del año', { length: oficiales.length })}
         </button>
       )}
     </Card>

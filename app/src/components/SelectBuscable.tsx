@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { Check, Search } from 'lucide-react'
 import { cx } from './ui'
+import { t } from '../lib/i18n'
 
 export type OpcionBuscable = {
   value: string
@@ -30,7 +31,7 @@ export default function SelectBuscable({
   destacadas,
   placeholder = '—',
   buscarPlaceholder = 'Buscar…',
-  sinResultados = 'No hay resultados',
+  sinResultados = t('No hay resultados'),
   disabled,
   className,
   'aria-label': ariaLabel,

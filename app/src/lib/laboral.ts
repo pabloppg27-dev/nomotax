@@ -1,13 +1,14 @@
 import { hoyISO } from './format'
 import type { CategoriaConvenio, EstadoTrabajador, PerfilLaboral, TipoDocTrabajador } from './types'
+import { t } from './i18n.ts'
 
 export const TIPOS_CONTRATO = [
-  { id: 'indefinido', nombre: 'Indefinido' },
-  { id: 'fijo_discontinuo', nombre: 'Fijo discontinuo' },
-  { id: 'temporal_produccion', nombre: 'Temporal por circunstancias de la producción' },
-  { id: 'temporal_sustitucion', nombre: 'Temporal por sustitución' },
-  { id: 'formativo_alternancia', nombre: 'Formativo en alternancia' },
-  { id: 'formativo_practica', nombre: 'Formativo para la práctica profesional' },
+  { id: 'indefinido', nombre: t('Indefinido') },
+  { id: 'fijo_discontinuo', nombre: t('Fijo discontinuo') },
+  { id: 'temporal_produccion', nombre: t('Temporal por circunstancias de la producción') },
+  { id: 'temporal_sustitucion', nombre: t('Temporal por sustitución') },
+  { id: 'formativo_alternancia', nombre: t('Formativo en alternancia') },
+  { id: 'formativo_practica', nombre: t('Formativo para la práctica profesional') },
 ]
 
 export const nombreContrato = (id: string) => TIPOS_CONTRATO.find((t) => t.id === id)?.nombre ?? id
@@ -26,22 +27,22 @@ export const NIVELES_ESTUDIOS = [
 ]
 
 export const ESTADOS_TRABAJADOR: Record<EstadoTrabajador, { label: string; tono: 'gris' | 'lima' | 'verde' | 'ambar' | 'rojo' | 'negro' }> = {
-  solicitada: { label: 'Alta solicitada', tono: 'lima' },
-  en_tramite: { label: 'En trámite', tono: 'ambar' },
-  alta: { label: 'De alta', tono: 'verde' },
-  baja: { label: 'De baja', tono: 'gris' },
+  solicitada: { label: t('Alta solicitada'), tono: 'lima' },
+  en_tramite: { label: t('En trámite'), tono: 'ambar' },
+  alta: { label: t('De alta'), tono: 'verde' },
+  baja: { label: t('De baja'), tono: 'gris' },
 }
 
 export const TIPOS_DOC: { id: TipoDocTrabajador; nombre: string }[] = [
   { id: 'dni', nombre: 'DNI / NIE' },
-  { id: 'contrato', nombre: 'Contrato' },
-  { id: 'alta_ss', nombre: 'Alta en la Seguridad Social' },
-  { id: 'teletrabajo', nombre: 'Acuerdo de teletrabajo' },
-  { id: 'modelo_145', nombre: 'Modelo 145' },
-  { id: 'certificado_retenciones', nombre: 'Certificado de retenciones (IRPF)' },
-  { id: 'otro', nombre: 'Otro' },
+  { id: 'contrato', nombre: t('Contrato') },
+  { id: 'alta_ss', nombre: t('Alta en la Seguridad Social') },
+  { id: 'teletrabajo', nombre: t('Acuerdo de teletrabajo') },
+  { id: 'modelo_145', nombre: t('Modelo 145') },
+  { id: 'certificado_retenciones', nombre: t('Certificado de retenciones (IRPF)') },
+  { id: 'otro', nombre: t('Otro') },
 ]
-export const nombreDoc = (id: string, anio?: number | null) => `${TIPOS_DOC.find((t) => t.id === id)?.nombre ?? 'Documento'}${anio ? ` ${anio}` : ''}`
+export const nombreDoc = (id: string, anio?: number | null) => `${TIPOS_DOC.find((t) => t.id === id)?.nombre ?? t('Documento')}${anio ? ` ${anio}` : ''}`
 
 export const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
 
@@ -125,11 +126,11 @@ export function textoPrueba(inicio: string, meses: number | null | undefined): s
   if (!meses) return null
   const fin = finPrueba(inicio, meses)
   const [a, m, d] = fin.split('-')
-  return fin <= new Date().toISOString().slice(0, 10) ? 'Superado' : `${meses} meses · hasta el ${d}/${m}/${a}`
+  return fin <= new Date().toISOString().slice(0, 10) ? t('Superado') : t('{meses} meses · hasta el {d}/{m}/{a}', { meses, d, m, a })
 }
 
 /** «25 días laborables (24 + 1 por cumpleaños)» */
 export function textoVacaciones(dias: number | null | undefined, nota?: string | null): string | null {
   if (!dias) return null
-  return `${dias} días laborables al año${nota ? ` (${nota})` : ''}`
+  return t('{dias} días laborables al año', { dias }) + (nota ? ` (${nota})` : '')
 }

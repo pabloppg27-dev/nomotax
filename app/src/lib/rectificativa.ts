@@ -3,6 +3,7 @@ import { hoyISO } from './format'
 import { calcularTotales } from './totals'
 import type { Invoice, Profile } from './types'
 import { confirmar, notify } from '../components/ui'
+import { t as tr } from './i18n.ts'
 
 /**
  * Un clic: borrador de rectificativa que anula la factura entera (importes en negativo).
@@ -11,12 +12,12 @@ import { confirmar, notify } from '../components/ui'
  */
 export async function crearBorradorRectificativa(factura: Invoice, owner: Profile, yaRectificaciones = 0): Promise<string | null> {
   const ok = await confirmar({
-    titulo: 'Crear factura rectificativa',
+    titulo: tr('Crear factura rectificativa'),
     texto:
       `Se creará un borrador en la serie ${owner.serie_rectificativa || 'R'} que anula la factura ${factura.numero} (los mismos conceptos en negativo). ` +
       'Si solo hay que corregir una parte, deja en el borrador únicamente la diferencia antes de emitirla.' +
-      (yaRectificaciones ? ` Ojo: esta factura ya tiene ${yaRectificaciones} rectificativa${yaRectificaciones > 1 ? 's' : ''}.` : ''),
-    accion: 'Crear rectificativa',
+      (yaRectificaciones ? tr(' Ojo: esta factura ya tiene {yaRectificaciones} rectificativa{v2}.', { yaRectificaciones, v2: yaRectificaciones > 1 ? 's' : '' }) : ''),
+    accion: tr('Crear rectificativa'),
   })
   if (!ok) return null
   const negativas = (factura.lineas ?? []).map((l) => ({ ...l, precio: -Number(l.precio) }))
@@ -49,6 +50,6 @@ export async function crearBorradorRectificativa(factura: Invoice, owner: Profil
     notify(await errorMessage(error), 'error')
     return null
   }
-  notify('Borrador de rectificativa creado: revisa el motivo y emítela')
+  notify(tr('Borrador de rectificativa creado: revisa el motivo y emítela'))
   return data.id as string
 }

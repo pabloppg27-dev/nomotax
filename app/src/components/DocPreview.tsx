@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { ExternalLink, FileText } from 'lucide-react'
 import { signedUrl } from '../lib/supabase'
 import { Spinner } from './ui'
+import { t } from '../lib/i18n'
 
 /** Muestra el PDF o la foto original guardada en el almacenamiento */
 export default function DocPreview({ path }: { path: string | null }) {
@@ -28,7 +29,7 @@ export default function DocPreview({ path }: { path: string | null }) {
   }, [path])
 
   if (!path) {
-    return <div className="grid h-full min-h-48 place-items-center rounded-xl bg-paper text-sm text-muted">Sin documento adjunto</div>
+    return <div className="grid h-full min-h-48 place-items-center rounded-xl bg-paper text-sm text-muted">{t('Sin documento adjunto')}</div>
   }
   if (cargando || !url) {
     return (
@@ -47,8 +48,8 @@ export default function DocPreview({ path }: { path: string | null }) {
           <FileText className="size-5" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block font-medium">Ver la factura</span>
-          <span className="block text-sm text-muted">PDF · se abre a pantalla completa</span>
+          <span className="block font-medium">{t('Ver la factura')}</span>
+          <span className="block text-sm text-muted">{t('PDF · se abre a pantalla completa')}</span>
         </span>
         <ExternalLink className="size-4 text-muted" />
       </a>
@@ -58,9 +59,9 @@ export default function DocPreview({ path }: { path: string | null }) {
     <div className="flex h-full flex-col">
       <div className="min-h-64 flex-1 overflow-hidden rounded-xl border border-line bg-paper">
         {esPdf ? (
-          <iframe src={url} title="Documento" className="h-full min-h-[420px] w-full" />
+          <iframe src={url} title={t('Documento')} className="h-full min-h-[420px] w-full" />
         ) : (
-          <img src={url} alt="Documento" className="h-full max-h-[45vh] w-full object-contain md:max-h-[70vh]" />
+          <img src={url} alt={t('Documento')} className="h-full max-h-[45vh] w-full object-contain md:max-h-[70vh]" />
         )}
       </div>
       <a
@@ -69,7 +70,7 @@ export default function DocPreview({ path }: { path: string | null }) {
         rel="noreferrer"
         className="mt-2 inline-flex items-center gap-1 self-start text-sm text-muted hover:text-ink"
       >
-        <ExternalLink className="size-3.5" /> Abrir en otra pestaña
+        <ExternalLink className="size-3.5" /> {t('Abrir en otra pestaña')}
       </a>
     </div>
   )

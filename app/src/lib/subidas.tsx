@@ -12,6 +12,7 @@ import { columnasDivisa } from './divisas'
 import { importesDe, leerFactura, prepararArchivo, subirDocumento } from './upload'
 import { nuevoId } from './id'
 import { lineasVentaExterna, vincularLineasCompra } from './productos'
+import { t as tr } from './i18n.ts'
 
 /** gasto = Gastos · ticket = ticket de un empleado (Mi espacio) · factura = factura emitida con otro programa */
 export type TipoSubida = 'gasto' | 'ticket' | 'factura'
@@ -68,7 +69,7 @@ async function procesarGasto(ownerId: string, file: File, avisar: Avisar) {
     if (e2) throw new Error(await errorMessage(e2))
     avisar({ estado: 'hecho' })
   } catch (e) {
-    avisar({ estado: 'error', error: `Guardado, pero no se ha podido leer: ${(e as Error).message}` })
+    avisar({ estado: 'error', error: tr('Guardado, pero no se ha podido leer: {message}', { message: (e as Error).message }) })
   }
 }
 
@@ -93,13 +94,13 @@ async function procesarFactura(ownerId: string, file: File, avisar: Avisar) {
       total: imp.total,
       // Con productos del inventario, las líneas (si cuadran con la base) para que resten stock
       lineas: (await lineasVentaExterna(ownerId, ocr.lineas, imp.base, imp.iva_pct).catch(() => null)) ?? [
-        { concepto: ocr.concepto || 'Según factura', cantidad: 1, precio: imp.base, iva: imp.iva_pct ?? 0 },
+        { concepto: ocr.concepto || tr('Según factura'), cantidad: 1, precio: imp.base, iva: imp.iva_pct ?? 0 },
       ],
       ...columnasDivisa(ocr),
       ocr,
     }
   } catch (e) {
-    fallo = `Guardada, pero no se ha podido leer: ${(e as Error).message}`
+    fallo = tr('Guardada, pero no se ha podido leer: {message}', { message: (e as Error).message })
   }
   const { data, error } = await supabase
     .from('invoices')

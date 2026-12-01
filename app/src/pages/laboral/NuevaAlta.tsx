@@ -21,6 +21,7 @@ import NumInput from '../../components/NumInput'
 import { InputDireccion } from '../../components/CamposDireccion'
 import { direccionEnLinea } from '../../lib/direcciones'
 import { Button, Card, Field, Input, Loading, Select, Textarea, cx, notify } from '../../components/ui'
+import { t as tx } from '../../lib/i18n'
 
 type Form = {
   nombre: string
@@ -104,7 +105,7 @@ export default function NuevaAlta() {
       const tr = t.data as Trabajador | null
       if (tr) {
         if (tr.estado !== 'solicitada') {
-          notify('Esta alta ya está en trámite: pide los cambios a tu asesor', 'error')
+          notify(tx('Esta alta ya está en trámite: pide los cambios a tu asesor'), 'error')
           navigate(`/laboral/trabajadores/${tr.id}`, { replace: true })
           return
         }
@@ -159,17 +160,17 @@ export default function NuevaAlta() {
       notify(m, 'error')
       return false
     }
-    if (!form.nombre.trim()) return falta('Falta el nombre del trabajador')
-    if (!form.dni.trim()) return falta('Falta el DNI o NIE')
-    if (!form.nss_tramitar && !form.nss.trim()) return falta('Pon el nº de la Seguridad Social o marca que no lo tiene')
-    if (!form.fecha_inicio) return falta('Falta la fecha de inicio')
-    if (centros.length && !form.centro_id) return falta('Elige el centro de trabajo')
-    if (!form.puesto.trim()) return falta('Describe el puesto y sus funciones')
+    if (!form.nombre.trim()) return falta(tx('Falta el nombre del trabajador'))
+    if (!form.dni.trim()) return falta(tx('Falta el DNI o NIE'))
+    if (!form.nss_tramitar && !form.nss.trim()) return falta(tx('Pon el nº de la Seguridad Social o marca que no lo tiene'))
+    if (!form.fecha_inicio) return falta(tx('Falta la fecha de inicio'))
+    if (centros.length && !form.centro_id) return falta(tx('Elige el centro de trabajo'))
+    if (!form.puesto.trim()) return falta(tx('Describe el puesto y sus funciones'))
     if (temporalProduccion && (!form.fecha_fin || !form.motivo_temporal.trim()))
-      return falta('En un contrato temporal hay que indicar la fecha de fin y el motivo')
-    if (sustitucion && !form.sustituye_a.trim()) return falta('Indica a quién sustituye')
-    if (form.jornada === 'parcial' && !form.horas_semana) return falta('Indica las horas semanales de la jornada parcial')
-    if (!form.salario_bruto_mensual) return falta('Falta el salario bruto mensual')
+      return falta(tx('En un contrato temporal hay que indicar la fecha de fin y el motivo'))
+    if (sustitucion && !form.sustituye_a.trim()) return falta(tx('Indica a quién sustituye'))
+    if (form.jornada === 'parcial' && !form.horas_semana) return falta(tx('Indica las horas semanales de la jornada parcial'))
+    if (!form.salario_bruto_mensual) return falta(tx('Falta el salario bruto mensual'))
 
     setEnviando(true)
     const datos = {
@@ -224,80 +225,82 @@ export default function NuevaAlta() {
           path,
         })
       } catch (err) {
-        notify(`No se ha podido subir ${f.name}: ${(err as Error).message}`, 'error')
+        notify(tx('No se ha podido subir {name}: {message}', { name: f.name, message: (err as Error).message }), 'error')
       }
     }
     setEnviando(false)
-    notify(id ? 'Solicitud actualizada' : 'Alta enviada a tu asesor')
+    notify(id ? tx('Solicitud actualizada') : tx('Alta enviada a tu asesor'))
     navigate(`/laboral/trabajadores/${trabajador.id}`)
   }
 
   return (
     <>
       <Link to={id ? `/laboral/trabajadores/${id}` : '/laboral'} className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-ink">
-        <ArrowLeft className="size-4" /> {id ? 'Volver a la ficha' : 'Laboral'}
+        <ArrowLeft className="size-4" /> {id ? tx('Volver a la ficha') : tx('Laboral')}
       </Link>
-      <h1 className="text-2xl font-semibold tracking-tight sm:text-[28px]">{id ? 'Editar solicitud de alta' : 'Nueva alta'}</h1>
-      <p className="mb-6 mt-1 text-[15px] text-muted">Rellena lo que sepas. Nosotros revisamos el resto y te avisamos si falta algo.</p>
+      <h1 className="text-2xl font-semibold tracking-tight sm:text-[28px]">{id ? tx('Editar solicitud de alta') : tx('Nueva alta')}</h1>
+      <p className="mb-6 mt-1 text-[15px] text-muted">{tx('Rellena lo que sepas. Nosotros revisamos el resto y te avisamos si falta algo.')}</p>
 
       <form onSubmit={enviar} className="max-w-3xl space-y-6">
-        <Seccion titulo="Trabajador">
-          <Field label="Nombre y apellidos" className="sm:col-span-2">
+        <Seccion titulo={tx('Trabajador')}>
+          <Field label={tx('Nombre y apellidos')} className="sm:col-span-2">
             <Input value={form.nombre} onChange={txt('nombre')} autoComplete="off" />
           </Field>
-          <Field label="DNI o NIE">
+          <Field label={tx('DNI o NIE')}>
             <Input value={form.dni} onChange={txt('dni')} className={cx(dniMal && '!border-ambar')} />
-            {dniMal && <Aviso>La letra no cuadra con el número. Revísalo.</Aviso>}
+            {dniMal && <Aviso>{tx('La letra no cuadra con el número. Revísalo.')}</Aviso>}
           </Field>
-          <Field label="Caducidad del DNI/NIE">
+          <Field label={tx('Caducidad del DNI/NIE')}>
             <Input type="date" value={form.dni_caducidad} onChange={txt('dni_caducidad')} />
           </Field>
-          <Field label="Nº de la Seguridad Social">
-            <Input value={form.nss} onChange={txt('nss')} disabled={form.nss_tramitar} placeholder={form.nss_tramitar ? 'Lo tramitamos nosotros' : ''} />
+          <Field label={tx('Nº de la Seguridad Social')}>
+            <Input value={form.nss} onChange={txt('nss')} disabled={form.nss_tramitar} placeholder={form.nss_tramitar ? tx('Lo tramitamos nosotros') : ''} />
           </Field>
           <label className="flex items-center gap-2 self-end pb-2.5 text-sm">
             <input type="checkbox" className="size-4 accent-ink" checked={form.nss_tramitar} onChange={(e) => set('nss_tramitar', e.target.checked)} />
-            No tiene: tramitadlo vosotros
+            {tx('No tiene: tramitadlo vosotros')}
           </label>
-          <Field label="Fecha de nacimiento">
+          <Field label={tx('Fecha de nacimiento')}>
             <Input type="date" value={form.fecha_nacimiento} onChange={txt('fecha_nacimiento')} />
           </Field>
-          <Field label="Teléfono">
+          <Field label={tx('Teléfono')}>
             <Input type="tel" value={form.telefono} onChange={txt('telefono')} />
           </Field>
-          <Field label="Domicilio" className="sm:col-span-2">
+          <Field label={tx('Domicilio')} className="sm:col-span-2">
             <InputDireccion
               value={form.domicilio}
               onChange={(v) => set('domicilio', v)}
               onElegir={(d) => set('domicilio', direccionEnLinea(d))}
-              placeholder="Calle, número, CP y ciudad"
+              placeholder={tx('Calle, número, CP y ciudad')}
             />
           </Field>
-          <Field label="IBAN para la nómina">
-            <Input value={form.iban} onChange={txt('iban')} placeholder="ES00 0000 0000 0000 0000 0000" className={cx(ibanMal && '!border-ambar')} />
-            {ibanMal && <Aviso>El IBAN no parece correcto.</Aviso>}
+          <Field label={tx('IBAN para la nómina')}>
+            <Input value={form.iban} onChange={txt('iban')} placeholder={tx('ES00 0000 0000 0000 0000 0000')} className={cx(ibanMal && '!border-ambar')} />
+            {ibanMal && <Aviso>{tx('El IBAN no parece correcto.')}</Aviso>}
           </Field>
-          <Field label="Nivel de estudios">
+          <Field label={tx('Nivel de estudios')}>
             <Select value={form.nivel_estudios} onChange={txt('nivel_estudios')}>
-              <option value="">Elige…</option>
+              <option value="">{tx('Elige…')}</option>
               {NIVELES_ESTUDIOS.map((n) => (
-                <option key={n}>{n}</option>
+                <option key={n} value={n}>
+                  {tx(n)}
+                </option>
               ))}
             </Select>
           </Field>
           <div className="sm:col-span-2">
-            <span className="mb-1 block text-[13px] font-medium text-ink/80">Foto del DNI/NIE (las dos caras)</span>
+            <span className="mb-1 block text-[13px] font-medium text-ink/80">{tx('Foto del DNI/NIE (las dos caras)')}</span>
             <div className="flex flex-wrap items-center gap-2">
               {fotos.map((f, i) => (
                 <span key={i} className="inline-flex items-center gap-1 rounded-full bg-paper px-3 py-1 text-sm">
                   {f.name}
-                  <button type="button" onClick={() => setFotos(fotos.filter((_, j) => j !== i))} aria-label="Quitar">
+                  <button type="button" onClick={() => setFotos(fotos.filter((_, j) => j !== i))} aria-label={tx('Quitar')}>
                     <X className="size-3.5" />
                   </button>
                 </span>
               ))}
               <Button type="button" size="sm" variant="secondary" icon={<Camera className="size-4" />} onClick={() => fileRef.current?.click()}>
-                {fotos.length ? 'Añadir otra' : 'Subir fotos'}
+                {fotos.length ? tx('Añadir otra') : tx('Subir fotos')}
               </Button>
               <input
                 ref={fileRef}
@@ -314,19 +317,19 @@ export default function NuevaAlta() {
           </div>
         </Seccion>
 
-        <Seccion titulo="Contrato">
-          <Field label="Fecha de inicio">
+        <Seccion titulo={tx('Contrato')}>
+          <Field label={tx('Fecha de inicio')}>
             <Input type="date" value={form.fecha_inicio} onChange={txt('fecha_inicio')} />
             {pocaAntelacion && (
               <Aviso>
-                Quedan {dias} día{dias === 1 ? '' : 's'} hábil{dias === 1 ? '' : 'es'}: el alta tiene que estar hecha antes de que empiece. Avísanos cuanto antes.
+                {tx('Quedan')} {dias} {tx('día')}{dias === 1 ? '' : 's'} {tx('hábil')}{dias === 1 ? '' : 'es'}{tx(': el alta tiene que estar hecha antes de que empiece. Avísanos cuanto antes.')}
               </Aviso>
             )}
           </Field>
-          <Field label="Centro de trabajo">
+          <Field label={tx('Centro de trabajo')}>
             {centros.length ? (
               <Select value={form.centro_id} onChange={txt('centro_id')}>
-                <option value="">Elige…</option>
+                <option value="">{tx('Elige…')}</option>
                 {centros.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.nombre}
@@ -334,13 +337,13 @@ export default function NuevaAlta() {
                 ))}
               </Select>
             ) : (
-              <Input disabled placeholder="Tu asesor aún no ha añadido centros" />
+              <Input disabled placeholder={tx('Tu asesor aún no ha añadido centros')} />
             )}
           </Field>
-          <Field label="Puesto y funciones principales" className="sm:col-span-2" hint="Con esto te proponemos la categoría según tu convenio.">
-            <Textarea value={form.puesto} onChange={txt('puesto')} placeholder="Ej.: Dependienta. Atención al público, caja y reposición." />
+          <Field label={tx('Puesto y funciones principales')} className="sm:col-span-2" hint={tx('Con esto te proponemos la categoría según tu convenio.')}>
+            <Textarea value={form.puesto} onChange={txt('puesto')} placeholder={tx('Ej.: Dependienta. Atención al público, caja y reposición.')} />
           </Field>
-          <Field label="Tipo de contrato" className="sm:col-span-2">
+          <Field label={tx('Tipo de contrato')} className="sm:col-span-2">
             <Select value={form.tipo_contrato} onChange={txt('tipo_contrato')}>
               {TIPOS_CONTRATO.map((t) => (
                 <option key={t.id} value={t.id}>
@@ -350,79 +353,78 @@ export default function NuevaAlta() {
             </Select>
           </Field>
           {(temporalProduccion || sustitucion || formativo) && (
-            <Field label={temporalProduccion ? 'Fecha de fin' : 'Fecha de fin (si se sabe)'}>
+            <Field label={temporalProduccion ? tx('Fecha de fin') : tx('Fecha de fin (si se sabe)')}>
               <Input type="date" value={form.fecha_fin} onChange={txt('fecha_fin')} />
             </Field>
           )}
           {temporalProduccion && (
-            <Field label="Motivo de la contratación temporal">
-              <Input value={form.motivo_temporal} onChange={txt('motivo_temporal')} placeholder="Ej.: campaña de Navidad" />
+            <Field label={tx('Motivo de la contratación temporal')}>
+              <Input value={form.motivo_temporal} onChange={txt('motivo_temporal')} placeholder={tx('Ej.: campaña de Navidad')} />
             </Field>
           )}
           {sustitucion && (
-            <Field label="¿A quién sustituye y por qué?">
-              <Input value={form.sustituye_a} onChange={txt('sustituye_a')} placeholder="Ej.: María López, baja por maternidad" />
+            <Field label={tx('¿A quién sustituye y por qué?')}>
+              <Input value={form.sustituye_a} onChange={txt('sustituye_a')} placeholder={tx('Ej.: María López, baja por maternidad')} />
             </Field>
           )}
-          <Field label="Jornada">
+          <Field label={tx('Jornada')}>
             <Select value={form.jornada} onChange={(e) => set('jornada', e.target.value as Form['jornada'])}>
-              <option value="completa">Completa</option>
-              <option value="parcial">Parcial</option>
+              <option value="completa">{tx('Completa')}</option>
+              <option value="parcial">{tx('Parcial')}</option>
             </Select>
           </Field>
           {form.jornada === 'parcial' ? (
-            <Field label="Horas a la semana">
+            <Field label={tx('Horas a la semana')}>
               <NumInput value={form.horas_semana} onValue={(n) => set('horas_semana', n)} />
             </Field>
           ) : (
             <div className="hidden sm:block" />
           )}
-          <Field label="Horario y días de trabajo" className="sm:col-span-2">
-            <Input value={form.horario} onChange={txt('horario')} placeholder="Ej.: lunes a viernes de 9:00 a 14:00" />
+          <Field label={tx('Horario y días de trabajo')} className="sm:col-span-2">
+            <Input value={form.horario} onChange={txt('horario')} placeholder={tx('Ej.: lunes a viernes de 9:00 a 14:00')} />
           </Field>
           <label className="flex items-center gap-2 text-sm sm:col-span-2">
             <input type="checkbox" className="size-4 accent-ink" checked={form.teletrabajo} onChange={(e) => set('teletrabajo', e.target.checked)} />
-            Hará teletrabajo (te prepararemos el acuerdo de trabajo a distancia)
+            {tx('Hará teletrabajo (te prepararemos el acuerdo de trabajo a distancia)')}
           </label>
         </Seccion>
 
-        <Seccion titulo="Salario">
-          <Field label="Salario bruto mensual">
+        <Seccion titulo={tx('Salario')}>
+          <Field label={tx('Salario bruto mensual')}>
             <NumInput className="text-right" value={form.salario_bruto_mensual} onValue={(n) => set('salario_bruto_mensual', n)} />
           </Field>
-          <Field label="Pagas al año">
+          <Field label={tx('Pagas al año')}>
             <Select value={form.pagas} onChange={(e) => set('pagas', Number(e.target.value) as 12 | 14)}>
-              <option value={14}>14 pagas</option>
-              <option value={12}>12 pagas (extras prorrateadas)</option>
+              <option value={14}>{tx('14 pagas')}</option>
+              <option value={12}>{tx('12 pagas (extras prorrateadas)')}</option>
             </Select>
           </Field>
           {form.salario_bruto_mensual > 0 && (
             <p className="text-sm text-muted sm:col-span-2">
-              Bruto anual: <strong className="num text-ink">{eur(form.salario_bruto_mensual * form.pagas)}</strong>
+              {tx('Bruto anual:')} <strong className="num text-ink">{eur(form.salario_bruto_mensual * form.pagas)}</strong>
             </p>
           )}
           {salario && !salario.ok && (
             <div className="sm:col-span-2">
               <Aviso>
-                Está por debajo del mínimo de tu convenio ({eur(salario.anualMinimo)} al año{form.jornada === 'parcial' ? ' para esta jornada' : ''}). Lo
-                revisaremos contigo.
+                {tx('Está por debajo del mínimo de tu convenio (')}{eur(salario.anualMinimo)} {tx('al año')}{form.jornada === 'parcial' ? tx(' para esta jornada') : ''}{tx('). Lo revisaremos contigo.')}
               </Aviso>
             </div>
           )}
         </Seccion>
 
-        <Seccion titulo="Observaciones">
-          <Field label="Algo más que debamos saber (opcional)" className="sm:col-span-2">
-            <Textarea value={form.observaciones} onChange={txt('observaciones')} placeholder="Ej.: está inscrito en el paro, es familiar mío, ya trabajó con nosotros…" />
+        <Seccion titulo={tx('Observaciones')}>
+          <Field label={tx('Algo más que debamos saber (opcional)')} className="sm:col-span-2">
+            <Textarea value={form.observaciones} onChange={txt('observaciones')} placeholder={tx('Ej.: está inscrito en el paro, es familiar mío, ya trabajó con nosotros…')} />
           </Field>
         </Seccion>
 
         <div className="flex flex-wrap gap-2">
           <Button type="submit" variant="accent" icon={<Send className="size-4" />} loading={enviando}>
-            {id ? 'Guardar cambios' : 'Enviar solicitud de alta'}
+            {id ? tx('Guardar cambios') : tx('Enviar solicitud de alta')}
           </Button>
           <Button type="button" variant="secondary" onClick={() => navigate(-1)}>
-            Cancelar
+            {tx('Cancelar')}
           </Button>
         </div>
       </form>

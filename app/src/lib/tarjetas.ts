@@ -7,6 +7,7 @@
  */
 import { invocar, supabase } from './supabase'
 import { TARJETAS_MODO } from './config'
+import { t as tr } from './i18n.ts'
 
 export type EstadoCuenta = 'pendiente' | 'activa' | 'restringida'
 export type EstadoTarjeta = 'activa' | 'congelada' | 'cancelada'
@@ -150,7 +151,7 @@ export async function activar(ownerId: string): Promise<{ url: string | null }> 
   await espera()
   const d = leerDemo(ownerId)
   if (!d.cuenta) {
-    d.cuenta = { owner_id: ownerId, stripe_account_id: `acct_demo_${aleatorio(8)}`, estado: 'pendiente', emision_activa: false, requisitos: ['Datos de la empresa', 'Representante legal', 'Cuenta bancaria'] }
+    d.cuenta = { owner_id: ownerId, stripe_account_id: `acct_demo_${aleatorio(8)}`, estado: 'pendiente', emision_activa: false, requisitos: [tr('Datos de la empresa'), tr('Representante legal'), tr('Cuenta bancaria')] }
     guardarDemo(ownerId, d)
   }
   return { url: null }
@@ -191,7 +192,7 @@ export async function crearTarjeta(ownerId: string, datos: ConfigTarjeta & { tip
   }
   await espera()
   const d = leerDemo(ownerId)
-  if (!d.cuenta?.emision_activa) throw new Error('Falta completar el alta para poder emitir tarjetas')
+  if (!d.cuenta?.emision_activa) throw new Error(tr('Falta completar el alta para poder emitir tarjetas'))
   const hoy = new Date()
   const t: Tarjeta = {
     id: idDemo(),
@@ -259,7 +260,7 @@ export async function datosIngreso(ownerId: string, nombreEmpresa: string): Prom
   }
   await espera(200)
   const d = leerDemo(ownerId)
-  return { iban: d.iban, bic: 'NOMOESXXX', titular: nombreEmpresa, banco: 'Cuenta de demostración (no es real)', referencia: 'Tarjetas NomoTax' }
+  return { iban: d.iban, bic: tr('NOMOESXXX'), titular: nombreEmpresa, banco: tr('Cuenta de demostración (no es real)'), referencia: tr('Tarjetas NomoTax') }
 }
 
 /** Solo demo: simula que ha llegado una transferencia al IBAN */
@@ -267,7 +268,7 @@ export async function ingresarDemo(ownerId: string, importe: number): Promise<vo
   await espera(200)
   const d = leerDemo(ownerId)
   d.saldo = Math.round(((d.saldo ?? 0) + importe) * 100) / 100
-  d.movimientos = [{ id: idDemo(), tarjeta_id: null, importe: -importe, moneda: 'EUR', comercio: 'Ingreso por transferencia', categoria: 'ingreso', estado: 'aprobada', motivo: null, fecha: new Date().toISOString() }, ...d.movimientos]
+  d.movimientos = [{ id: idDemo(), tarjeta_id: null, importe: -importe, moneda: 'EUR', comercio: tr('Ingreso por transferencia'), categoria: 'ingreso', estado: 'aprobada', motivo: null, fecha: new Date().toISOString() }, ...d.movimientos]
   guardarDemo(ownerId, d)
 }
 
@@ -276,16 +277,16 @@ export async function comprarDemo(ownerId: string, tarjetaId: string, importe: n
   await espera(250)
   const d = leerDemo(ownerId)
   const t = d.tarjetas.find((x) => x.id === tarjetaId)
-  if (!t) throw new Error('Tarjeta no encontrada')
+  if (!t) throw new Error(tr('Tarjeta no encontrada'))
   const mes = new Date().toISOString().slice(0, 7)
   const gastadoMes = d.movimientos.filter((m) => m.tarjeta_id === t.id && m.estado === 'aprobada' && m.fecha.slice(0, 7) === mes && m.importe > 0).reduce((s, m) => s + m.importe, 0)
   let estado: EstadoMov = 'aprobada'
   let motivo: string | null = null
-  if (t.estado === 'congelada') [estado, motivo] = ['rechazada', 'Tarjeta congelada']
-  else if (t.estado === 'cancelada') [estado, motivo] = ['rechazada', 'Tarjeta cancelada']
-  else if ((d.saldo ?? 0) < importe) [estado, motivo] = ['rechazada', 'Saldo insuficiente']
-  else if (t.limite_compra != null && importe > t.limite_compra) [estado, motivo] = ['rechazada', 'Supera el límite por compra']
-  else if (t.limite_mensual !== null && gastadoMes + importe > t.limite_mensual) [estado, motivo] = ['rechazada', 'Supera el límite mensual']
+  if (t.estado === 'congelada') [estado, motivo] = ['rechazada', tr('Tarjeta congelada')]
+  else if (t.estado === 'cancelada') [estado, motivo] = ['rechazada', tr('Tarjeta cancelada')]
+  else if ((d.saldo ?? 0) < importe) [estado, motivo] = ['rechazada', tr('Saldo insuficiente')]
+  else if (t.limite_compra != null && importe > t.limite_compra) [estado, motivo] = ['rechazada', tr('Supera el límite por compra')]
+  else if (t.limite_mensual !== null && gastadoMes + importe > t.limite_mensual) [estado, motivo] = ['rechazada', tr('Supera el límite mensual')]
   const mov: Movimiento = { id: idDemo(), tarjeta_id: t.id, importe, moneda: 'EUR', comercio, categoria: null, estado, motivo, fecha: new Date().toISOString() }
   if (estado === 'aprobada') d.saldo = Math.round(((d.saldo ?? 0) - importe) * 100) / 100
   d.movimientos = [mov, ...d.movimientos]
@@ -310,7 +311,7 @@ export function gastadoEsteMes(tarjetaId: string, movimientos: Movimiento[]): nu
 
 /* --------------------------------------------------- personas y «Mi tarjeta» */
 
-const ROL: Record<string, string> = { admin: 'Administración', socio: 'Socio', comercial: 'Comercial', empleado: 'Empleado' }
+const ROL: Record<string, string> = { admin: tr('Administración'), socio: tr('Socio'), comercial: tr('Comercial'), empleado: tr('Empleado') }
 
 /** Usuarios activos de la empresa y trabajadores de alta (sin repetir a quien es las dos cosas) */
 export async function cargarPersonas(ownerId: string): Promise<Persona[]> {

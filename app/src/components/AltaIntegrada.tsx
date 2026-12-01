@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { loadConnectAndInitialize } from '@stripe/connect-js'
 import { ConnectAccountOnboarding, ConnectComponentsProvider } from '@stripe/react-connect-js'
 import { sesionAlta, STRIPE_PK } from '../lib/tarjetas'
+import { localeApp } from '../lib/i18n'
 
 /**
  * El alta de la empresa en Stripe, dentro de la propia app (Connect embedded components).
@@ -13,7 +14,7 @@ export default function AltaIntegrada({ ownerId, onSalir }: { ownerId: string; o
       loadConnectAndInitialize({
         publishableKey: STRIPE_PK,
         fetchClientSecret: () => sesionAlta(ownerId),
-        locale: 'es-ES',
+        locale: localeApp(),
         appearance: {
           overlays: 'dialog',
           variables: {

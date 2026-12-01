@@ -6,6 +6,7 @@ import type { ClienteSnapshot, Contact } from '../lib/types'
 import ContactForm from './ContactForm'
 import SelectBuscable from './SelectBuscable'
 import { Button } from './ui'
+import { t } from '../lib/i18n'
 
 export default function ContactPicker({
   ownerId,
@@ -45,12 +46,12 @@ export default function ContactPicker({
               if (c) onPick(c)
             }}
             opciones={contactos.map((c) => ({ value: c.id, label: c.nombre, detalle: c.nif ?? undefined, buscar: [c.email, c.ciudad].filter(Boolean).join(' ') }))}
-            placeholder={contactos.length ? 'Elige un cliente…' : 'Aún no tienes clientes'}
-            buscarPlaceholder="Buscar por nombre, NIF, email o ciudad…"
-            sinResultados="Ningún cliente coincide: créalo con «Nuevo»"
+            placeholder={contactos.length ? t('Elige un cliente…') : t('Aún no tienes clientes')}
+            buscarPlaceholder={t('Buscar por nombre, NIF, email o ciudad…')}
+            sinResultados={t('Ningún cliente coincide: créalo con «Nuevo»')}
           />
           <Button type="button" variant="secondary" icon={<Plus className="size-4" />} onClick={() => setNuevo(true)}>
-            Nuevo
+            {t('Nuevo')}
           </Button>
         </div>
       )}
@@ -64,7 +65,7 @@ export default function ContactPicker({
               {l}
             </p>
           ))}
-          {!cliente.nif && !disabled && <p className="mt-1 text-ambar">Falta el NIF del cliente: es obligatorio en una factura completa.</p>}
+          {!cliente.nif && !disabled && <p className="mt-1 text-ambar">{t('Falta el NIF del cliente: es obligatorio en una factura completa.')}</p>}
         </div>
       )}
 

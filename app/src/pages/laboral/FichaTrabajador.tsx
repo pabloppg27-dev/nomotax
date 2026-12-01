@@ -21,6 +21,7 @@ import type {
 import MonthlyChart from '../../components/MonthlyChart'
 import SelectBuscable from '../../components/SelectBuscable'
 import { Badge, Button, Card, Field, Input, Loading, Select, Textarea, confirmar, notify } from '../../components/ui'
+import { t as tx } from '../../lib/i18n'
 
 /** En la cuenta demo: quien tiene puesto de comercial entra como comercial; el resto, como empleado */
 const rolDemo = (puesto: string | null | undefined): 'empleado' | 'comercial' => (/comercial|ventas/i.test(puesto ?? '') ? 'comercial' : 'empleado')
@@ -41,7 +42,7 @@ export default function FichaTrabajador() {
     if (!id || !ownerId) return
     const { data, error } = await supabase.from('trabajadores').select('*').eq('id', id).single()
     if (error || !data) {
-      notify('No se ha encontrado el trabajador', 'error')
+      notify(tx('No se ha encontrado el trabajador'), 'error')
       navigate('/laboral')
       return
     }
@@ -111,23 +112,23 @@ export default function FichaTrabajador() {
 
   const cancelar = async () => {
     const ok = await confirmar({
-      titulo: 'Cancelar solicitud',
-      texto: `¿Cancelar la solicitud de alta de ${t.nombre}? Se borrarán sus datos y documentos.`,
-      accion: 'Cancelar solicitud',
+      titulo: tx('Cancelar solicitud'),
+      texto: tx('¿Cancelar la solicitud de alta de {nombre}? Se borrarán sus datos y documentos.', { nombre: t.nombre }),
+      accion: tx('Cancelar solicitud'),
       peligro: true,
     })
     if (!ok) return
     if (docs.length) await supabase.storage.from(BUCKET).remove(docs.map((d) => d.path))
     const { error } = await supabase.from('trabajadores').delete().eq('id', t.id)
     if (error) return notify(await errorMessage(error), 'error')
-    notify('Solicitud cancelada')
+    notify(tx('Solicitud cancelada'))
     navigate('/laboral')
   }
 
   return (
     <>
       <Link to="/laboral" className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-ink">
-        <ArrowLeft className="size-4" /> Trabajadores
+        <ArrowLeft className="size-4" /> {tx('Trabajadores')}
       </Link>
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
@@ -136,7 +137,7 @@ export default function FichaTrabajador() {
             <Badge tono={est.tono}>{est.label}</Badge>
           </div>
           <p className="mt-1 text-[15px] text-muted">
-            {t.puesto ? t.puesto.split('.')[0] : 'Sin puesto'} · {nombreContrato(t.tipo_contrato)} · desde {fecha(t.fecha_inicio)}
+            {t.puesto ? t.puesto.split('.')[0] : tx('Sin puesto')} · {nombreContrato(t.tipo_contrato)} {tx('· desde')} {fecha(t.fecha_inicio)}
           </p>
         </div>
         {(owner?.es_demo || isAdvisor) && (
@@ -165,16 +166,16 @@ export default function FichaTrabajador() {
               navigate(rol === 'comercial' ? '/presupuestos' : '/mi-espacio/nominas')
             }}
           >
-            Ver lo que ve {t.nombre.split(' ')[0]}{owner?.es_demo && rolDemo(t.puesto) === 'comercial' ? ' (comercial)' : ''}
+            {tx('Ver lo que ve')} {t.nombre.split(' ')[0]}{owner?.es_demo && rolDemo(t.puesto) === 'comercial' ? tx(' (comercial)') : ''}
           </Button>
         )}
         {editableCliente && (
           <div className="flex gap-2">
             <Button variant="secondary" icon={<Pencil className="size-4" />} onClick={() => navigate(`/laboral/alta/${t.id}`)}>
-              Editar solicitud
+              {tx('Editar solicitud')}
             </Button>
             <Button variant="ghost" className="text-rojo" icon={<Trash2 className="size-4" />} onClick={cancelar}>
-              Cancelar
+              {tx('Cancelar')}
             </Button>
           </div>
         )}
@@ -182,7 +183,7 @@ export default function FichaTrabajador() {
 
       {t.estado === 'solicitada' && !isAdvisor && (
         <div className="mb-6 rounded-xl bg-lima/35 px-4 py-3 text-sm">
-          Hemos recibido la solicitud. Tu asesor la revisará y te avisará cuando el alta esté tramitada. Hasta entonces puedes corregir los datos.
+          {tx('Hemos recibido la solicitud. Tu asesor la revisará y te avisará cuando el alta esté tramitada. Hasta entonces puedes corregir los datos.')}
         </div>
       )}
 
@@ -193,16 +194,16 @@ export default function FichaTrabajador() {
       {cifras && (
         <div className="mb-6 space-y-4">
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <Cifra label={`Coste total · ${cifras.etiqueta}`} valor={eur(cifras.mes.coste)} destacada />
-            <Cifra label="Seguridad Social a cargo de la empresa" valor={eur(cifras.mes.ss_empresa)} />
-            <Cifra label="Salario bruto" valor={eur(cifras.mes.bruto)} nota={cifras.mes.variables ? `incluye ${eur(cifras.mes.variables)} de variables` : 'sin variables'} />
-            <Cifra label="Neto cobrado" valor={eur(cifras.mes.neto)} nota={`IRPF ${eur(cifras.mes.irpf)} · SS ${eur(cifras.mes.ss_trabajador)}`} />
+            <Cifra label={tx('Coste total · {etiqueta}', { etiqueta: cifras.etiqueta })} valor={eur(cifras.mes.coste)} destacada />
+            <Cifra label={tx('Seguridad Social a cargo de la empresa')} valor={eur(cifras.mes.ss_empresa)} />
+            <Cifra label={tx('Salario bruto')} valor={eur(cifras.mes.bruto)} nota={cifras.mes.variables ? tx('incluye {v1} de variables', { v1: eur(cifras.mes.variables) }) : tx('sin variables')} />
+            <Cifra label={tx('Neto cobrado')} valor={eur(cifras.mes.neto)} nota={tx('IRPF {v1} · SS {v2}', { v1: eur(cifras.mes.irpf), v2: eur(cifras.mes.ss_trabajador) })} />
           </div>
           <Card className="p-5 sm:p-6">
             <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-semibold">Coste por mes</h2>
+              <h2 className="font-semibold">{tx('Coste por mes')}</h2>
               {cifras.anios.length > 1 && (
-                <Select className="!h-8 w-24 !text-sm" value={anio} onChange={(e) => setAnio(Number(e.target.value))} aria-label="Año">
+                <Select className="!h-8 w-24 !text-sm" value={anio} onChange={(e) => setAnio(Number(e.target.value))} aria-label={tx('Año')}>
                   {cifras.anios.map((a) => (
                     <option key={a}>{a}</option>
                   ))}
@@ -210,19 +211,19 @@ export default function FichaTrabajador() {
               )}
             </div>
             <p className="mb-4 text-sm text-muted">
-              {anio}: coste total <strong className="num text-ink">{eur(cifras.anio.coste)}</strong> · bruto {eur(cifras.anio.bruto)} · Seguridad Social empresa{' '}
+              {anio}{tx(': coste total')} <strong className="num text-ink">{eur(cifras.anio.coste)}</strong> {tx('· bruto')} {eur(cifras.anio.bruto)} {tx('· Seguridad Social empresa')}{' '}
               {eur(cifras.anio.ss_empresa)}
-              {cifras.anio.variables ? ` · variables ${eur(cifras.anio.variables)}` : ''}
+              {cifras.anio.variables ? tx(' · variables {v1}', { v1: eur(cifras.anio.variables) }) : ''}
             </p>
             <MonthlyChart
               meses={cifras.meses}
               anio={anio}
               apilado
               series={[
-                { key: 'bruto', label: 'Salario bruto', color: '#111110' },
-                { key: 'ss_empresa', label: 'SS empresa', color: '#b3e04d' },
+                { key: 'bruto', label: tx('Salario bruto'), color: '#111110' },
+                { key: 'ss_empresa', label: tx('SS empresa'), color: '#b3e04d' },
               ]}
-              total={{ label: 'Coste total', modo: 'suma' }}
+              total={{ label: tx('Coste total'), modo: 'suma' }}
             />
           </Card>
         </div>
@@ -230,11 +231,11 @@ export default function FichaTrabajador() {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card className="p-5 sm:p-6">
-          <h2 className="mb-3 font-semibold">Datos personales</h2>
+          <h2 className="mb-3 font-semibold">{tx('Datos personales')}</h2>
           <Datos filas={filasPersonales(t, Boolean(caducaPronto))} />
         </Card>
         <Card className="p-5 sm:p-6">
-          <h2 className="mb-3 font-semibold">Contrato</h2>
+          <h2 className="mb-3 font-semibold">{tx('Contrato')}</h2>
           <Datos filas={filasContrato(t, centro?.nombre, categoria)} />
         </Card>
 
@@ -244,9 +245,9 @@ export default function FichaTrabajador() {
         <Documentos trabajador={t} docs={docs} isAdvisor={isAdvisor} miId={me?.id ?? ''} onChanged={cargar} />
 
         <Card className="p-5 sm:p-6">
-          <h2 className="mb-3 font-semibold">Nóminas</h2>
+          <h2 className="mb-3 font-semibold">{tx('Nóminas')}</h2>
           {nominas.length === 0 ? (
-            <p className="py-4 text-sm text-muted">Aún no hay nóminas de este trabajador.</p>
+            <p className="py-4 text-sm text-muted">{tx('Aún no hay nóminas de este trabajador.')}</p>
           ) : (
             <ul className="divide-y divide-line">
               {nominas.map((n) => (
@@ -256,7 +257,7 @@ export default function FichaTrabajador() {
                     <span className="flex-1 capitalize">
                       {MESES[n.mes - 1]} {n.anio}
                       {n.tipo !== 'mensual' && <span className="ml-1 text-sm normal-case text-muted">· {n.tipo}</span>}
-                      {n.estado === 'borrador' && <span className="ml-2 text-xs normal-case text-ambar">sin publicar</span>}
+                      {n.estado === 'borrador' && <span className="ml-2 text-xs normal-case text-ambar">{tx('sin publicar')}</span>}
                     </span>
                     <span className="num text-sm text-muted">neto {eur(n.neto)}</span>
                     <span className="num w-24 text-right text-sm font-medium">{eur(n.coste_total)}</span>
@@ -293,35 +294,35 @@ export function filasPersonales(t: Trabajador, caducaPronto = false): [string, R
                   </span>
                 ) : null,
               ],
-              ['Seguridad Social', t.nss_tramitar ? 'No tiene: lo tramitamos nosotros' : t.nss],
-              ['Nacimiento', t.fecha_nacimiento ? fecha(t.fecha_nacimiento) : null],
-              ['Domicilio', t.domicilio],
-              ['Teléfono', t.telefono],
+              [tx('Seguridad Social'), t.nss_tramitar ? tx('No tiene: lo tramitamos nosotros') : t.nss],
+              [tx('Nacimiento'), t.fecha_nacimiento ? fecha(t.fecha_nacimiento) : null],
+              [tx('Domicilio'), t.domicilio],
+              [tx('Teléfono'), t.telefono],
               ['IBAN', t.iban ? t.iban.replace(/(.{4})/g, '$1 ').trim() : null],
-              ['Estudios', t.nivel_estudios],
+              [tx('Estudios'), t.nivel_estudios ? tx(t.nivel_estudios) : null],
   ]
 }
 
 export function filasContrato(t: Trabajador, centro?: string | null, categoria?: { nombre: string; grupo_cotizacion: number | null } | null): [string, ReactNode][] {
   return [
-              ['Tipo', nombreContrato(t.tipo_contrato)],
-              ['Inicio', fecha(t.fecha_inicio)],
-              ['Fin', t.fecha_fin ? fecha(t.fecha_fin) : null],
-              ['Motivo', t.motivo_temporal],
-              ['Sustituye a', t.sustituye_a],
-              ['Centro', centro ?? null],
-              ['Jornada', t.jornada === 'completa' ? 'Completa' : `Parcial · ${Number(t.horas_semana)} h/semana`],
-              ['Horario', t.horario],
-              ['Teletrabajo', t.teletrabajo ? 'Sí' : 'No'],
-              ['Salario', `${eur(t.salario_bruto_mensual)} brutos × ${t.pagas} pagas = ${eur(Math.round(Number(t.salario_bruto_mensual) * t.pagas))}/año`],
-              ['Retención IRPF', t.irpf_pct != null ? `${num(Number(t.irpf_pct))}%` : null],
-              ['Convenio', t.convenio],
-              ['Clasificación', t.clasificacion],
-              ['Periodo de prueba', textoPrueba(t.fecha_inicio, t.prueba_meses)],
-              ['Vacaciones', textoVacaciones(t.vacaciones_dias, t.vacaciones_nota)],
-              ['Categoría', categoria ? `${categoria.nombre}${categoria.grupo_cotizacion ? ` (grupo ${categoria.grupo_cotizacion})` : ''}` : null],
-              ['Puesto', t.puesto],
-              ['Observaciones', t.observaciones],
+              [tx('Tipo'), nombreContrato(t.tipo_contrato)],
+              [tx('Inicio'), fecha(t.fecha_inicio)],
+              [tx('Fin'), t.fecha_fin ? fecha(t.fecha_fin) : null],
+              [tx('Motivo'), t.motivo_temporal],
+              [tx('Sustituye a'), t.sustituye_a],
+              [tx('Centro'), centro ?? null],
+              [tx('Jornada'), t.jornada === 'completa' ? tx('Completa') : tx('Parcial · {v1} h/semana', { v1: Number(t.horas_semana) })],
+              [tx('Horario'), t.horario],
+              [tx('Teletrabajo'), t.teletrabajo ? tx('Sí') : tx('No')],
+              [tx('Salario'), tx('{v1} brutos × {pagas} pagas = {v3}/año', { v1: eur(t.salario_bruto_mensual), pagas: t.pagas, v3: eur(Math.round(Number(t.salario_bruto_mensual) * t.pagas)) })],
+              [tx('Retención IRPF'), t.irpf_pct != null ? `${num(Number(t.irpf_pct))}%` : null],
+              [tx('Convenio'), t.convenio],
+              [tx('Clasificación'), t.clasificacion],
+              [tx('Periodo de prueba'), textoPrueba(t.fecha_inicio, t.prueba_meses)],
+              [tx('Vacaciones'), textoVacaciones(t.vacaciones_dias, t.vacaciones_nota)],
+              [tx('Categoría'), categoria ? `${categoria.nombre}${categoria.grupo_cotizacion ? tx(' (grupo {grupo_cotizacion})', { grupo_cotizacion: categoria.grupo_cotizacion }) : ''}` : null],
+              [tx('Puesto'), t.puesto],
+              [tx('Observaciones'), t.observaciones],
   ]
 }
 
@@ -380,16 +381,16 @@ function PanelAsesor({
       .eq('id', trabajador.id)
     setGuardando(false)
     if (error) return notify(await errorMessage(error), 'error')
-    notify('Guardado')
+    notify(tx('Guardado'))
     onSaved()
   }
 
   return (
     <Card className="mb-6 border-ink/20 p-5 sm:p-6">
-      <h2 className="mb-1 font-semibold">Gestión del asesor</h2>
-      <p className="mb-4 text-sm text-muted">Solo lo ves tú.</p>
+      <h2 className="mb-1 font-semibold">{tx('Gestión del asesor')}</h2>
+      <p className="mb-4 text-sm text-muted">{tx('Solo lo ves tú.')}</p>
       <div className="grid gap-4 sm:grid-cols-3">
-        <Field label="Estado">
+        <Field label={tx('Estado')}>
           <Select value={estado} onChange={(e) => setEstado(e.target.value as EstadoTrabajador)}>
             {(Object.keys(ESTADOS_TRABAJADOR) as EstadoTrabajador[]).map((k) => (
               <option key={k} value={k}>
@@ -398,39 +399,39 @@ function PanelAsesor({
             ))}
           </Select>
         </Field>
-        <Field label="Categoría (convenio)" className="sm:col-span-2">
+        <Field label={tx('Categoría (convenio)')} className="sm:col-span-2">
           <SelectBuscable
             value={categoriaId}
             onChange={setCategoriaId}
             opciones={[
-              { value: '', label: categorias.length ? 'Sin asignar' : 'Añade categorías en la pestaña Empresa' },
+              { value: '', label: categorias.length ? tx('Sin asignar') : tx('Añade categorías en la pestaña Empresa') },
               ...categorias.map((c) => ({
                 value: c.id,
                 label: c.nombre ?? '',
-                detalle: c.salario_min_mensual ? `mín. ${eur(c.salario_min_mensual)}` : undefined,
+                detalle: c.salario_min_mensual ? tx('mín. {v1}', { v1: eur(c.salario_min_mensual) }) : undefined,
               })),
             ]}
-            buscarPlaceholder="Buscar categoría…"
+            buscarPlaceholder={tx('Buscar categoría…')}
           />
           {check && (
             <span className={`mt-1.5 block text-sm ${check.ok ? 'text-verde' : 'text-rojo'}`}>
               {check.ok
-                ? `Cumple el convenio: ${eur(check.anualOfrecido)}/año frente a un mínimo de ${eur(check.anualMinimo)}.`
-                : `No llega al mínimo: ${eur(check.anualOfrecido)}/año frente a ${eur(check.anualMinimo)}.`}
+                ? tx('Cumple el convenio: {v1}/año frente a un mínimo de {v2}.', { v1: eur(check.anualOfrecido), v2: eur(check.anualMinimo) })
+                : tx('No llega al mínimo: {v1}/año frente a {v2}.', { v1: eur(check.anualOfrecido), v2: eur(check.anualMinimo) })}
             </span>
           )}
         </Field>
         {estado === 'baja' && (
-          <Field label="Fecha de baja">
+          <Field label={tx('Fecha de baja')}>
             <Input type="date" value={fechaBaja} onChange={(e) => setFechaBaja(e.target.value)} />
           </Field>
         )}
-        <Field label="Notas internas" className={estado === 'baja' ? 'sm:col-span-2' : 'sm:col-span-3'}>
+        <Field label={tx('Notas internas')} className={estado === 'baja' ? 'sm:col-span-2' : 'sm:col-span-3'}>
           <Textarea value={notas} onChange={(e) => setNotas(e.target.value)} className="min-h-16" />
         </Field>
       </div>
       <Button className="mt-4" onClick={guardar} loading={guardando}>
-        Guardar
+        {tx('Guardar')}
       </Button>
     </Card>
   )
@@ -477,12 +478,12 @@ function Documentos({
       }
     }
     setSubiendo(false)
-    notify('Documento subido')
+    notify(tx('Documento subido'))
     onChanged()
   }
 
   const borrar = async (d: DocTrabajador) => {
-    const ok = await confirmar({ titulo: 'Eliminar documento', texto: `¿Eliminar «${d.nombre ?? nombreDoc(d.tipo, d.anio)}»?`, accion: 'Eliminar', peligro: true })
+    const ok = await confirmar({ titulo: tx('Eliminar documento'), texto: tx('¿Eliminar «{v1}»?', { v1: d.nombre ?? nombreDoc(d.tipo, d.anio) }), accion: tx('Eliminar'), peligro: true })
     if (!ok) return
     await supabase.storage.from(BUCKET).remove([d.path])
     const { error } = await supabase.from('trabajador_documentos').delete().eq('id', d.id)
@@ -494,9 +495,9 @@ function Documentos({
 
   return (
     <Card className="p-5 sm:p-6">
-      <h2 className="mb-3 font-semibold">Documentos</h2>
+      <h2 className="mb-3 font-semibold">{tx('Documentos')}</h2>
       {docs.length === 0 ? (
-        <p className="pb-2 text-sm text-muted">Sin documentos todavía.</p>
+        <p className="pb-2 text-sm text-muted">{tx('Sin documentos todavía.')}</p>
       ) : (
         <ul className="mb-3 divide-y divide-line">
           {docs.map((d) => (
@@ -509,7 +510,7 @@ function Documentos({
                 </span>
               </button>
               {(isAdvisor || d.subido_por === miId) && (
-                <button className="rounded-full p-1.5 text-muted hover:bg-rojo/10 hover:text-rojo" onClick={() => borrar(d)} aria-label="Eliminar">
+                <button className="rounded-full p-1.5 text-muted hover:bg-rojo/10 hover:text-rojo" onClick={() => borrar(d)} aria-label={tx('Eliminar')}>
                   <Trash2 className="size-4" />
                 </button>
               )}
@@ -518,7 +519,7 @@ function Documentos({
         </ul>
       )}
       <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
-        <Select className="!h-9 w-auto !text-sm" value={tipo} onChange={(e) => setTipo(e.target.value as TipoDocTrabajador)} aria-label="Tipo de documento">
+        <Select className="!h-9 w-auto !text-sm" value={tipo} onChange={(e) => setTipo(e.target.value as TipoDocTrabajador)} aria-label={tx('Tipo de documento')}>
           {tipos.map((x) => (
             <option key={x.id} value={x.id}>
               {x.nombre}
@@ -526,7 +527,7 @@ function Documentos({
           ))}
         </Select>
         {tipo === 'certificado_retenciones' && (
-          <Select className="!h-9 w-auto !text-sm" value={anioCert} onChange={(e) => setAnioCert(Number(e.target.value))} aria-label="Año del certificado">
+          <Select className="!h-9 w-auto !text-sm" value={anioCert} onChange={(e) => setAnioCert(Number(e.target.value))} aria-label={tx('Año del certificado')}>
             {Array.from({ length: 6 }, (_, i) => new Date().getFullYear() - i).map((y) => (
               <option key={y} value={y}>
                 {y}
@@ -535,7 +536,7 @@ function Documentos({
           </Select>
         )}
         <Button size="sm" variant="secondary" icon={<Upload className="size-4" />} loading={subiendo} onClick={() => ref.current?.click()}>
-          Subir
+          {tx('Subir')}
         </Button>
         <input
           ref={ref}

@@ -131,12 +131,12 @@ function SinConfigurar() {
     <div className="grid min-h-dvh place-items-center bg-ink p-6 text-white">
       <div className="max-w-md">
         <img src="/logo.png" alt="" className="mb-6 size-12" />
-        <h1 className="text-2xl font-semibold">Falta conectar Supabase</h1>
+        <h1 className="text-2xl font-semibold">{t('Falta conectar Supabase')}</h1>
         <p className="mt-3 text-white/70">
-          Crea el archivo <code className="rounded bg-white/10 px-1.5 py-0.5 text-lima">app/.env.local</code> con
-          <code className="mx-1 text-lima">VITE_SUPABASE_URL</code> y
-          <code className="mx-1 text-lima">VITE_SUPABASE_ANON_KEY</code>
-          (tienes un ejemplo en <code className="text-lima">.env.example</code>) y reinicia el servidor.
+          {t('Crea el archivo')} <code className="rounded bg-white/10 px-1.5 py-0.5 text-lima">app/.env.local</code> con
+          <code className="mx-1 text-lima">{t('VITE_SUPABASE_URL')}</code> y
+          <code className="mx-1 text-lima">{t('VITE_SUPABASE_ANON_KEY')}</code>
+          {t('(tienes un ejemplo en')} <code className="text-lima">.env.example</code>{t(') y reinicia el servidor.')}
         </p>
       </div>
     </div>

@@ -213,7 +213,8 @@ const tonos = {
 export function Badge({ tono = 'gris', children }: { tono?: keyof typeof tonos; children: ReactNode }) {
   return (
     <span className={cx('inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium', tonos[tono])}>
-      {children}
+      {/* Los estados (Borrador, Cobrada…) vienen de archivos compartidos con las funciones: se traducen al pintarlos */}
+      {typeof children === 'string' ? t(children) : children}
     </span>
   )
 }

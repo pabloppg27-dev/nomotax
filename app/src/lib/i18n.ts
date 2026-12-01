@@ -7,11 +7,12 @@
  * Con variables: t('Ahora estás en {empresa}', { empresa }).
  * Faltan traducciones: node scripts/i18n-faltan.mjs
  *
- * Al cambiar de idioma se vuelve a montar toda la app (App.tsx), así que t() se puede llamar en cualquier
- * render sin hooks. Lo que NO se puede es guardar un t() en una constante al cargar el módulo.
+ * El idioma se fija al cargar la página (el último de este dispositivo). Si cambia (lo elige el usuario o su perfil
+ * dice otro), se guarda y se recarga la página: así t() vale en cualquier sitio, también en constantes de módulo.
  */
 import { useSyncExternalStore } from 'react'
-import { EN } from './en'
+import { EN } from './en.ts'
+import { setIdiomaFormato } from './format.ts'
 
 export type IdiomaApp = 'es' | 'en'
 
@@ -26,6 +27,8 @@ const esIdioma = (v: unknown): v is IdiomaApp => v === 'es' || v === 'en'
 
 /** Antes de entrar: el último elegido en este dispositivo; si no, el del navegador (español, catalán, gallego o euskera → español) */
 function inicial(): IdiomaApp {
+  // Fuera del navegador (pruebas con node): español
+  if (typeof window === 'undefined') return 'es'
   try {
     const v = localStorage.getItem(CLAVE)
     if (esIdioma(v)) return v
@@ -39,22 +42,27 @@ function inicial(): IdiomaApp {
 let actual: IdiomaApp = inicial()
 const oyentes = new Set<() => void>()
 if (typeof document !== 'undefined') document.documentElement.lang = actual
+setIdiomaFormato(actual)
 
 export const idiomaApp = (): IdiomaApp => actual
 
 /** Idioma en formato del navegador, para fechas: es-ES / en-GB */
 export const localeApp = (): string => (actual === 'en' ? 'en-GB' : 'es-ES')
 
+/** Cambia el idioma: lo guarda en este dispositivo y recarga la página para que todo salga en el nuevo */
 export function setIdiomaApp(i: IdiomaApp) {
   if (!esIdioma(i) || i === actual) return
-  actual = i
   try {
     localStorage.setItem(CLAVE, i)
   } catch {
-    /* almacenamiento no disponible */
+    /* almacenamiento no disponible: se cambia sin recargar (lo de las constantes queda en el anterior) */
+    actual = i
+    setIdiomaFormato(i)
+    document.documentElement.lang = i
+    oyentes.forEach((f) => f())
+    return
   }
-  document.documentElement.lang = i
-  oyentes.forEach((f) => f())
+  location.reload()
 }
 
 export function useIdiomaApp(): IdiomaApp {
@@ -82,7 +90,7 @@ export function t(es: string, vars?: Record<string, string | number | null | und
   if (actual === 'en') {
     const en = EN[es]
     if (en !== undefined) s = en
-    else if (import.meta.env.DEV && !avisados.has(es)) {
+    else if (import.meta.env?.DEV && !avisados.has(es)) {
       avisados.add(es)
       console.warn(`[i18n] Falta en inglés: ${JSON.stringify(es)}`)
     }

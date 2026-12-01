@@ -1,5 +1,6 @@
 import { cx } from './ui'
 import type { EstadoTarjeta } from '../lib/tarjetas'
+import { t } from '../lib/i18n'
 
 /**
  * La tarjeta con el diseño de NomoTax: negro #111110, lima #CDF564 y el logo.
@@ -38,7 +39,7 @@ export default function TarjetaVisual({
           'relative aspect-[1.586/1] w-full select-none overflow-hidden rounded-[4.5cqw] bg-ink text-white shadow-lg ring-1 ring-white/10',
           estado === 'cancelada' && 'opacity-60 grayscale',
         )}
-        aria-label={`Tarjeta ${alias ?? ''} terminada en ${ultimos4}`}
+        aria-label={t('Tarjeta {v1} terminada en {ultimos4}', { v1: alias ?? '', ultimos4 })}
       >
         {/* Formas lima: en la esquina derecha, sin tapar los textos */}
         <div className="pointer-events-none absolute -right-[14%] -top-[30%] aspect-square w-[52%] rounded-full bg-lima" />
@@ -51,7 +52,7 @@ export default function TarjetaVisual({
               <span className="truncate text-[4.6cqw] font-semibold tracking-tight">NomoTax</span>
             </div>
             <span className="shrink-0 rounded-full bg-ink px-[2.6cqw] py-[0.8cqw] text-[2.7cqw] font-semibold uppercase tracking-[0.12em] text-lima">
-              {tipo === 'fisica' ? 'Física' : 'Virtual'}
+              {tipo === 'fisica' ? t('Física') : t('Virtual')}
             </span>
           </div>
 
@@ -67,7 +68,7 @@ export default function TarjetaVisual({
             <div className="min-w-0">
               <div className="truncate text-[3.3cqw] font-medium uppercase tracking-[0.08em] text-white/75">{titular}</div>
               <div className="num mt-[0.6cqw] whitespace-nowrap text-[3.3cqw] text-white/85">
-                Caduca {caduca}
+                {t('Caduca')} {caduca}
                 {cvv && <span className="ml-[3cqw]">CVV {cvv}</span>}
               </div>
             </div>
@@ -78,7 +79,7 @@ export default function TarjetaVisual({
         {apagada && (
           <div className="absolute inset-0 grid place-items-center bg-ink/70 backdrop-blur-[1px]">
             <span className="rounded-full bg-white px-[3.5cqw] py-[1.2cqw] text-[3.4cqw] font-semibold uppercase tracking-[0.12em] text-ink">
-              {estado === 'congelada' ? 'Congelada' : 'Cancelada'}
+              {estado === 'congelada' ? t('Congelada') : t('Cancelada')}
             </span>
           </div>
         )}

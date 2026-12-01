@@ -7,6 +7,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import type { EstadoTrabajador } from './types'
+import { t } from './i18n.ts'
 
 export type TipoPeticion = 'renta' | 'certificado' | 'consulta' | 'documento' | 'nota' | 'otro'
 
@@ -15,7 +16,7 @@ export const TIPOS_PETICION: Record<TipoPeticion, string> = {
   certificado: 'Un certificado',
   consulta: 'Una consulta',
   documento: 'Un documento o modelo',
-  nota: 'Una nota para el asesor',
+  nota: t('Una nota para el asesor'),
   otro: 'Otra cosa',
 }
 

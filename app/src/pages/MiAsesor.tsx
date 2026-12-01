@@ -6,6 +6,7 @@ import { ASESOR, cargarHuecos, enlaceEmail, enlaceWhatsapp, enviarAlMotor, mensa
 import { Badge, Button, Card, Field, Input, Loading, Select, Textarea, cx, notify } from '../components/ui'
 import { TIPOS_PETICION, type Peticion, type TipoPeticion } from '../lib/bandeja'
 import { fecha } from '../lib/format'
+import { localeApp, t } from '../lib/i18n'
 
 type Llamada = {
   id: string
@@ -19,15 +20,15 @@ type Llamada = {
 }
 
 const fDiaClave = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' })
-const fDiaSemana = new Intl.DateTimeFormat('es-ES', { weekday: 'short' })
-const fDiaNum = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short' })
-const fHora = new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit', hour12: false })
-const fLargo = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
+const fDiaSemana = new Intl.DateTimeFormat(localeApp(), { weekday: 'short' })
+const fDiaNum = new Intl.DateTimeFormat(localeApp(), { day: 'numeric', month: 'short' })
+const fHora = new Intl.DateTimeFormat(localeApp(), { hour: '2-digit', minute: '2-digit', hour12: false })
+const fLargo = new Intl.DateTimeFormat(localeApp(), { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
 
 export function AsesorCard({ compacta = false, onAgendar }: { compacta?: boolean; onAgendar?: () => void }) {
   const { owner } = useAuth()
   const saludo = `Hola ${ASESOR.corto}, soy ${owner?.nombre ?? ''}. `
-  const mail = enlaceEmail(`Consulta de ${owner?.nombre ?? 'un cliente'}`, `Hola ${ASESOR.corto},\n\n`)
+  const mail = enlaceEmail(t('Consulta de {v1}', { v1: owner?.nombre ?? 'un cliente' }), t('Hola {corto},\n\n', { corto: ASESOR.corto }))
   return (
     <div className={cx('flex items-center gap-4', compacta ? '' : 'flex-col text-center sm:flex-row sm:text-left')}>
       {/* Foto del asesor: pequeña en el Resumen, grande dentro de «Mi asesor» */}
@@ -37,7 +38,7 @@ export function AsesorCard({ compacta = false, onAgendar }: { compacta?: boolean
         <img src={ASESOR.foto} alt={ASESOR.nombre} className="size-28 shrink-0 rounded-2xl object-cover ring-2 ring-lima sm:size-32" />
       )}
       <div className="min-w-0 flex-1">
-        {compacta && <p className="text-[11px] uppercase tracking-[0.12em] text-muted">Mi asesor</p>}
+        {compacta && <p className="text-[11px] uppercase tracking-[0.12em] text-muted">{t('Mi asesor')}</p>}
         <p className={cx('font-semibold tracking-tight', compacta ? 'text-[17px]' : 'text-2xl')}>{ASESOR.nombre}</p>
         <a href={mail} className="mt-0.5 inline-block text-sm font-medium text-ink underline-offset-2 hover:underline">
           {ASESOR.email}
@@ -53,7 +54,7 @@ export function AsesorCard({ compacta = false, onAgendar }: { compacta?: boolean
           </a>
           <a href={`tel:${ASESOR.telefono}`}>
             <Button size={compacta ? 'sm' : 'md'} variant="secondary" icon={<Phone className="size-4" />}>
-              Llamar
+              {t('Llamar')}
             </Button>
           </a>
           <a href={mail}>
@@ -63,7 +64,7 @@ export function AsesorCard({ compacta = false, onAgendar }: { compacta?: boolean
           </a>
           {onAgendar && (
             <Button size={compacta ? 'sm' : 'md'} variant="secondary" icon={<CalendarClock className="size-4" />} onClick={onAgendar}>
-              Agendar una llamada
+              {t('Agendar una llamada')}
             </Button>
           )}
         </div>
@@ -96,7 +97,7 @@ export default function MiAsesor() {
 
   return (
     <>
-      <h1 className="mb-6 text-2xl font-semibold tracking-tight sm:text-[28px]">Mi asesor</h1>
+      <h1 className="mb-6 text-2xl font-semibold tracking-tight sm:text-[28px]">{t('Mi asesor')}</h1>
 
       <Card className="relative mb-6 overflow-hidden p-6 sm:p-8">
         <AsesorCard onAgendar={() => agendaRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
@@ -104,7 +105,7 @@ export default function MiAsesor() {
 
       {proximas.length > 0 && (
         <Card className="mb-6 p-5 sm:p-6">
-          <h2 className="mb-3 font-semibold">Tus llamadas pendientes</h2>
+          <h2 className="mb-3 font-semibold">{t('Tus llamadas pendientes')}</h2>
           <ul className="divide-y divide-line text-[15px]">
             {proximas.map((l) => (
               <li key={l.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
@@ -114,11 +115,11 @@ export default function MiAsesor() {
                   <PhoneCall className="size-4 text-muted" />
                 )}
                 <span className="flex-1 first-letter:uppercase">
-                  {l.tipo === 'cita' && l.inicio ? fLargo.format(new Date(l.inicio)) : 'Te llamaremos en cuanto podamos'}
+                  {l.tipo === 'cita' && l.inicio ? fLargo.format(new Date(l.inicio)) : t('Te llamaremos en cuanto podamos')}
                 </span>
                 {l.meet_link && (
                   <a href={l.meet_link} target="_blank" rel="noreferrer" className="text-sm font-medium underline">
-                    Enlace de Google Meet
+                    {t('Enlace de Google Meet')}
                   </a>
                 )}
               </li>
@@ -131,14 +132,14 @@ export default function MiAsesor() {
 
       <div ref={agendaRef} className="scroll-mt-6">
         <Card className="p-5 sm:p-6">
-          <h2 className="font-semibold">Agendar una llamada</h2>
+          <h2 className="font-semibold">{t('Agendar una llamada')}</h2>
           {(
             <>
               <div className="mt-4 inline-flex rounded-full bg-ink/5 p-1">
                 {(
                   [
-                    ['cita', 'Elegir día y hora'],
-                    ['llamame', 'Llámame cuando puedas'],
+                    ['cita', t('Elegir día y hora')],
+                    ['llamame', t('Llámame cuando puedas')],
                   ] as const
                 ).map(([id, label]) => (
                   <button
@@ -186,43 +187,43 @@ function PedirAlgo() {
 
   const enviar = async (e: FormEvent) => {
     e.preventDefault()
-    if (bloqueado) return notify('Dentro de la cuenta de un cliente no se envía: lo pide el propio cliente', 'error')
-    if (tipo !== 'renta' && !texto.trim()) return notify('Cuéntanos qué necesitas', 'error')
+    if (bloqueado) return notify(t('Dentro de la cuenta de un cliente no se envía: lo pide el propio cliente'), 'error')
+    if (tipo !== 'renta' && !texto.trim()) return notify(t('Cuéntanos qué necesitas'), 'error')
     setEnviando(true)
     const { error } = await supabase.from('peticiones').insert({ owner_id: ownerId, tipo, texto: texto.trim() || null })
     setEnviando(false)
     if (error) return notify(await errorMessage(error), 'error')
     setTexto('')
-    notify('Enviado a tu asesor')
+    notify(t('Enviado a tu asesor'))
     cargar()
   }
 
   return (
     <Card className="mb-6 p-5 sm:p-6">
-      <h2 className="font-semibold">Pedir algo a tu asesor</h2>
+      <h2 className="font-semibold">{t('Pedir algo a tu asesor')}</h2>
       {(
         <>
-          <p className="mt-1 text-sm text-muted">La declaración de la renta, un certificado, una duda… Le llega al momento y aquí verás cuándo está hecho.</p>
+          <p className="mt-1 text-sm text-muted">{t('La declaración de la renta, un certificado, una duda… Le llega al momento y aquí verás cuándo está hecho.')}</p>
           <form onSubmit={enviar} className="mt-4 grid max-w-xl grid-cols-[minmax(0,1fr)] gap-4">
-            <Field label="¿Qué necesitas?">
+            <Field label={t('¿Qué necesitas?')}>
               <Select value={tipo} onChange={(e) => setTipo(e.target.value as TipoPeticion)}>
                 {Object.entries(TIPOS_PETICION).map(([id, nombre]) => (
                   <option key={id} value={id}>
-                    {nombre}
+                    {t(nombre)}
                   </option>
                 ))}
               </Select>
             </Field>
-            <Field label={tipo === 'renta' ? 'Algo que debamos saber (opcional)' : 'Cuéntanos'}>
+            <Field label={tipo === 'renta' ? t('Algo que debamos saber (opcional)') : t('Cuéntanos')}>
               <Textarea
                 value={texto}
                 onChange={(e) => setTexto(e.target.value)}
-                placeholder={tipo === 'renta' ? 'Ej.: este año he vendido un piso' : tipo === 'certificado' ? 'Ej.: certificado de estar al corriente con Hacienda' : 'Escribe aquí'}
+                placeholder={tipo === 'renta' ? t('Ej.: este año he vendido un piso') : tipo === 'certificado' ? t('Ej.: certificado de estar al corriente con Hacienda') : t('Escribe aquí')}
               />
             </Field>
             <div>
               <Button type="submit" variant="accent" icon={<Send className="size-4" />} loading={enviando}>
-                Enviar a mi asesor
+                {t('Enviar a mi asesor')}
               </Button>
             </div>
           </form>
@@ -233,11 +234,11 @@ function PedirAlgo() {
           {lista.map((p) => (
             <li key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
               <span className="min-w-0 flex-1">
-                <span className="block font-medium">{TIPOS_PETICION[p.tipo] ?? p.tipo}</span>
+                <span className="block font-medium">{t(TIPOS_PETICION[p.tipo] ?? p.tipo)}</span>
                 {p.texto && <span className="block truncate text-sm text-muted">{p.texto}</span>}
               </span>
               <span className="text-sm text-muted">{fecha(p.created_at.slice(0, 10))}</span>
-              <Badge tono={p.estado === 'hecha' ? 'verde' : 'ambar'}>{p.estado === 'hecha' ? 'Hecho' : 'Pendiente'}</Badge>
+              <Badge tono={p.estado === 'hecha' ? 'verde' : 'ambar'}>{p.estado === 'hecha' ? t('Hecho') : t('Pendiente')}</Badge>
             </li>
           ))}
         </ul>
@@ -262,8 +263,8 @@ function Llamame({ onHecho }: { onHecho: () => void }) {
 
   const enviar = async (e: FormEvent) => {
     e.preventDefault()
-    if (viewingOther) return notify('Dentro de la cuenta de un cliente no se envía: la agenda la usa el propio cliente', 'error')
-    if (telefono.replace(/\D/g, '').length < 6) return notify('Pon un teléfono para que podamos llamarte', 'error')
+    if (viewingOther) return notify(t('Dentro de la cuenta de un cliente no se envía: la agenda la usa el propio cliente'), 'error')
+    if (telefono.replace(/\D/g, '').length < 6) return notify(t('Pon un teléfono para que podamos llamarte'), 'error')
     setEnviando(true)
     try {
       const r = await enviarAlMotor({ accion: 'llamame', ...datosCliente(owner), telefono, franja, tema })
@@ -282,28 +283,28 @@ function Llamame({ onHecho }: { onHecho: () => void }) {
 
   if (hecho) {
     return (
-      <Hecho titulo="¡Hecho! Te llamaremos en cuanto podamos." texto={`Al ${telefono}. Si es urgente, escríbenos por WhatsApp.`} />
+      <Hecho titulo={t('¡Hecho! Te llamaremos en cuanto podamos.')} texto={t('Al {telefono}. Si es urgente, escríbenos por WhatsApp.', { telefono })} />
     )
   }
 
   return (
     <form onSubmit={enviar} className="grid max-w-xl grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
-      <Field label="Teléfono">
+      <Field label={t('Teléfono')}>
         <Input type="tel" value={telefono} onChange={(e) => setTelefono(e.target.value)} />
       </Field>
-      <Field label="Mejor momento">
+      <Field label={t('Mejor momento')}>
         <Select value={franja} onChange={(e) => setFranja(e.target.value)}>
-          <option>Cuando puedas</option>
-          <option>Por la mañana</option>
-          <option>Por la tarde</option>
+          <option value="Cuando puedas">{t('Cuando puedas')}</option>
+          <option value="Por la mañana">{t('Por la mañana')}</option>
+          <option value="Por la tarde">{t('Por la tarde')}</option>
         </Select>
       </Field>
-      <Field label="¿De qué quieres hablar?" className="sm:col-span-2">
-        <Textarea value={tema} onChange={(e) => setTema(e.target.value)} placeholder="Ej.: dudas con el IVA del trimestre" />
+      <Field label={t('¿De qué quieres hablar?')} className="sm:col-span-2">
+        <Textarea value={tema} onChange={(e) => setTema(e.target.value)} placeholder={t('Ej.: dudas con el IVA del trimestre')} />
       </Field>
       <div className="sm:col-span-2">
         <Button type="submit" variant="accent" icon={<PhoneCall className="size-4" />} loading={enviando}>
-          Pedir que me llamen
+          {t('Pedir que me llamen')}
         </Button>
       </div>
     </form>
@@ -327,7 +328,7 @@ function ElegirHora({ onHecho }: { onHecho: () => void }) {
     setHuecos(null)
     cargarHuecos()
       .then((r) => setHuecos(r.huecos))
-      .catch(() => setError('No se ha podido cargar la agenda. Inténtalo en un momento o escríbenos por WhatsApp.'))
+      .catch(() => setError(t('No se ha podido cargar la agenda. Inténtalo en un momento o escríbenos por WhatsApp.')))
   }, [])
 
   useEffect(() => {
@@ -353,24 +354,24 @@ function ElegirHora({ onHecho }: { onHecho: () => void }) {
       <div className="text-sm">
         <p className="text-rojo">{error}</p>
         <Button size="sm" variant="secondary" className="mt-3" onClick={cargar}>
-          Reintentar
+          {t('Reintentar')}
         </Button>
       </div>
     )
   if (!huecos)
     return (
       <p className="flex items-center gap-2 text-sm text-muted">
-        <Loader2 className="size-4 animate-spin" /> Cargando la agenda…
+        <Loader2 className="size-4 animate-spin" /> {t('Cargando la agenda…')}
       </p>
     )
   if (hecho) {
     return (
       <Hecho
-        titulo={`Cita confirmada: ${fLargo.format(new Date(hecho.inicio))}`}
+        titulo={t('Cita confirmada: {v1}', { v1: fLargo.format(new Date(hecho.inicio)) })}
         texto={
           modalidad === 'meet'
-            ? 'Te hemos enviado la invitación con el enlace de Google Meet a tu email.'
-            : `Te llamaremos al ${telefono}. Te hemos enviado la invitación a tu email.`
+            ? t('Te hemos enviado la invitación con el enlace de Google Meet a tu email.')
+            : t('Te llamaremos al {telefono}. Te hemos enviado la invitación a tu email.', { telefono })
         }
         enlace={hecho.meet}
       />
@@ -379,9 +380,9 @@ function ElegirHora({ onHecho }: { onHecho: () => void }) {
 
   const confirmar = async (e: FormEvent) => {
     e.preventDefault()
-    if (viewingOther) return notify('Dentro de la cuenta de un cliente no se envía: la agenda la usa el propio cliente', 'error')
-    if (!hora) return notify('Elige una hora', 'error')
-    if (telefono.replace(/\D/g, '').length < 6) return notify('Pon un teléfono de contacto', 'error')
+    if (viewingOther) return notify(t('Dentro de la cuenta de un cliente no se envía: la agenda la usa el propio cliente'), 'error')
+    if (!hora) return notify(t('Elige una hora'), 'error')
+    if (telefono.replace(/\D/g, '').length < 6) return notify(t('Pon un teléfono de contacto'), 'error')
     setEnviando(true)
     try {
       const r = await enviarAlMotor({
@@ -420,12 +421,12 @@ function ElegirHora({ onHecho }: { onHecho: () => void }) {
   }
 
   const dias = [...porDia.keys()]
-  if (!dias.length) return <p className="text-sm text-muted">No quedan huecos libres en las próximas semanas. Escríbenos por WhatsApp.</p>
+  if (!dias.length) return <p className="text-sm text-muted">{t('No quedan huecos libres en las próximas semanas. Escríbenos por WhatsApp.')}</p>
 
   return (
     <form onSubmit={confirmar} className="min-w-0 space-y-5">
       <div>
-        <p className="mb-2 text-[13px] font-medium text-ink/80">Día</p>
+        <p className="mb-2 text-[13px] font-medium text-ink/80">{t('Día')}</p>
         <div className="flex gap-2 overflow-x-auto pb-1">
           {dias.map((k) => {
             const d = new Date(porDia.get(k)![0])
@@ -452,7 +453,7 @@ function ElegirHora({ onHecho }: { onHecho: () => void }) {
 
       {dia && (
         <div>
-          <p className="mb-2 text-[13px] font-medium text-ink/80">Hora</p>
+          <p className="mb-2 text-[13px] font-medium text-ink/80">{t('Hora')}</p>
           <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-8">
             {(porDia.get(dia) ?? []).map((h) => (
               <button
@@ -468,19 +469,19 @@ function ElegirHora({ onHecho }: { onHecho: () => void }) {
               </button>
             ))}
           </div>
-          <p className="mt-2 text-xs text-muted">Horas en tu zona horaria · llamadas de 30 minutos.</p>
+          <p className="mt-2 text-xs text-muted">{t('Horas en tu zona horaria · llamadas de 30 minutos.')}</p>
         </div>
       )}
 
       {hora && (
         <div className="grid max-w-xl grid-cols-[minmax(0,1fr)] gap-4 border-t border-line pt-5 sm:grid-cols-2">
           <div className="sm:col-span-2">
-            <p className="mb-2 text-[13px] font-medium text-ink/80">¿Cómo prefieres hablar?</p>
+            <p className="mb-2 text-[13px] font-medium text-ink/80">{t('¿Cómo prefieres hablar?')}</p>
             <div className="flex flex-wrap gap-2">
               {(
                 [
-                  ['telefono', 'Que me llamen al teléfono', Phone],
-                  ['meet', 'Videollamada (Google Meet)', Video],
+                  ['telefono', t('Que me llamen al teléfono'), Phone],
+                  ['meet', t('Videollamada (Google Meet)'), Video],
                 ] as const
               ).map(([id, label, Icono]) => (
                 <button
@@ -498,15 +499,15 @@ function ElegirHora({ onHecho }: { onHecho: () => void }) {
               ))}
             </div>
           </div>
-          <Field label="Teléfono de contacto">
+          <Field label={t('Teléfono de contacto')}>
             <Input type="tel" value={telefono} onChange={(e) => setTelefono(e.target.value)} />
           </Field>
-          <Field label="Motivo (opcional)" className="sm:col-span-2">
-            <Textarea value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder="Ej.: revisar la declaración del trimestre" />
+          <Field label={t('Motivo (opcional)')} className="sm:col-span-2">
+            <Textarea value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder={t('Ej.: revisar la declaración del trimestre')} />
           </Field>
           <div className="sm:col-span-2">
             <Button type="submit" variant="accent" className="!h-auto w-full !whitespace-normal py-3 text-left sm:w-auto" icon={<CalendarClock className="size-4 shrink-0" />} loading={enviando}>
-              Confirmar cita · {fLargo.format(new Date(hora))}
+              {t('Confirmar cita ·')} {fLargo.format(new Date(hora))}
             </Button>
           </div>
         </div>
@@ -524,7 +525,7 @@ function Hecho({ titulo, texto, enlace }: { titulo: string; texto: string; enlac
         <p className="mt-1 text-sm text-ink/75">{texto}</p>
         {enlace && (
           <a href={enlace} target="_blank" rel="noreferrer" className="mt-2 inline-block text-sm font-medium underline">
-            Abrir Google Meet
+            {t('Abrir Google Meet')}
           </a>
         )}
       </div>

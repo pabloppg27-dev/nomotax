@@ -12,15 +12,16 @@ import IngresoExterno from '../components/IngresoExterno'
 import PeriodPicker from '../components/PeriodPicker'
 import UploadZone from '../components/UploadZone'
 import { Badge, Button, Card, Empty, Loading, Modal, PageHeader, cx } from '../components/ui'
+import { t } from '../lib/i18n'
 
 type Filtro = 'todas' | 'borrador' | 'pendientes' | 'cobrada' | 'externa'
 
 const FILTROS: { id: Filtro; label: string }[] = [
-  { id: 'todas', label: 'Todas' },
-  { id: 'pendientes', label: 'Pendientes de cobro' },
-  { id: 'cobrada', label: 'Cobradas' },
-  { id: 'borrador', label: 'Borradores' },
-  { id: 'externa', label: 'Subidas' },
+  { id: 'todas', label: t('Todas') },
+  { id: 'pendientes', label: t('Pendientes de cobro') },
+  { id: 'cobrada', label: t('Cobradas') },
+  { id: 'borrador', label: t('Borradores') },
+  { id: 'externa', label: t('Subidas') },
 ]
 
 export default function Facturas() {
@@ -111,20 +112,20 @@ export default function Facturas() {
 
   const nueva = (
     <Button icon={<Plus className="size-4" />} onClick={() => navigate('/facturas/nueva')}>
-      Nueva factura
+      {t('Nueva factura')}
     </Button>
   )
 
   return (
     <>
       <PageHeader
-        title="Facturas"
-        subtitle="Tus facturas emitidas: créalas aquí o sube las que hagas con otro programa."
+        title={t('Facturas')}
+        subtitle={t('Tus facturas emitidas: créalas aquí o sube las que hagas con otro programa.')}
         actions={
           <>
             {rol !== 'comercial' && (
               <Button variant="secondary" icon={<FileUp className="size-4" />} onClick={() => setSubir(true)}>
-                Subir factura
+                {t('Subir factura')}
               </Button>
             )}
             {nueva}
@@ -134,15 +135,15 @@ export default function Facturas() {
 
       <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
         <Card className="p-4">
-          <p className="text-sm text-muted">Facturado (base)</p>
+          <p className="text-sm text-muted">{t('Facturado (base)')}</p>
           <p className="num mt-1 text-xl font-semibold">{eur(kpis.base)}</p>
         </Card>
         <Card className="p-4">
-          <p className="text-sm text-muted">IVA repercutido</p>
+          <p className="text-sm text-muted">{t('IVA repercutido')}</p>
           <p className="num mt-1 text-xl font-semibold">{eur(kpis.iva)}</p>
         </Card>
         <Card className="col-span-2 p-4 sm:col-span-1">
-          <p className="text-sm text-muted">Pendiente de cobro</p>
+          <p className="text-sm text-muted">{t('Pendiente de cobro')}</p>
           <p className="num mt-1 text-xl font-semibold">{eur(kpis.pendiente)}</p>
         </Card>
       </div>
@@ -171,19 +172,19 @@ export default function Facturas() {
         ) : visibles.length === 0 ? (
           <Empty
             icon={<FileText className="size-5" />}
-            title={lista.length ? 'No hay facturas con estos filtros' : 'Todavía no tienes facturas'}
-            text={lista.length ? 'Cambia el periodo o el filtro.' : 'Crea tu primera factura o sube las que ya tengas.'}
+            title={lista.length ? t('No hay facturas con estos filtros') : t('Todavía no tienes facturas')}
+            text={lista.length ? t('Cambia el periodo o el filtro.') : t('Crea tu primera factura o sube las que ya tengas.')}
             action={lista.length ? undefined : nueva}
           />
         ) : (
           <table className="w-full text-left text-[15px]">
             <thead className="hidden border-b border-line bg-paper text-xs uppercase tracking-wide text-muted sm:table-header-group">
               <tr>
-                <th className="px-4 py-3 font-medium">Número</th>
-                <th className="px-4 py-3 font-medium">Fecha</th>
-                <th className="px-4 py-3 font-medium">Cliente</th>
-                <th className="px-4 py-3 font-medium">Estado</th>
-                <th className="px-4 py-3 text-right font-medium">Total</th>
+                <th className="px-4 py-3 font-medium">{t('Número')}</th>
+                <th className="px-4 py-3 font-medium">{t('Fecha')}</th>
+                <th className="px-4 py-3 font-medium">{t('Cliente')}</th>
+                <th className="px-4 py-3 font-medium">{t('Estado')}</th>
+                <th className="px-4 py-3 text-right font-medium">{t('Total')}</th>
               </tr>
             </thead>
             <tbody>
@@ -196,12 +197,12 @@ export default function Facturas() {
                     className="grid cursor-pointer grid-cols-[1fr_auto] gap-x-3 border-b border-line px-4 py-3 last:border-0 hover:bg-paper sm:table-row sm:p-0"
                   >
                     <td className="font-medium sm:px-4 sm:py-3">
-                      {f.numero || <span className="text-muted">Borrador</span>}
+                      {f.numero || <span className="text-muted">{t('Borrador')}</span>}
                       {f.origen === 'externa' && <span className="ml-2 text-xs font-normal text-muted">subida</span>}
                       {f.tipo === 'rectificativa' && <span className="ml-2 text-xs font-normal text-muted">rectificativa</span>}
                       {f.enviada_at && (
-                        <span title={`Enviada el ${fecha(f.enviada_at)} a ${f.enviada_a ?? ''}`} className="ml-2 inline-flex align-[-2px] text-muted">
-                          <MailCheck className="size-4" aria-label="Enviada por email" />
+                        <span title={t('Enviada el {v1} a {v2}', { v1: fecha(f.enviada_at), v2: f.enviada_a ?? '' })} className="ml-2 inline-flex align-[-2px] text-muted">
+                          <MailCheck className="size-4" aria-label={t('Enviada por email')} />
                         </span>
                       )}
                     </td>
@@ -212,7 +213,7 @@ export default function Facturas() {
                     <td className="order-5 justify-self-end sm:order-none sm:px-4 sm:py-3">
                       <span className="inline-flex gap-1">
                         <Badge tono={est.tono}>{est.label}</Badge>
-                        {f.contabilizado && <Badge tono="verde">Contab.</Badge>}
+                        {f.contabilizado && <Badge tono="verde">{t('Contab.')}</Badge>}
                       </span>
                     </td>
                     <td className="num order-2 text-right font-medium sm:order-none sm:px-4 sm:py-3">
@@ -232,19 +233,19 @@ export default function Facturas() {
       <Modal
         open={subir}
         onClose={cerrarSubir}
-        title="Subir facturas emitidas"
+        title={t('Subir facturas emitidas')}
         footer={<Button onClick={cerrarSubir}>OK</Button>}
       >
         <UploadZone
           compacto
           onFiles={subirExternas}
-          titulo="Arrastra aquí las facturas"
-          texto="Para facturas que hayas hecho con otro programa. Puedes ir añadiendo todas las que quieras y pulsar OK al acabar: se leen en segundo plano y puedes seguir trabajando."
+          titulo={t('Arrastra aquí las facturas')}
+          texto={t('Para facturas que hayas hecho con otro programa. Puedes ir añadiendo todas las que quieras y pulsar OK al acabar: se leen en segundo plano y puedes seguir trabajando.')}
         />
         {añadidas.length > 0 && (
           <div className="mt-4">
             <p className="mb-2 text-sm font-medium">
-              {añadidas.length === 1 ? '1 factura añadida' : `${añadidas.length} facturas añadidas`}
+              {añadidas.length === 1 ? t('1 factura añadida') : t('{length} facturas añadidas', { length: añadidas.length })}
             </p>
             <ul className="divide-y divide-line rounded-xl border border-line">
               {añadidas.map((s) => (
@@ -258,11 +259,11 @@ export default function Facturas() {
                   )}
                   <span className="min-w-0 flex-1 truncate">{s.nombre}</span>
                   <span className="shrink-0 text-xs text-muted">
-                    {s.estado === 'esperando' && 'En cola'}
-                    {s.estado === 'subiendo' && 'Subiendo…'}
-                    {s.estado === 'leyendo' && 'Leyendo…'}
-                    {s.estado === 'hecho' && 'Lista'}
-                    {s.estado === 'error' && 'Revisar'}
+                    {s.estado === 'esperando' && t('En cola')}
+                    {s.estado === 'subiendo' && t('Subiendo…')}
+                    {s.estado === 'leyendo' && t('Leyendo…')}
+                    {s.estado === 'hecho' && t('Lista')}
+                    {s.estado === 'error' && t('Revisar')}
                   </span>
                 </li>
               ))}

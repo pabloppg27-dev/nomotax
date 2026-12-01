@@ -20,6 +20,7 @@ import CobroFactura, { type EleccionCobro } from '../components/CobroFactura'
 import { cambioBCE } from '../lib/divisas'
 import { cobroPropuesto, copiaCuentas, cuentaPorDefecto, cuentasDe, cuentasDeFactura, dinero, esEur, importesFactura } from '../lib/cuentasBancarias'
 import { Badge, Button, Card, Field, Input, Loading, Modal, Select, Textarea, confirmar, notify } from '../components/ui'
+import { t } from '../lib/i18n'
 
 export default function FacturaEditor() {
   const { id } = useParams()
@@ -91,7 +92,7 @@ export default function FacturaEditor() {
       .single()
       .then(({ data, error }) => {
         if (error || !data) {
-          notify('No se ha encontrado la factura', 'error')
+          notify(t('No se ha encontrado la factura'), 'error')
           navigate('/facturas')
           return
         }
@@ -209,15 +210,15 @@ export default function FacturaEditor() {
 
   const validar = () => {
     if (!cliente.nombre) {
-      notify('Elige un cliente', 'error')
+      notify(t('Elige un cliente'), 'error')
       return false
     }
     if (!payload().lineas.length) {
-      notify('Añade al menos un concepto', 'error')
+      notify(t('Añade al menos un concepto'), 'error')
       return false
     }
     if (otraMoneda && conCuentas && !cambio) {
-      notify(cargandoCambio ? 'Espera un segundo: estamos consultando el cambio del BCE' : `No hay cambio del BCE para ${cobro.moneda}: prueba otra vez o factura en euros`, 'error')
+      notify(cargandoCambio ? t('Espera un segundo: estamos consultando el cambio del BCE') : t('No hay cambio del BCE para {moneda}: prueba otra vez o factura en euros', { moneda: cobro.moneda }), 'error')
       return false
     }
     return true
@@ -251,39 +252,39 @@ export default function FacturaEditor() {
 
   const guardarBorrador = async () => {
     const f = await guardar()
-    if (f) notify('Borrador guardado')
+    if (f) notify(t('Borrador guardado'))
   }
 
   const emitir = async () => {
     if (!validar()) return
     if (esRectificativa && !motivo.trim()) {
-      notify('Explica el motivo de la rectificación antes de emitirla', 'error')
+      notify(t('Explica el motivo de la rectificación antes de emitirla'), 'error')
       return
     }
     if (faltanDatosPropios) {
-      notify('Completa tu nombre, NIF y dirección en «Mi perfil» antes de emitir', 'error')
+      notify(t('Completa tu nombre, NIF y dirección en «Mi perfil» antes de emitir'), 'error')
       return
     }
     if (!cliente.nif) {
       const seguir = await confirmar({
-        titulo: 'Falta el NIF del cliente',
-        texto: 'Una factura completa debe llevar el NIF del destinatario. ¿Quieres emitirla igualmente?',
-        accion: 'Emitir sin NIF',
+        titulo: t('Falta el NIF del cliente'),
+        texto: t('Una factura completa debe llevar el NIF del destinatario. ¿Quieres emitirla igualmente?'),
+        accion: t('Emitir sin NIF'),
       })
       if (!seguir) return
     }
     const ok = await confirmar({
-      titulo: esRectificativa ? 'Emitir factura rectificativa' : 'Emitir factura',
+      titulo: esRectificativa ? t('Emitir factura rectificativa') : t('Emitir factura'),
       texto:
-        `Se le asignará el siguiente número de la serie ${factura?.serie ?? owner.serie_factura} con fecha ${fechaLarga(fecha)}. ` +
-        'Una vez emitida no se puede modificar ni borrar.' +
-        (MODO_PRUEBAS_FACTURAS ? ' (Modo pruebas: el PDF saldrá marcado como documento de pruebas.)' : ''),
-      accion: 'Emitir',
+        t('Se le asignará el siguiente número de la serie {serie} con fecha {fecha}. ', { serie: factura?.serie ?? owner.serie_factura, fecha: fechaLarga(fecha) }) +
+        t('Una vez emitida no se puede modificar ni borrar.') +
+        (MODO_PRUEBAS_FACTURAS ? t(' (Modo pruebas: el PDF saldrá marcado como documento de pruebas.)') : ''),
+      accion: t('Emitir'),
     })
     if (!ok) return
     const f = await guardar({ estado: 'emitida' })
     if (f) {
-      notify(`${esRectificativa ? 'Rectificativa' : 'Factura'} ${f.numero} emitida`)
+      notify(esRectificativa ? t('Rectificativa {numero} emitida', { numero: f.numero }) : t('Factura {numero} emitida', { numero: f.numero }))
       // Siguiente paso natural: mandársela al cliente
       setEnviar(true)
     }
@@ -306,7 +307,7 @@ export default function FacturaEditor() {
     setFechaCobro(null)
     if (error) return notify(await errorMessage(error), 'error')
     aplicar(data as Invoice)
-    notify(estado === 'cobrada' ? 'Marcada como cobrada' : 'Marcada como pendiente de cobro')
+    notify(estado === 'cobrada' ? t('Marcada como cobrada') : t('Marcada como pendiente de cobro'))
   }
 
   const toggleContabilizado = async () => {
@@ -355,22 +356,22 @@ export default function FacturaEditor() {
       .select()
       .single()
     if (error) return notify(await errorMessage(error), 'error')
-    notify('Copia creada como borrador')
+    notify(t('Copia creada como borrador'))
     navigate(`/facturas/${data.id}`)
   }
 
   const borrar = async () => {
     if (!factura) return navigate('/facturas')
     const ok = await confirmar({
-      titulo: 'Eliminar borrador',
-      texto: '¿Eliminar este borrador de factura? No se puede deshacer.',
-      accion: 'Eliminar',
+      titulo: t('Eliminar borrador'),
+      texto: t('¿Eliminar este borrador de factura? No se puede deshacer.'),
+      accion: t('Eliminar'),
       peligro: true,
     })
     if (!ok) return
     const { error } = await supabase.from('invoices').delete().eq('id', factura.id)
     if (error) return notify(await errorMessage(error), 'error')
-    notify('Borrador eliminado')
+    notify(t('Borrador eliminado'))
     navigate('/facturas')
   }
 
@@ -378,19 +379,19 @@ export default function FacturaEditor() {
     factura && factura.estado !== 'borrador'
       ? analizarFacturas([factura, ...rectificadaPor, ...(original ? [original] : [])], hoyISO()).get(factura.id) ?? null
       : factura
-        ? { label: 'Borrador', tono: 'gris' as const }
+        ? { label: t('Borrador'), tono: 'gris' as const }
         : null
   // Anulada del todo por rectificativas, o rectificativa ya descontada de una factura sin cobrar: no hay cobro ni abono que marcar
   const sinMovimiento = est?.label === 'Anulada' || est?.label === 'Aplicada'
   const titulo = esRectificativa
     ? factura?.numero
       ? `Rectificativa ${factura.numero}`
-      : 'Borrador de factura rectificativa'
+      : t('Borrador de factura rectificativa')
     : factura?.numero
       ? `Factura ${factura.numero}`
       : factura
-        ? 'Borrador de factura'
-        : 'Nueva factura'
+        ? t('Borrador de factura')
+        : t('Nueva factura')
 
   return (
     <>
@@ -401,30 +402,29 @@ export default function FacturaEditor() {
       badge={
         <>
           {est && <Badge tono={est.tono}>{est.label}</Badge>}
-          {factura?.contabilizado && <Badge tono="verde">Contabilizada</Badge>}
+          {factura?.contabilizado && <Badge tono="verde">{t('Contabilizada')}</Badge>}
         </>
       }
       aviso={
         <>
           {!bloqueada && faltanDatosPropios && (
             <div className="mb-6 rounded-xl bg-ambar/10 px-4 py-3 text-sm text-ambar">
-              Para emitir facturas necesitas completar tus datos fiscales (nombre, NIF y dirección) en{' '}
+              {t('Para emitir facturas necesitas completar tus datos fiscales (nombre, NIF y dirección) en')}{' '}
               <Link to="/perfil" className="font-medium underline">
-                Mi perfil
+                {t('Mi perfil')}
               </Link>
               .
             </div>
           )}
           {MODO_PRUEBAS_FACTURAS && (
             <div className="mb-6 rounded-xl bg-ink/5 px-4 py-3 text-sm text-ink/75">
-              <strong>Modo pruebas.</strong> La emisión de facturas todavía no está conectada a Verifactu: los PDF salen
-              marcados como documento de pruebas.
+              <strong>{t('Modo pruebas.')}</strong> {t('La emisión de facturas todavía no está conectada a Verifactu: los PDF salen marcados como documento de pruebas.')}
             </div>
           )}
           {esRectificativa && factura && (
             <Card className="mb-6 border-ink/20 p-5 sm:p-6">
               <p className="mb-4 text-[15px]">
-                Rectifica la factura{' '}
+                {t('Rectifica la factura')}{' '}
                 {factura.rectifica_id ? (
                   <Link to={`/facturas/${factura.rectifica_id}`} className="font-medium underline">
                     {factura.rectifica_numero}
@@ -435,26 +435,26 @@ export default function FacturaEditor() {
                 {factura.rectifica_fecha && ` del ${fmtFecha(factura.rectifica_fecha)}`}.
                 {!bloqueada && (
                   <span className="mt-1 block text-sm text-muted">
-                    Por defecto anula la factura entera. Si solo corriges una parte, deja en los conceptos únicamente la diferencia.
+                    {t('Por defecto anula la factura entera. Si solo corriges una parte, deja en los conceptos únicamente la diferencia.')}
                   </span>
                 )}
               </p>
               <div className="grid gap-3 md:grid-cols-2">
-                <Field label="Causa">
+                <Field label={t('Causa')}>
                   <Select value={causa} disabled={bloqueada} onChange={(e) => setCausa(e.target.value as CausaRectificacion)}>
                     {CAUSAS_RECTIFICACION.map((c) => (
                       <option key={c.id} value={c.id}>
-                        {c.id} · {c.nombre}
+                        {c.id} · {t(c.nombre)}
                       </option>
                     ))}
                   </Select>
                 </Field>
-                <Field label="Motivo (aparece en la factura)">
+                <Field label={t('Motivo (aparece en la factura)')}>
                   <Input
                     value={motivo}
                     disabled={bloqueada}
                     onChange={(e) => setMotivo(e.target.value)}
-                    placeholder="Ej.: error en el precio del servicio"
+                    placeholder={t('Ej.: error en el precio del servicio')}
                   />
                 </Field>
               </div>
@@ -462,12 +462,12 @@ export default function FacturaEditor() {
           )}
           {rectificadaPor.length > 0 && (
             <div className="mb-6 rounded-xl bg-ambar/10 px-4 py-3 text-sm">
-              Esta factura está rectificada por{' '}
+              {t('Esta factura está rectificada por')}{' '}
               {rectificadaPor.map((r, i) => (
                 <span key={r.id}>
                   {i > 0 && ', '}
                   <Link to={`/facturas/${r.id}`} className="font-medium underline">
-                    {r.numero ?? 'un borrador'}
+                    {r.numero ?? t('un borrador')}
                   </Link>
                 </span>
               ))}
@@ -476,7 +476,7 @@ export default function FacturaEditor() {
           )}
           {factura?.quote_id && (
             <p className="-mt-3 mb-6 text-sm text-muted">
-              Creada a partir de un{' '}
+              {t('Creada a partir de un')}{' '}
               <Link to={`/presupuestos/${factura.quote_id}`} className="underline">
                 presupuesto
               </Link>
@@ -500,25 +500,25 @@ export default function FacturaEditor() {
             }}
           />
           {cliente.nombre && idiomaDePais(cliente.pais) !== 'es' && (
-            <p className="mt-2 text-sm text-muted">El PDF saldrá en {NOMBRE_IDIOMA[idiomaDePais(cliente.pais)]} (cliente de {cliente.pais}).</p>
+            <p className="mt-2 text-sm text-muted">{t('El PDF saldrá en')} {NOMBRE_IDIOMA[idiomaDePais(cliente.pais)]} {t('(cliente de')} {cliente.pais}).</p>
           )}
         </>
       }
       fechas={
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Fecha de factura">
+          <Field label={t('Fecha de factura')}>
             <Input type="date" value={fecha} disabled={bloqueada} onChange={(e) => {
                 // Si el vencimiento iba el mismo día que la fecha, lo mueve con ella
                 if (vencimiento === fecha) setVencimiento(e.target.value)
                 setFecha(e.target.value)
               }} />
           </Field>
-          <Field label="Vencimiento">
+          <Field label={t('Vencimiento')}>
             <Input type="date" value={vencimiento} disabled={bloqueada} onChange={(e) => setVencimiento(e.target.value)} />
           </Field>
           <p className="col-span-2 text-sm text-muted">
-            Serie <strong className="text-ink">{factura?.serie ?? owner.serie_factura}</strong>{esRectificativa && ' (rectificativas)'}
-            {factura?.numero ? ` · Nº ${factura.numero}` : ' · el número se asigna al emitir'}
+            {t('Serie')} <strong className="text-ink">{factura?.serie ?? owner.serie_factura}</strong>{esRectificativa && t(' (rectificativas)')}
+            {factura?.numero ? t(' · Nº {numero}', { numero: factura.numero }) : t(' · el número se asigna al emitir')}
           </p>
         </div>
       }
@@ -541,7 +541,7 @@ export default function FacturaEditor() {
       }
       notas={
         <Textarea
-          placeholder="Texto que aparecerá en la factura (opcional)"
+          placeholder={t('Texto que aparecerá en la factura (opcional)')}
           value={notas}
           disabled={bloqueada}
           onChange={(e) => setNotas(e.target.value)}
@@ -552,7 +552,7 @@ export default function FacturaEditor() {
           <TotalsBox totales={totales} irpfPct={irpf} onIrpf={setIrpf} disabled={bloqueada} />
           {otraMoneda && enMoneda !== null && (
             <p className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-lima/40 px-4 py-2.5 text-[15px]">
-              <span>En la factura</span>
+              <span>{t('En la factura')}</span>
               <span className="num font-semibold">{dinero(enMoneda, cobro.moneda)}</span>
             </p>
           )}
@@ -563,41 +563,41 @@ export default function FacturaEditor() {
           <>
             {!soloBorradores && (
               <Button variant={factura.enviada_at ? 'secondary' : 'accent'} icon={<Mail className="size-4" />} onClick={() => setEnviar(true)}>
-                {factura.enviada_at ? 'Enviar otra vez' : 'Enviar por email'}
+                {factura.enviada_at ? t('Enviar otra vez') : t('Enviar por email')}
               </Button>
             )}
             {factura.enviada_at && (
               <p className="-mt-1 px-1 text-xs text-muted">
-                Enviada el {fmtFecha(factura.enviada_at)} a {factura.enviada_a}
+                {t('Enviada el')} {fmtFecha(factura.enviada_at)} a {factura.enviada_a}
               </p>
             )}
             <Button icon={<Download className="size-4" />} onClick={pdf}>
-              Descargar PDF
+              {t('Descargar PDF')}
             </Button>
             {sinMovimiento || soloBorradores ? null : factura.estado === 'emitida' ? (
               <Button variant="secondary" icon={<CheckCircle2 className="size-4" />} onClick={() => setFechaCobro(hoyISO())}>
-                {esRectificativa ? 'Marcar como abonada' : 'Marcar como cobrada'}
+                {esRectificativa ? t('Marcar como abonada') : t('Marcar como cobrada')}
               </Button>
             ) : (
               <Button variant="secondary" icon={<Undo2 className="size-4" />} onClick={() => cambiarEstado('emitida')}>
-                {esRectificativa ? 'Marcar como pendiente de abono' : 'Marcar como pendiente de cobro'}
+                {esRectificativa ? t('Marcar como pendiente de abono') : t('Marcar como pendiente de cobro')}
               </Button>
             )}
             {!esRectificativa && !sinMovimiento && !soloBorradores && (
               <Button variant="secondary" icon={<FileMinus className="size-4" />} onClick={crearRectificativa}>
-                Crear factura rectificativa
+                {t('Crear factura rectificativa')}
               </Button>
             )}
             {!esRectificativa && (
               <Button variant="ghost" icon={<Copy className="size-4" />} onClick={duplicar}>
-                Duplicar como borrador
+                {t('Duplicar como borrador')}
               </Button>
             )}
-            <p className="px-1 text-xs text-muted">Las facturas emitidas no se pueden modificar ni borrar: se corrigen con una rectificativa.</p>
+            <p className="px-1 text-xs text-muted">{t('Las facturas emitidas no se pueden modificar ni borrar: se corrigen con una rectificativa.')}</p>
             {isAdvisor && (
               <label className="mt-2 flex items-center gap-2 px-1 text-sm">
                 <input type="checkbox" className="size-4 accent-ink" checked={factura.contabilizado} onChange={toggleContabilizado} />
-                Contabilizada por el asesor
+                {t('Contabilizada por el asesor')}
               </label>
             )}
           </>
@@ -606,25 +606,25 @@ export default function FacturaEditor() {
             {soloBorradores ? (
               <>
                 <Button variant="accent" icon={<Save className="size-4" />} loading={guardando} onClick={guardarBorrador}>
-                  Guardar borrador
+                  {t('Guardar borrador')}
                 </Button>
-                <p className="px-1 text-xs text-muted">La emite el titular o alguien de administración: le aparecerá en Facturas como borrador.</p>
+                <p className="px-1 text-xs text-muted">{t('La emite el titular o alguien de administración: le aparecerá en Facturas como borrador.')}</p>
               </>
             ) : (
               <>
                 <Button variant="accent" icon={<Send className="size-4" />} onClick={emitir} disabled={guardando}>
-                  {esRectificativa ? 'Emitir rectificativa' : 'Emitir factura'}
+                  {esRectificativa ? t('Emitir rectificativa') : t('Emitir factura')}
                 </Button>
                 <Button icon={<Save className="size-4" />} loading={guardando} onClick={guardarBorrador}>
-                  Guardar borrador
+                  {t('Guardar borrador')}
                 </Button>
               </>
             )}
             <Button variant="secondary" icon={<Download className="size-4" />} onClick={pdf}>
-              Vista previa en PDF
+              {t('Vista previa en PDF')}
             </Button>
             <Button variant="ghost" icon={<Trash2 className="size-4" />} onClick={borrar} className="text-rojo">
-              {factura ? 'Eliminar borrador' : 'Descartar'}
+              {factura ? t('Eliminar borrador') : t('Descartar')}
             </Button>
           </>
         )
@@ -641,19 +641,19 @@ export default function FacturaEditor() {
       <Modal
         open
         onClose={() => setFechaCobro(null)}
-        title={esRectificativa ? '¿Cuándo se abonó?' : '¿Cuándo la cobraste?'}
+        title={esRectificativa ? t('¿Cuándo se abonó?') : t('¿Cuándo la cobraste?')}
         footer={
           <>
             <Button variant="secondary" onClick={() => setFechaCobro(null)}>
-              Cancelar
+              {t('Cancelar')}
             </Button>
             <Button icon={<CheckCircle2 className="size-4" />} onClick={() => cambiarEstado('cobrada', fechaCobro || hoyISO())}>
-              {esRectificativa ? 'Marcar como abonada' : 'Marcar como cobrada'}
+              {esRectificativa ? t('Marcar como abonada') : t('Marcar como cobrada')}
             </Button>
           </>
         }
       >
-        <Field label="Fecha del cobro" hint="Así el banco y los clientes de la contabilidad cuadran con tu extracto.">
+        <Field label={t('Fecha del cobro')} hint={t('Así el banco y los clientes de la contabilidad cuadran con tu extracto.')}>
           <Input type="date" value={fechaCobro} onChange={(e) => setFechaCobro(e.target.value)} />
         </Field>
       </Modal>

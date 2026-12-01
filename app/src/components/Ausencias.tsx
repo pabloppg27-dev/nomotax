@@ -24,6 +24,7 @@ import { COMUNIDADES, comunidadDe, festivosDe, hayCalendario, provinciaDeTrabajo
 import { adjuntarJustificante, anularAusencia, cargarFestivosLocales, cerrarBaja, pedirAusencia, resolverAusencia } from '../lib/ausenciasApi'
 import type { CentroTrabajo, Profile } from '../lib/types'
 import { Badge, Button, Card, Field, Input, Modal, Select, Textarea, cx, notify } from './ui'
+import { t as tr } from '../lib/i18n'
 
 export const hoyIso = () => new Date().toLocaleDateString('sv-SE')
 
@@ -67,7 +68,7 @@ export const TONO_TIPO: Record<TipoAusencia, string> = {
 }
 
 export function BadgeEstado({ a }: { a: Ausencia }) {
-  if (a.tipo === 'baja' && a.estado === 'aprobada') return <Badge tono="gris">{a.hasta ? 'Comunicada' : 'Abierta'}</Badge>
+  if (a.tipo === 'baja' && a.estado === 'aprobada') return <Badge tono="gris">{a.hasta ? tr('Comunicada') : tr('Abierta')}</Badge>
   const tono = { pendiente: 'ambar', aprobada: 'verde', rechazada: 'rojo', anulada: 'gris' } as const
   return <Badge tono={tono[a.estado]}>{NOMBRE_ESTADO_AUSENCIA[a.estado]}</Badge>
 }
@@ -76,7 +77,7 @@ export const ICONO_TIPO: Record<TipoAusencia, typeof Umbrella> = { vacaciones: U
 
 // ------------------------------------------------------------------ Saldo de vacaciones
 
-export function TarjetaSaldo({ saldo, titulo = 'Tus vacaciones' }: { saldo: SaldoVacaciones; titulo?: string }) {
+export function TarjetaSaldo({ saldo, titulo = tr('Tus vacaciones') }: { saldo: SaldoVacaciones; titulo?: string }) {
   const usado = Math.min(100, Math.round(((saldo.aprobados + saldo.pendientes) / Math.max(1, saldo.derecho)) * 100))
   const aprob = Math.min(100, Math.round((saldo.aprobados / Math.max(1, saldo.derecho)) * 100))
   return (
@@ -86,11 +87,11 @@ export function TarjetaSaldo({ saldo, titulo = 'Tus vacaciones' }: { saldo: Sald
           <h2 className="font-semibold">
             {titulo} {saldo.anio}
           </h2>
-          <p className="mt-0.5 text-sm text-muted">Días laborables (de lunes a viernes, sin festivos)</p>
+          <p className="mt-0.5 text-sm text-muted">{tr('Días laborables (de lunes a viernes, sin festivos)')}</p>
         </div>
         <p className="num text-right">
           <span className="rounded-md bg-lima px-2 py-0.5 text-2xl font-semibold">{saldo.quedan}</span>
-          <span className="mt-1 block text-sm text-muted">de {saldo.derecho} te quedan</span>
+          <span className="mt-1 block text-sm text-muted">de {saldo.derecho} {tr('te quedan')}</span>
         </p>
       </div>
       <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-ink/10">
@@ -101,23 +102,23 @@ export function TarjetaSaldo({ saldo, titulo = 'Tus vacaciones' }: { saldo: Sald
       </div>
       <dl className="num mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
         <div>
-          <dt className="inline text-muted">Disfrutados </dt>
+          <dt className="inline text-muted">{tr('Disfrutados')} </dt>
           <dd className="inline font-medium">{saldo.disfrutados}</dd>
         </div>
         <div>
-          <dt className="inline text-muted">Aprobados por venir </dt>
+          <dt className="inline text-muted">{tr('Aprobados por venir')} </dt>
           <dd className="inline font-medium">{saldo.aprobados - saldo.disfrutados}</dd>
         </div>
         <div>
-          <dt className="inline text-muted">Pendientes de aprobar </dt>
+          <dt className="inline text-muted">{tr('Pendientes de aprobar')} </dt>
           <dd className="inline font-medium">{saldo.pendientes}</dd>
         </div>
       </dl>
       {(saldo.proporcional || saldo.sinDato) && (
         <p className="mt-3 text-xs text-muted">
           {saldo.sinDato
-            ? 'Tu ficha no tiene los días de vacaciones del contrato: contamos el mínimo legal (30 días naturales, unos 22 laborables).'
-            : 'Proporcionales a los días que trabajas este año.'}
+            ? tr('Tu ficha no tiene los días de vacaciones del contrato: contamos el mínimo legal (30 días naturales, unos 22 laborables).')
+            : tr('Proporcionales a los días que trabajas este año.')}
         </p>
       )}
     </Card>
@@ -191,39 +192,39 @@ export function ModalAusencia({
   const excesos = porAnio.filter((x) => x.dias > x.quedan)
   const bloqueado = !admin && excesos.length > 0
   const textoExceso = excesos
-    .map((x) => (x.quedan > 0 ? `en ${x.anio} solo te quedan ${x.quedan} ${x.quedan === 1 ? 'día' : 'días'} de ${x.derecho}` : `en ${x.anio} ya no te quedan días (tienes ${x.derecho})`))
+    .map((x) => (x.quedan > 0 ? tr('en {anio} solo te quedan {quedan} {v3} de {derecho}', { anio: x.anio, quedan: x.quedan, v3: x.quedan === 1 ? 'día' : 'días', derecho: x.derecho }) : tr('en {anio} ya no te quedan días (tienes {derecho})', { anio: x.anio, derecho: x.derecho })))
     .join(' y ')
   const ayuda = tipo === 'permiso' ? SUBTIPOS_PERMISO.find((s) => s.id === subtipo)?.ayuda : null
 
   const enviar = async () => {
-    if (!trab) return notify('Elige el trabajador', 'error')
-    if (!desde) return notify('Pon el primer día', 'error')
-    if (fin && fin < desde) return notify('El último día no puede ser anterior al primero', 'error')
-    if (tipo === 'permiso' && !subtipo) return notify('Elige el tipo de permiso', 'error')
-    if (tipo === 'permiso' && subtipo === 'otro' && !motivo.trim()) return notify('Explica el motivo del permiso', 'error')
-    if (tipo !== 'baja' && dias === 0) return notify('Esas fechas no tienen ningún día laborable', 'error')
-    if (bloqueado) return notify(`No puedes pedir tantos días: ${textoExceso}.`, 'error')
+    if (!trab) return notify(tr('Elige el trabajador'), 'error')
+    if (!desde) return notify(tr('Pon el primer día'), 'error')
+    if (fin && fin < desde) return notify(tr('El último día no puede ser anterior al primero'), 'error')
+    if (tipo === 'permiso' && !subtipo) return notify(tr('Elige el tipo de permiso'), 'error')
+    if (tipo === 'permiso' && subtipo === 'otro' && !motivo.trim()) return notify(tr('Explica el motivo del permiso'), 'error')
+    if (tipo !== 'baja' && dias === 0) return notify(tr('Esas fechas no tienen ningún día laborable'), 'error')
+    if (bloqueado) return notify(tr('No puedes pedir tantos días: {textoExceso}.', { textoExceso }), 'error')
     setEnviando(true)
     try {
       const a = await pedirAusencia({ cuenta, trabajadorId: trab, tipo, subtipo: subtipo || null, desde, hasta: fin, motivo, archivo }, admin)
       notify(
         admin
-          ? 'Ausencia apuntada'
+          ? tr('Ausencia apuntada')
           : tipo === 'baja'
-            ? 'Baja comunicada a la empresa'
-            : 'Solicitud enviada: la empresa la revisará',
+            ? tr('Baja comunicada a la empresa')
+            : tr('Solicitud enviada: la empresa la revisará'),
       )
       onHecho(a)
     } catch (e) {
-      notify(e instanceof Error ? e.message : 'No se ha podido guardar', 'error')
+      notify(e instanceof Error ? e.message : tr('No se ha podido guardar'), 'error')
     } finally {
       setEnviando(false)
     }
   }
 
   const titulo = admin
-    ? 'Apuntar una ausencia'
-    : { vacaciones: 'Pedir vacaciones', permiso: 'Pedir un permiso', baja: 'Comunicar una baja' }[tipo]
+    ? tr('Apuntar una ausencia')
+    : { vacaciones: tr('Pedir vacaciones'), permiso: tr('Pedir un permiso'), baja: tr('Comunicar una baja') }[tipo]
 
   return (
     <Modal
@@ -233,17 +234,17 @@ export function ModalAusencia({
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
-            Cancelar
+            {tr('Cancelar')}
           </Button>
           <Button onClick={enviar} loading={enviando} disabled={bloqueado}>
-            {admin ? 'Apuntar' : tipo === 'baja' ? 'Comunicar la baja' : 'Enviar solicitud'}
+            {admin ? tr('Apuntar') : tipo === 'baja' ? tr('Comunicar la baja') : tr('Enviar solicitud')}
           </Button>
         </>
       }
     >
       <div className="space-y-4">
         {admin && (
-          <Field label="Trabajador">
+          <Field label={tr('Trabajador')}>
             <Select value={trab} onChange={(e) => setTrab(e.target.value)}>
               {trabajadores.map((t) => (
                 <option key={t.id} value={t.id}>
@@ -254,7 +255,7 @@ export function ModalAusencia({
           </Field>
         )}
 
-        <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Tipo de ausencia">
+        <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label={tr('Tipo de ausencia')}>
           {(['vacaciones', 'permiso', 'baja'] as const).map((t) => {
             const Icono = ICONO_TIPO[t]
             return (
@@ -274,16 +275,16 @@ export function ModalAusencia({
                 )}
               >
                 <Icono className="size-4" />
-                {t === 'vacaciones' ? 'Vacaciones' : t === 'permiso' ? 'Permiso' : 'Baja'}
+                {t === 'vacaciones' ? tr('Vacaciones') : t === 'permiso' ? tr('Permiso') : tr('Baja')}
               </button>
             )
           })}
         </div>
 
         {tipo === 'permiso' && (
-          <Field label="Tipo de permiso" hint={ayuda ? `${ayuda} Tu convenio puede darte más.` : undefined}>
+          <Field label={tr('Tipo de permiso')} hint={ayuda ? tr('{ayuda} Tu convenio puede darte más.', { ayuda }) : undefined}>
             <Select value={subtipo} onChange={(e) => setSubtipo(e.target.value)}>
-              <option value="">Elige…</option>
+              <option value="">{tr('Elige…')}</option>
               {SUBTIPOS_PERMISO.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.nombre}
@@ -293,7 +294,7 @@ export function ModalAusencia({
           </Field>
         )}
         {tipo === 'baja' && (
-          <Field label="Tipo de baja">
+          <Field label={tr('Tipo de baja')}>
             <Select value={subtipo} onChange={(e) => setSubtipo(e.target.value)}>
               {SUBTIPOS_BAJA.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -305,29 +306,29 @@ export function ModalAusencia({
         )}
 
         <div className="grid grid-cols-2 gap-3">
-          <Field label={tipo === 'baja' ? 'Primer día de baja' : 'Primer día'}>
+          <Field label={tipo === 'baja' ? tr('Primer día de baja') : tr('Primer día')}>
             <Input type="date" value={desde} onChange={(e) => setDesde(e.target.value)} />
           </Field>
-          <Field label={tipo === 'baja' ? 'Último día de baja' : 'Último día'}>
+          <Field label={tipo === 'baja' ? tr('Último día de baja') : tr('Último día')}>
             <Input type="date" value={tipo === 'baja' && sinAlta ? '' : hasta} min={desde || undefined} disabled={tipo === 'baja' && sinAlta} onChange={(e) => setHasta(e.target.value)} />
           </Field>
         </div>
         {tipo === 'baja' && (
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" className="size-4 accent-ink" checked={sinAlta} onChange={(e) => setSinAlta(e.target.checked)} />
-            Todavía no tengo el alta
+            {tr('Todavía no tengo el alta')}
           </label>
         )}
 
         {desde && (tipo !== 'baja' || !sinAlta) && (
           <p className="num rounded-xl bg-paper px-4 py-3 text-sm">
             <strong>
-              {dias} {dias === 1 ? 'día laborable' : 'días laborables'}
+              {dias} {dias === 1 ? tr('día laborable') : tr('días laborables')}
             </strong>
             {porAnio.length === 1 && !excesos.length && (
               <span className="text-muted">
                 {' '}
-                · {admin ? 'le quedarán' : 'te quedarán'} {porAnio[0].quedan - porAnio[0].dias} de {porAnio[0].derecho}
+                · {admin ? tr('le quedarán') : tr('te quedarán')} {porAnio[0].quedan - porAnio[0].dias} de {porAnio[0].derecho}
               </span>
             )}
           </p>
@@ -336,23 +337,21 @@ export function ModalAusencia({
           <p className={cx('rounded-xl px-4 py-3 text-sm', bloqueado ? 'bg-rojo/10 text-rojo' : 'bg-ambar/10 text-ambar')}>
             {bloqueado ? (
               <>
-                <strong>No puedes pedir tantos días:</strong> {textoExceso}. Cuentan las vacaciones aprobadas y las pendientes de aprobar. Si crees que te
-                corresponden más, habla con la empresa.
+                <strong>{tr('No puedes pedir tantos días:')}</strong> {textoExceso}{tr('. Cuentan las vacaciones aprobadas y las pendientes de aprobar. Si crees que te corresponden más, habla con la empresa.')}
               </>
             ) : (
               <>
-                <strong>Se pasa de sus días:</strong> {textoExceso.replace(/te quedan/g, 'le quedan').replace(/no te quedan/g, 'no le quedan')}. Como empresa
-                puedes apuntarlo igualmente (por ejemplo, días pendientes del año anterior o que da el convenio).
+                <strong>{tr('Se pasa de sus días:')}</strong> {textoExceso.replace(/te quedan/g, tr('le quedan')).replace(/no te quedan/g, tr('no le quedan'))}{tr('. Como empresa puedes apuntarlo igualmente (por ejemplo, días pendientes del año anterior o que da el convenio).')}
               </>
             )}
           </p>
         )}
 
         <Field
-          label={tipo === 'permiso' && subtipo === 'otro' ? 'Motivo' : 'Comentario (opcional)'}
-          hint={tipo === 'vacaciones' && !admin ? 'Por ley, las vacaciones se fijan de común acuerdo y las sabes con 2 meses de antelación (art. 38 ET).' : undefined}
+          label={tipo === 'permiso' && subtipo === 'otro' ? tr('Motivo') : tr('Comentario (opcional)')}
+          hint={tipo === 'vacaciones' && !admin ? tr('Por ley, las vacaciones se fijan de común acuerdo y las sabes con 2 meses de antelación (art. 38 ET).') : undefined}
         >
-          <Textarea rows={2} value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder={tipo === 'vacaciones' ? 'Ej.: viaje en familia' : ''} />
+          <Textarea rows={2} value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder={tipo === 'vacaciones' ? tr('Ej.: viaje en familia') : ''} />
         </Field>
 
         {tipo !== 'vacaciones' && (
@@ -365,10 +364,10 @@ export function ModalAusencia({
               onChange={(e) => setArchivo(e.target.files?.[0] ?? null)}
             />
             <Button type="button" variant="secondary" size="sm" icon={<Paperclip className="size-4" />} onClick={() => fileRef.current?.click()}>
-              {archivo ? archivo.name.slice(0, 32) : tipo === 'baja' ? 'Adjuntar el parte (opcional)' : 'Adjuntar justificante (opcional)'}
+              {archivo ? archivo.name.slice(0, 32) : tipo === 'baja' ? tr('Adjuntar el parte (opcional)') : tr('Adjuntar justificante (opcional)')}
             </Button>
             {tipo === 'baja' && (
-              <p className="mt-1.5 text-xs text-muted">No es obligatorio: desde 2023 la Seguridad Social manda el parte de baja directamente a la empresa.</p>
+              <p className="mt-1.5 text-xs text-muted">{tr('No es obligatorio: desde 2023 la Seguridad Social manda el parte de baja directamente a la empresa.')}</p>
             )}
           </div>
         )}
@@ -418,7 +417,7 @@ export function FilaAusencia({
         setTexto('')
         onCambio()
       } catch (e) {
-        notify(e instanceof Error ? e.message : 'No se ha podido guardar', 'error')
+        notify(e instanceof Error ? e.message : tr('No se ha podido guardar'), 'error')
       } finally {
         setEnviando(false)
       }
@@ -441,21 +440,21 @@ export function FilaAusencia({
             {nombreAusencia(a)}
           </p>
           <p className="num text-sm text-muted">
-            {textoFechas(a, true)} · {dias} {dias === 1 ? 'día laborable' : 'días laborables'}
-            {bajaAbierta ? ' hasta hoy' : ''}
+            {textoFechas(a, true)} · {dias} {dias === 1 ? tr('día laborable') : tr('días laborables')}
+            {bajaAbierta ? tr(' hasta hoy') : ''}
           </p>
           {a.motivo && <p className="mt-0.5 text-sm text-muted">«{a.motivo}»</p>}
           {a.respuesta && (a.estado === 'rechazada' || a.estado === 'anulada') && (
-            <p className="mt-0.5 text-sm text-rojo">Motivo: {a.respuesta}</p>
+            <p className="mt-0.5 text-sm text-rojo">{tr('Motivo:')} {a.respuesta}</p>
           )}
           <div className="mt-1.5 flex flex-wrap items-center gap-2">
             <BadgeEstado a={a} />
             {a.archivo_path && (
               <button
-                onClick={() => (a.archivo_path === 'demo' ? notify('Es un justificante de ejemplo') : abrirDocumento(a.archivo_path!))}
+                onClick={() => (a.archivo_path === 'demo' ? notify(tr('Es un justificante de ejemplo')) : abrirDocumento(a.archivo_path!))}
                 className="inline-flex items-center gap-1 text-xs font-medium underline"
               >
-                <FileText className="size-3.5" /> Justificante
+                <FileText className="size-3.5" /> {tr('Justificante')}
               </button>
             )}
           </div>
@@ -465,17 +464,17 @@ export function FilaAusencia({
       <div className="mt-2 flex flex-wrap gap-2 pl-12">
         {admin && a.estado === 'pendiente' && (
           <>
-            <Button size="sm" icon={<Check className="size-4" />} loading={enviando} onClick={() => hacer(() => resolverAusencia(a, true), 'Aprobada')}>
-              Aprobar
+            <Button size="sm" icon={<Check className="size-4" />} loading={enviando} onClick={() => hacer(() => resolverAusencia(a, true), tr('Aprobada'))}>
+              {tr('Aprobar')}
             </Button>
             <Button size="sm" variant="secondary" icon={<X className="size-4" />} onClick={() => setModal('rechazar')}>
-              Rechazar
+              {tr('Rechazar')}
             </Button>
           </>
         )}
         {bajaAbierta && (
           <Button size="sm" variant="secondary" onClick={() => setModal('alta')}>
-            Poner fecha de alta
+            {tr('Poner fecha de alta')}
           </Button>
         )}
         {!a.archivo_path && a.tipo !== 'vacaciones' && (a.estado === 'pendiente' || a.estado === 'aprobada') && (
@@ -487,11 +486,11 @@ export function FilaAusencia({
               className="hidden"
               onChange={(e) => {
                 const f = e.target.files?.[0]
-                if (f) hacer(() => adjuntarJustificante(a, f), 'Justificante añadido')
+                if (f) hacer(() => adjuntarJustificante(a, f), tr('Justificante añadido'))
               }}
             />
             <Button size="sm" variant="ghost" icon={<Paperclip className="size-4" />} onClick={() => fileRef.current?.click()}>
-              {a.tipo === 'baja' ? 'Añadir el parte' : 'Añadir justificante'}
+              {a.tipo === 'baja' ? tr('Añadir el parte') : tr('Añadir justificante')}
             </Button>
           </>
         )}
@@ -499,9 +498,9 @@ export function FilaAusencia({
           <Button
             size="sm"
             variant="ghost"
-            onClick={() => (a.estado === 'pendiente' && !admin ? hacer(() => anularAusencia(a), 'Solicitud cancelada') : setModal('anular'))}
+            onClick={() => (a.estado === 'pendiente' && !admin ? hacer(() => anularAusencia(a), tr('Solicitud cancelada')) : setModal('anular'))}
           >
-            {a.estado === 'pendiente' && !admin ? 'Cancelar la solicitud' : 'Anular'}
+            {a.estado === 'pendiente' && !admin ? tr('Cancelar la solicitud') : tr('Anular')}
           </Button>
         )}
       </div>
@@ -509,22 +508,22 @@ export function FilaAusencia({
       <Modal
         open={modal === 'rechazar' || modal === 'anular'}
         onClose={() => setModal(null)}
-        title={modal === 'rechazar' ? 'Rechazar la solicitud' : 'Anular la ausencia'}
+        title={modal === 'rechazar' ? tr('Rechazar la solicitud') : tr('Anular la ausencia')}
         footer={
           <>
             <Button variant="secondary" onClick={() => setModal(null)}>
-              Volver
+              {tr('Volver')}
             </Button>
             <Button
               variant="danger"
               loading={enviando}
               onClick={() =>
                 modal === 'rechazar'
-                  ? hacer(() => resolverAusencia(a, false, texto), 'Rechazada')
-                  : hacer(() => anularAusencia(a, texto, admin), 'Ausencia anulada')
+                  ? hacer(() => resolverAusencia(a, false, texto), tr('Rechazada'))
+                  : hacer(() => anularAusencia(a, texto, admin), tr('Ausencia anulada'))
               }
             >
-              {modal === 'rechazar' ? 'Rechazar' : 'Anular'}
+              {modal === 'rechazar' ? tr('Rechazar') : tr('Anular')}
             </Button>
           </>
         }
@@ -532,29 +531,29 @@ export function FilaAusencia({
         <p className="mb-3 text-sm text-muted">
           {nombre ? `${nombre}: ` : ''}
           {nombreAusencia(a)} {textoFechas(a, true)}.{' '}
-          {modal === 'rechazar' ? 'Le avisamos por correo con el motivo.' : 'Queda constancia de la anulación y le avisamos por correo.'}
+          {modal === 'rechazar' ? tr('Le avisamos por correo con el motivo.') : tr('Queda constancia de la anulación y le avisamos por correo.')}
         </p>
-        <Field label="Motivo">
-          <Textarea rows={2} value={texto} onChange={(e) => setTexto(e.target.value)} placeholder={modal === 'rechazar' ? 'Ej.: esa semana hay cierre de proyecto' : ''} />
+        <Field label={tr('Motivo')}>
+          <Textarea rows={2} value={texto} onChange={(e) => setTexto(e.target.value)} placeholder={modal === 'rechazar' ? tr('Ej.: esa semana hay cierre de proyecto') : ''} />
         </Field>
       </Modal>
 
       <Modal
         open={modal === 'alta'}
         onClose={() => setModal(null)}
-        title="Fecha de alta"
+        title={tr('Fecha de alta')}
         footer={
           <>
             <Button variant="secondary" onClick={() => setModal(null)}>
-              Volver
+              {tr('Volver')}
             </Button>
-            <Button loading={enviando} onClick={() => (fechaAlta ? hacer(() => cerrarBaja(a, fechaAlta), 'Fecha de alta guardada') : notify('Pon el último día de baja', 'error'))}>
-              Guardar
+            <Button loading={enviando} onClick={() => (fechaAlta ? hacer(() => cerrarBaja(a, fechaAlta), tr('Fecha de alta guardada')) : notify(tr('Pon el último día de baja'), 'error'))}>
+              {tr('Guardar')}
             </Button>
           </>
         }
       >
-        <Field label="Último día de baja" hint="El día siguiente vuelves a trabajar.">
+        <Field label={tr('Último día de baja')} hint={tr('El día siguiente vuelves a trabajar.')}>
           <Input type="date" min={a.desde} value={fechaAlta} onChange={(e) => setFechaAlta(e.target.value)} />
         </Field>
       </Modal>
@@ -568,8 +567,8 @@ export function AvisoCalendario({ comunidad, anio }: { comunidad: string | null;
   return (
     <p className="mb-4 rounded-xl bg-ambar/10 px-4 py-3 text-sm text-ambar">
       {!comunidad
-        ? 'No sabemos en qué comunidad está el centro de trabajo: solo contamos las fiestas de toda España. Pon la provincia en el perfil de la empresa o en el centro de trabajo.'
-        : `Aún no tenemos el calendario oficial de ${anio}: de momento solo cuentan los festivos locales.`}
+        ? tr('No sabemos en qué comunidad está el centro de trabajo: solo contamos las fiestas de toda España. Pon la provincia en el perfil de la empresa o en el centro de trabajo.')
+        : tr('Aún no tenemos el calendario oficial de {anio}: de momento solo cuentan los festivos locales.', { anio })}
     </p>
   )
 }

@@ -217,7 +217,7 @@ function PerfilEmpresa({ esMiembro, irA }: { esMiembro: boolean; irA?: (s: IdSec
                 </div>
               ) : (
                 <Field label={t('IBAN para cobros')} className="sm:col-span-2" hint={t('Aparece en el pie de tus facturas.')}>
-                  <Input value={form.iban ?? ''} onChange={set('iban')} placeholder="ES00 0000 0000 0000 0000 0000" />
+                  <Input value={form.iban ?? ''} onChange={set('iban')} placeholder={t('ES00 0000 0000 0000 0000 0000')} />
                 </Field>
               )}
               <Field label={t('Serie de facturas')} hint={t('Ej.: F → F2026-0001')}>
@@ -249,7 +249,7 @@ function PerfilEmpresa({ esMiembro, irA }: { esMiembro: boolean; irA?: (s: IdSec
             <p className="mb-4 text-sm text-muted">{t('Se usa en la cabecera de tus facturas y presupuestos.')}</p>
             <div className="grid h-32 place-items-center rounded-xl border border-dashed border-line bg-paper">
               {logoUrl ? (
-                <img src={logoUrl} alt="Logo" className="max-h-24 max-w-[80%] object-contain" />
+                <img src={logoUrl} alt={t('Logo')} className="max-h-24 max-w-[80%] object-contain" />
               ) : (
                 <span className="text-sm text-muted">{t('Sin logo')}</span>
               )}
@@ -338,7 +338,7 @@ function ColorMarca({ ownerId, actual, onGuardado }: { ownerId: string; actual: 
         />
       </div>
       <div className="mt-3 flex h-9 items-center justify-between rounded-lg px-3 text-sm font-bold" style={{ background: muestra, color: textoSobre(muestra) }}>
-        <span>TOTAL</span>
+        <span>{t('TOTAL')}</span>
         <span>1.234,56€</span>
       </div>
       {!valido && <p className="mt-2 text-sm text-red-600">{t('Usa el formato #RRGGBB, por ejemplo #1D4FD7.')}</p>}

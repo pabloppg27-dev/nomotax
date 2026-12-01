@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import { Card } from './ui'
+import { t } from '../lib/i18n'
 
 /** Estructura común de los editores de presupuesto y factura */
 export default function DocShell({
@@ -46,21 +47,21 @@ export default function DocShell({
         <div className="min-w-0 space-y-6">
           <Card className="grid gap-6 p-5 sm:p-6 md:grid-cols-2">
             <div>
-              <h2 className="mb-3 font-semibold">Cliente</h2>
+              <h2 className="mb-3 font-semibold">{t('Cliente')}</h2>
               {cliente}
             </div>
             <div>
-              <h2 className="mb-3 font-semibold">Datos</h2>
+              <h2 className="mb-3 font-semibold">{t('Datos')}</h2>
               {fechas}
             </div>
           </Card>
           <Card className="p-5 sm:p-6">
-            <h2 className="mb-4 font-semibold">Conceptos</h2>
+            <h2 className="mb-4 font-semibold">{t('Conceptos')}</h2>
             {lineas}
           </Card>
           {cobro && <Card className="p-5 sm:p-6">{cobro}</Card>}
           <Card className="p-5 sm:p-6">
-            <h2 className="mb-3 font-semibold">Notas</h2>
+            <h2 className="mb-3 font-semibold">{t('Notas')}</h2>
             {notas}
           </Card>
         </div>

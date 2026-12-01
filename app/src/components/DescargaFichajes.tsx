@@ -6,6 +6,7 @@ import { csvRegistro, descargar, resumenDias, type Fichaje } from '../lib/fichaj
 import { enDemo, fichajesDemo } from '../lib/demoFichaje'
 import { useAuth } from '../lib/auth'
 import { Button, Card, Select, notify } from './ui'
+import { t } from '../lib/i18n'
 
 /** En «Mis documentos»: el trabajador se descarga su registro de jornada de cualquier mes */
 export default function DescargaFichajes({ trabajadorId, nombre, dni }: { trabajadorId: string; nombre: string; dni: string | null }) {
@@ -35,7 +36,7 @@ export default function DescargaFichajes({ trabajadorId, nombre, dni }: { trabaj
         .order('momento')
       if (error) {
         setCargando(false)
-        return notify('No se ha podido descargar', 'error')
+        return notify(t('No se ha podido descargar'), 'error')
       }
       fs = (data as Fichaje[]) ?? []
       // Cuenta demo sin fichajes cargados: uno de ejemplo
@@ -43,16 +44,16 @@ export default function DescargaFichajes({ trabajadorId, nombre, dni }: { trabaj
     }
     fs = fs.filter((f) => new Date(f.momento) >= desde && new Date(f.momento) < hasta)
     setCargando(false)
-    if (!fs.length) return notify(`No hay fichajes en ${MESES[m - 1]} ${a}`, 'error')
-    descargar(`Registro de jornada ${nombre} ${MESES[m - 1]} ${a}.csv`, csvRegistro(nombre, dni, resumenDias(fs)))
+    if (!fs.length) return notify(t('No hay fichajes en {v1} {a}', { v1: MESES[m - 1], a }), 'error')
+    descargar(t('Registro de jornada {nombre} {v2} {a}.csv', { nombre, v2: MESES[m - 1], a }), csvRegistro(nombre, dni, resumenDias(fs)))
   }
 
   return (
     <Card className="mb-4 max-w-2xl p-5 sm:p-6">
       <h2 className="flex items-center gap-2 font-semibold">
-        <Clock className="size-4" /> Registro de jornada
+        <Clock className="size-4" /> {t('Registro de jornada')}
       </h2>
-      <p className="mt-1 text-sm text-muted">Tus fichajes del mes: entradas, pausas, salidas y horas. Se abre en Excel.</p>
+      <p className="mt-1 text-sm text-muted">{t('Tus fichajes del mes: entradas, pausas, salidas y horas. Se abre en Excel.')}</p>
       <div className="mt-4 flex flex-wrap gap-2">
         <Select className="!w-auto" value={mes} onChange={(e) => setMes(e.target.value)}>
           {meses.map((x) => (
@@ -62,7 +63,7 @@ export default function DescargaFichajes({ trabajadorId, nombre, dni }: { trabaj
           ))}
         </Select>
         <Button variant="secondary" loading={cargando} icon={<Download className="size-4" />} onClick={bajar}>
-          Descargar
+          {t('Descargar')}
         </Button>
       </div>
     </Card>

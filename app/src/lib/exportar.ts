@@ -16,6 +16,7 @@ import {
   sumasYSaldos,
   TIPOS_INMOVILIZADO,
 } from './contabilidad.ts'
+import { t as tr } from './i18n.ts'
 
 const EUR = '#,##0.00"€";[Red]-#,##0.00"€"'
 const TINTA = 'FF111110'
@@ -64,7 +65,7 @@ export interface DatosLibro {
 export async function libroExcel(d: DatosLibro): Promise<ArrayBuffer> {
   const wb = new ExcelJS.Workbook()
   wb.creator = 'NomoTax Business Hub'
-  const periodo = `Del ${fmtFecha(d.desde)} al ${fmtFecha(d.hasta)} · generado el ${fmtFecha(new Date().toISOString())}`
+  const periodo = tr('Del {v1} al {v2} · generado el {v3}', { v1: fmtFecha(d.desde), v2: fmtFecha(d.hasta), v3: fmtFecha(new Date().toISOString()) })
   const delPeriodo = entre(d.asientos, d.desde, d.hasta)
   const delEjercicio = entre(d.asientos, `${d.ejercicio}-01-01`, d.hasta)
   const pyg = perdidasYGanancias(delPeriodo)
@@ -85,12 +86,12 @@ export async function libroExcel(d: DatosLibro): Promise<ArrayBuffer> {
   destacar(res.addRow(['Total activo', bal.totalActivo]))
   destacar(res.addRow(['Total patrimonio neto y pasivo', bal.totalPasivo]))
   const cuadre = res.addRow([
-    ss.cuadra ? 'Sumas y saldos: cuadra (debe = haber)' : 'Sumas y saldos: NO cuadra',
+    ss.cuadra ? tr('Sumas y saldos: cuadra (debe = haber)') : tr('Sumas y saldos: NO cuadra'),
     r2(ss.totales.debe - ss.totales.haber),
   ])
   cuadre.font = { bold: true, color: { argb: ss.cuadra ? 'FF173404' : 'FFB42318' } }
   if (Math.abs(bal.diferencia) >= 0.01) {
-    res.addRow(['Diferencia en el balance (falta el asiento de apertura o asientos manuales)', bal.diferencia]).font = { color: { argb: 'FFB54708' } }
+    res.addRow([tr('Diferencia en el balance (falta el asiento de apertura o asientos manuales)'), bal.diferencia]).font = { color: { argb: tr('FFB54708') } }
   }
 
   // Libro diario
@@ -99,7 +100,7 @@ export async function libroExcel(d: DatosLibro): Promise<ArrayBuffer> {
     { h: 'Asiento', w: 9 },
     { h: 'Fecha', w: 12 },
     { h: 'Cuenta', w: 12 },
-    { h: 'Nombre de la cuenta', w: 38 },
+    { h: tr('Nombre de la cuenta'), w: 38 },
     { h: 'Concepto', w: 52 },
     { h: 'Debe', w: 15, eur: true },
     { h: 'Haber', w: 15, eur: true },
@@ -137,7 +138,7 @@ export async function libroExcel(d: DatosLibro): Promise<ArrayBuffer> {
 
   // Sumas y saldos (subcuenta con subtotales por grupo)
   const sys = wb.addWorksheet('Sumas y saldos')
-  cabecera(sys, 'Balance de sumas y saldos', periodo, [
+  cabecera(sys, tr('Balance de sumas y saldos'), periodo, [
     { h: 'Cuenta', w: 12 },
     { h: 'Nombre', w: 46 },
     { h: 'Sumas debe', w: 16, eur: true },
@@ -154,8 +155,8 @@ export async function libroExcel(d: DatosLibro): Promise<ArrayBuffer> {
   destacar(sys.addRow(['', 'TOTALES', ss.totales.debe, ss.totales.haber, ss.totales.saldoDeudor, ss.totales.saldoAcreedor]), LIMA)
 
   // Pérdidas y ganancias
-  const pg = wb.addWorksheet('Pérdidas y ganancias')
-  cabecera(pg, 'Cuenta de pérdidas y ganancias (modelo PYMES)', periodo, [
+  const pg = wb.addWorksheet(tr('Pérdidas y ganancias'))
+  cabecera(pg, tr('Cuenta de pérdidas y ganancias (modelo PYMES)'), periodo, [
     { h: '', w: 6 },
     { h: 'Partida', w: 50 },
     { h: 'Importe', w: 18, eur: true },
@@ -166,8 +167,8 @@ export async function libroExcel(d: DatosLibro): Promise<ArrayBuffer> {
   }
 
   // Balance de situación
-  const bs = wb.addWorksheet('Balance de situación')
-  cabecera(bs, 'Balance de situación (modelo PYMES)', `A ${fmtFecha(d.hasta)}`, [
+  const bs = wb.addWorksheet(tr('Balance de situación'))
+  cabecera(bs, tr('Balance de situación (modelo PYMES)'), `A ${fmtFecha(d.hasta)}`, [
     { h: '', w: 6 },
     { h: 'Partida', w: 50 },
     { h: 'Importe', w: 18, eur: true },
@@ -185,7 +186,7 @@ export async function libroExcel(d: DatosLibro): Promise<ArrayBuffer> {
   }
   if (Math.abs(bal.diferencia) >= 0.01) {
     bs.addRow([])
-    bs.addRow(['', 'Diferencia (falta el asiento de apertura o asientos manuales)', bal.diferencia]).font = { bold: true, color: { argb: 'FFB54708' } }
+    bs.addRow(['', tr('Diferencia (falta el asiento de apertura o asientos manuales)'), bal.diferencia]).font = { bold: true, color: { argb: tr('FFB54708') } }
   }
 
   // Inmovilizado
@@ -221,7 +222,7 @@ const csv = (filas: (string | number)[][]) => '﻿' + filas.map((f) => f.map(csv
 
 /** Sage 50 / ContaPlus: CSV de asientos (Asiento;Fecha;Subcuenta;…) */
 export function asientosSage(asientos: Asiento[], nombres: Record<string, string>): string {
-  const filas: (string | number)[][] = [['Asiento', 'Fecha', 'Subcuenta', 'Descripción subcuenta', 'Concepto', 'Documento', 'Debe', 'Haber']]
+  const filas: (string | number)[][] = [[tr('Asiento'), tr('Fecha'), tr('Subcuenta'), tr('Descripción subcuenta'), tr('Concepto'), tr('Documento'), tr('Debe'), tr('Haber')]]
   for (const a of asientos) for (const p of a.apuntes) filas.push([a.n, fmtFecha(a.fecha), p.cuenta, nombreCuenta(p.cuenta, nombres), a.concepto.slice(0, 60), a.documento ?? '', num(p.debe), num(p.haber)])
   return csv(filas)
 }
@@ -234,7 +235,7 @@ export async function asientosA3(asientos: Asiento[], nombres: Record<string, st
     { header: 'Fecha', key: 'f', width: 12 },
     { header: 'Asiento', key: 'n', width: 9 },
     { header: 'Cuenta', key: 'c', width: 12 },
-    { header: 'Descripción cuenta', key: 'dc', width: 38 },
+    { header: tr('Descripción cuenta'), key: 'dc', width: 38 },
     { header: 'Concepto', key: 'co', width: 50 },
     { header: 'Documento', key: 'doc', width: 16 },
     { header: 'Debe', key: 'd', width: 14 },
@@ -253,10 +254,10 @@ export async function asientosHolded(asientos: Asiento[], nombres: Record<string
   const ws = wb.addWorksheet('Asientos')
   ws.columns = [
     { header: 'Fecha', key: 'f', width: 12 },
-    { header: 'Número de asiento', key: 'n', width: 10 },
+    { header: tr('Número de asiento'), key: 'n', width: 10 },
     { header: 'Cuenta', key: 'c', width: 12 },
-    { header: 'Nombre de la cuenta', key: 'nc', width: 38 },
-    { header: 'Descripción', key: 'de', width: 50 },
+    { header: tr('Nombre de la cuenta'), key: 'nc', width: 38 },
+    { header: tr('Descripción'), key: 'de', width: 50 },
     { header: 'Debe', key: 'd', width: 14 },
     { header: 'Haber', key: 'h', width: 14 },
   ]

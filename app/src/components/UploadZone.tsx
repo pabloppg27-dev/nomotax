@@ -2,6 +2,7 @@ import { useRef, useState, type ReactNode } from 'react'
 import { Camera, Upload } from 'lucide-react'
 import { ACCEPT_ATTR } from '../lib/upload'
 import { Button, cx, notify } from './ui'
+import { t } from '../lib/i18n'
 
 export default function UploadZone({
   onFiles,
@@ -27,9 +28,9 @@ export default function UploadZone({
     const files = Array.from(list ?? [])
     if (!files.length) return
     try {
-      Promise.resolve(onFiles(files)).catch((e) => notify(`No se ha podido subir: ${(e as Error)?.message ?? e}`, 'error'))
+      Promise.resolve(onFiles(files)).catch((e) => notify(t('No se ha podido subir: {v1}', { v1: (e as Error)?.message ?? e }), 'error'))
     } catch (e) {
-      notify(`No se ha podido subir: ${(e as Error)?.message ?? e}`, 'error')
+      notify(t('No se ha podido subir: {v1}', { v1: (e as Error)?.message ?? e }), 'error')
     }
   }
 
@@ -64,7 +65,7 @@ export default function UploadZone({
           onClick={() => inputRef.current?.click()}
           className={fotoPrimero ? 'order-2 max-sm:w-full' : undefined}
         >
-          Subir archivos
+          {t('Subir archivos')}
         </Button>
         <Button
           variant={fotoPrimero ? 'primary' : 'secondary'}
@@ -73,7 +74,7 @@ export default function UploadZone({
           onClick={() => camRef.current?.click()}
           className={fotoPrimero ? 'order-1 w-full sm:hidden' : 'sm:hidden'}
         >
-          Hacer foto
+          {t('Hacer foto')}
         </Button>
       </div>
       <input

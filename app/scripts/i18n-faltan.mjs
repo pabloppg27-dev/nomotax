@@ -17,7 +17,7 @@ const recorrer = (d) => {
 recorrer('src')
 
 // t('…'), t("…") o t(`…`) sin ${}: la frase en español es la clave
-const re = /\bt\(\s*(?:'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"|`((?:[^`\\$]|\\.)*)`)/g
+const re = /(?<![\w$.])(?:t|tr|tx)\(\s*(?:'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"|`((?:[^`\\$]|\\.)*)`)/g
 const usadas = new Map()
 for (const f of archivos) {
   const s = readFileSync(f, 'utf8')

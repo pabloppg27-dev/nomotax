@@ -1,6 +1,6 @@
 /** Secciones de la ventana de Configuración (menú a la izquierda, contenido a la derecha). Se irán añadiendo más. */
 import { CreditCard, FileText, Landmark, Languages, Mail, PieChart, Receipt, UserRound, UsersRound, type LucideIcon } from 'lucide-react'
-import { t } from './i18n'
+import { t } from './i18n.ts'
 import type { Permiso, RolEnCuenta } from './types'
 
 export type IdSeccion = 'perfil' | 'idioma' | 'bancos' | 'correo' | 'plantillas' | 'plan' | 'facturacion' | 'usuarios' | 'socio'

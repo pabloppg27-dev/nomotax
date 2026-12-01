@@ -6,6 +6,7 @@ import { eur, fecha } from '../lib/format'
 import { cambiarEstadoTarjeta, gastadoEsteMes, misTarjetas, type Movimiento, type Tarjeta } from '../lib/tarjetas'
 import TarjetaVisual from '../components/TarjetaVisual'
 import { Badge, Button, Card, Empty, Loading, PageHeader, confirmar, cx, notify } from '../components/ui'
+import { t as tr } from '../lib/i18n'
 
 /** «Mi tarjeta»: lo que ve la persona a la que la empresa le ha dado una tarjeta */
 export default function MiTarjeta() {
@@ -23,14 +24,14 @@ export default function MiTarjeta() {
   }, [cargar])
 
   if (!ownerId || !me || !datos) return <Loading />
-  const empresa = owner?.nombre_comercial || owner?.nombre || 'tu empresa'
+  const empresa = owner?.nombre_comercial || owner?.nombre || tr('tu empresa')
 
   return (
     <>
-      <PageHeader title="Mi tarjeta" subtitle={`La tarjeta que te ha dado ${empresa} para sus gastos.`} />
+      <PageHeader title={tr('Mi tarjeta')} subtitle={tr('La tarjeta que te ha dado {empresa} para sus gastos.', { empresa })} />
       {datos.tarjetas.length === 0 ? (
         <Card>
-          <Empty icon={<CreditCard className="size-5" />} title="No tienes ninguna tarjeta" text="Cuando la empresa te dé una, aparecerá aquí con tus límites y tus compras." />
+          <Empty icon={<CreditCard className="size-5" />} title={tr('No tienes ninguna tarjeta')} text={tr('Cuando la empresa te dé una, aparecerá aquí con tus límites y tus compras.')} />
         </Card>
       ) : (
         <div className="space-y-8">
@@ -45,18 +46,18 @@ export default function MiTarjeta() {
                   <div className="px-1">
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-medium">{t.alias}</span>
-                      {t.estado !== 'activa' && <Badge tono="ambar">Congelada</Badge>}
+                      {t.estado !== 'activa' && <Badge tono="ambar">{tr('Congelada')}</Badge>}
                     </div>
                     <div className="mt-2 flex justify-between text-xs text-muted">
-                      <span>Este mes: {eur(gastado)}</span>
-                      <span>{t.limite_mensual === null ? 'Sin límite al mes' : `Límite ${eur(t.limite_mensual)}/mes`}</span>
+                      <span>{tr('Este mes:')} {eur(gastado)}</span>
+                      <span>{t.limite_mensual === null ? tr('Sin límite al mes') : tr('Límite {v1}/mes', { v1: eur(t.limite_mensual) })}</span>
                     </div>
                     {t.limite_mensual !== null && (
                       <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-ink/10">
                         <div className={cx('h-full rounded-full', pct >= 90 ? 'bg-rojo' : 'bg-lima-dark')} style={{ width: `${pct}%` }} />
                       </div>
                     )}
-                    {t.limite_compra != null && <p className="mt-1 text-right text-xs text-muted">Máx. {eur(t.limite_compra)} por compra</p>}
+                    {t.limite_compra != null && <p className="mt-1 text-right text-xs text-muted">{tr('Máx.')} {eur(t.limite_compra)} {tr('por compra')}</p>}
                     {t.estado === 'activa' ? (
                       <Button
                         className="mt-3"
@@ -66,16 +67,16 @@ export default function MiTarjeta() {
                         loading={ocupado === t.id}
                         onClick={async () => {
                           const ok = await confirmar({
-                            titulo: 'Congelar la tarjeta',
-                            texto: 'Úsalo si la has perdido o no la reconoces. Dejará de funcionar hasta que la empresa la vuelva a activar.',
-                            accion: 'Congelar',
+                            titulo: tr('Congelar la tarjeta'),
+                            texto: tr('Úsalo si la has perdido o no la reconoces. Dejará de funcionar hasta que la empresa la vuelva a activar.'),
+                            accion: tr('Congelar'),
                             peligro: true,
                           })
                           if (!ok) return
                           setOcupado(t.id)
                           try {
                             await cambiarEstadoTarjeta(ownerId, t.id, 'congelada')
-                            notify('Tarjeta congelada')
+                            notify(tr('Tarjeta congelada'))
                             await cargar()
                           } catch (e) {
                             notify(await errorMessage(e), 'error')
@@ -84,24 +85,24 @@ export default function MiTarjeta() {
                           }
                         }}
                       >
-                        Congelar
+                        {tr('Congelar')}
                       </Button>
                     ) : (
-                      <p className="mt-3 text-sm text-muted">Para volver a usarla, pide a la empresa que la active.</p>
+                      <p className="mt-3 text-sm text-muted">{tr('Para volver a usarla, pide a la empresa que la active.')}</p>
                     )}
                   </div>
                 </div>
                 <div>
-                  <h2 className="mb-3 text-lg font-semibold">Tus compras</h2>
+                  <h2 className="mb-3 text-lg font-semibold">{tr('Tus compras')}</h2>
                   <Card>
                     {movs.length === 0 ? (
-                      <Empty icon={<ShoppingBag className="size-5" />} title="Sin compras todavía" />
+                      <Empty icon={<ShoppingBag className="size-5" />} title={tr('Sin compras todavía')} />
                     ) : (
                       <ul className="divide-y divide-line">
                         {movs.map((m) => (
                           <li key={m.id} className="flex items-center gap-3 px-4 py-3">
                             <div className="min-w-0 flex-1">
-                              <div className="truncate text-[15px] font-medium">{m.comercio ?? 'Compra'}</div>
+                              <div className="truncate text-[15px] font-medium">{m.comercio ?? tr('Compra')}</div>
                               <div className="truncate text-xs text-muted">
                                 {fecha(m.fecha)}
                                 {m.motivo ? ` · ${m.motivo}` : ''}
@@ -109,7 +110,7 @@ export default function MiTarjeta() {
                             </div>
                             <div className="text-right">
                               <div className={cx('num text-[15px] font-medium', m.estado === 'rechazada' && 'text-muted line-through')}>-{eur(Math.abs(m.importe))}</div>
-                              {m.estado === 'rechazada' && <Badge tono="rojo">Rechazada</Badge>}
+                              {m.estado === 'rechazada' && <Badge tono="rojo">{tr('Rechazada')}</Badge>}
                             </div>
                           </li>
                         ))}

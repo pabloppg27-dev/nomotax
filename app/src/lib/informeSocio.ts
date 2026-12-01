@@ -4,6 +4,7 @@ import autoTable from 'jspdf-autotable'
 import { eur, fecha } from './format'
 import { variacion, type LineaComparada, type VistaSocio } from './vistaSocio'
 import type { LineaInforme } from './contabilidad'
+import { localeApp, t as tr } from './i18n.ts'
 
 const INK: [number, number, number] = [17, 17, 16]
 const LIMA: [number, number, number] = [205, 245, 100]
@@ -27,7 +28,7 @@ export function informeSocio(v: VistaSocio, empresa: string): Blob {
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(9.5)
   doc.setTextColor(...LIMA)
-  doc.text(`INFORME PARA SOCIOS · DEL ${fecha(v.desde)} AL ${fecha(v.hasta)}`, M, 22)
+  doc.text(tr('INFORME PARA SOCIOS · DEL {v1} AL {v2}', { v1: fecha(v.desde), v2: fecha(v.hasta) }), M, 22)
 
   let y = 42
   const titulo = (t: string) => {
@@ -59,49 +60,49 @@ export function informeSocio(v: VistaSocio, empresa: string): Blob {
   }
 
   const c = v.cifras
-  titulo('Cifras clave')
+  titulo(tr('Cifras clave'))
   tabla(
-    ['', 'Periodo', `Mismo periodo ${v.anterior.desde.slice(0, 4)}`, 'Variación'],
+    ['', tr('Periodo'), tr('Mismo periodo {v1}', { v1: v.anterior.desde.slice(0, 4) }), tr('Variación')],
     [
-      ['Ventas', eur(c.ventas), eur(c.ventasAnt), variacion(c.ventas, c.ventasAnt)],
-      ['Gastos', eur(c.gastos), eur(c.gastosAnt), variacion(c.gastos, c.gastosAnt)],
-      ['Resultado', eur(c.resultado), eur(c.resultadoAnt), variacion(c.resultado, c.resultadoAnt)],
-      ['Margen', c.margen === null ? '—' : `${(c.margen * 100).toLocaleString('es-ES', { maximumFractionDigits: 1 })}%`, '', ''],
-      ['Coste de personal', eur(v.plantilla.costePersonal), eur(v.plantilla.costePersonalAnt), variacion(v.plantilla.costePersonal, v.plantilla.costePersonalAnt)],
+      [tr('Ventas'), eur(c.ventas), eur(c.ventasAnt), variacion(c.ventas, c.ventasAnt)],
+      [tr('Gastos'), eur(c.gastos), eur(c.gastosAnt), variacion(c.gastos, c.gastosAnt)],
+      [tr('Resultado'), eur(c.resultado), eur(c.resultadoAnt), variacion(c.resultado, c.resultadoAnt)],
+      [tr('Margen'), c.margen === null ? '—' : `${(c.margen * 100).toLocaleString(localeApp(), { maximumFractionDigits: 1 })}%`, '', ''],
+      [tr('Coste de personal'), eur(v.plantilla.costePersonal), eur(v.plantilla.costePersonalAnt), variacion(v.plantilla.costePersonal, v.plantilla.costePersonalAnt)],
     ],
     [1, 2, 3],
     [2],
   )
 
-  titulo('Liquidez a ' + fecha(v.hasta))
+  titulo(tr('Liquidez a {fecha}', { fecha: fecha(v.hasta) }))
   tabla(
-    ['', 'Importe'],
+    ['', tr('Importe')],
     [
-      ['Dinero en bancos', eur(v.liquidez.tesoreria)],
-      ['Pendiente de cobrar a clientes', eur(v.liquidez.pendienteCobro)],
-      ['Pendiente de pagar a proveedores', eur(v.liquidez.pendientePago)],
-      ['Hacienda, Seguridad Social y nóminas pendientes', eur(v.liquidez.administraciones)],
-      ['Plantilla (trabajadores de alta)', String(v.plantilla.trabajadores)],
+      [tr('Dinero en bancos'), eur(v.liquidez.tesoreria)],
+      [tr('Pendiente de cobrar a clientes'), eur(v.liquidez.pendienteCobro)],
+      [tr('Pendiente de pagar a proveedores'), eur(v.liquidez.pendientePago)],
+      [tr('Hacienda, Seguridad Social y nóminas pendientes'), eur(v.liquidez.administraciones)],
+      [tr('Plantilla (trabajadores de alta)'), String(v.plantilla.trabajadores)],
     ],
     [1],
   )
 
-  titulo('Cuenta de pérdidas y ganancias (modelo PYMES)')
+  titulo(tr('Cuenta de pérdidas y ganancias (modelo PYMES)'))
   tabla(
-    ['', 'Periodo', `Mismo periodo ${v.anterior.desde.slice(0, 4)}`],
-    v.pyg.map((l: LineaComparada) => [l.nombre, eur(l.importe), eur(l.anterior)]),
+    ['', tr('Periodo'), tr('Mismo periodo {v1}', { v1: v.anterior.desde.slice(0, 4) })],
+    v.pyg.map((l: LineaComparada) => [tr(l.nombre), eur(l.importe), eur(l.anterior)]),
     [1, 2],
     v.pyg.map((l, i) => (l.total ? i : -1)).filter((i) => i >= 0),
   )
 
   doc.addPage()
   y = 20
-  const filas = (ls: LineaInforme[]) => ls.map((l) => [l.nivel === 0 ? l.nombre : `   ${l.nombre}`, eur(l.importe)])
+  const filas = (ls: LineaInforme[]) => ls.map((l) => [l.nivel === 0 ? tr(l.nombre) : `   ${tr(l.nombre)}`, eur(l.importe)])
   const totales = (ls: LineaInforme[]) => ls.map((l, i) => (l.total ? i : -1)).filter((i) => i >= 0)
-  titulo(`Balance de situación a ${fecha(v.hasta)} · Activo`)
-  tabla(['', 'Importe'], [...filas(v.balance.activo), ['TOTAL ACTIVO', eur(v.balance.totalActivo)]], [1], [...totales(v.balance.activo), v.balance.activo.length])
-  titulo('Patrimonio neto y pasivo')
-  tabla(['', 'Importe'], [...filas(v.balance.pasivo), ['TOTAL PATRIMONIO NETO Y PASIVO', eur(v.balance.totalPasivo)]], [1], [...totales(v.balance.pasivo), v.balance.pasivo.length])
+  titulo(tr('Balance de situación a {v1} · Activo', { v1: fecha(v.hasta) }))
+  tabla(['', tr('Importe')], [...filas(v.balance.activo), [tr('TOTAL ACTIVO'), eur(v.balance.totalActivo)]], [1], [...totales(v.balance.activo), v.balance.activo.length])
+  titulo(tr('Patrimonio neto y pasivo'))
+  tabla(['', tr('Importe')], [...filas(v.balance.pasivo), [tr('TOTAL PATRIMONIO NETO Y PASIVO'), eur(v.balance.totalPasivo)]], [1], [...totales(v.balance.pasivo), v.balance.pasivo.length])
 
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(8)
@@ -109,7 +110,7 @@ export function informeSocio(v: VistaSocio, empresa: string): Blob {
   const nota = doc.splitTextToSize(
     'Cifras calculadas con la contabilidad de NomoTax Business Hub (facturas, gastos revisados, nóminas, asientos e inmovilizado registrados hasta la fecha). ' +
       'Son orientativas hasta el cierre del ejercicio.' +
-      (v.balance.cuadra ? '' : ' El balance aún no cuadra: falta el asiento de apertura del ejercicio.'),
+      (v.balance.cuadra ? '' : tr(' El balance aún no cuadra: falta el asiento de apertura del ejercicio.')),
     W - 2 * M,
   )
   doc.text(nota, M, Math.min(y, 275))

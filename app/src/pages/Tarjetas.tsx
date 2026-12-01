@@ -32,6 +32,7 @@ import NumInput from '../components/NumInput'
 import TarjetaVisual from '../components/TarjetaVisual'
 import { ConfigurarTarjeta, NuevaTarjeta } from '../components/FormTarjeta'
 import { Badge, Button, Card, Empty, Field, Input, Loading, Modal, PageHeader, confirmar, cx, notify } from '../components/ui'
+import { t as tr } from '../lib/i18n'
 
 const AltaIntegrada = lazy(() => import('../components/AltaIntegrada'))
 
@@ -51,7 +52,7 @@ export default function Tarjetas() {
   const [personas, setPersonas] = useState<Persona[]>([])
   const [compraDe, setCompraDe] = useState<Tarjeta | null>(null)
 
-  const nombreEmpresa = owner?.nombre_comercial || owner?.nombre || owner?.email || 'Empresa'
+  const nombreEmpresa = owner?.nombre_comercial || owner?.nombre || owner?.email || tr('Empresa')
 
   const cargar = useCallback(async () => {
     if (!ownerId) return
@@ -76,7 +77,7 @@ export default function Tarjetas() {
   useEffect(() => {
     const alta = params.get('alta')
     if (!alta) return
-    if (alta === 'ok') notify('Hemos recibido tus datos. Stripe los revisa y en un momento podrás emitir tarjetas.')
+    if (alta === 'ok') notify(tr('Hemos recibido tus datos. Stripe los revisa y en un momento podrás emitir tarjetas.'))
     setParams({}, { replace: true })
     cargar()
   }, [params, setParams, cargar])
@@ -117,12 +118,12 @@ export default function Tarjetas() {
   return (
     <>
       <PageHeader
-        title="Tarjetas"
-        subtitle="Emite tarjetas Visa para los gastos de tu empresa, con tu propio saldo y límites."
+        title={tr('Tarjetas')}
+        subtitle={tr('Emite tarjetas Visa para los gastos de tu empresa, con tu propio saldo y límites.')}
         actions={
           cuenta?.emision_activa && (
             <Button icon={<Plus className="size-4" />} onClick={() => setNueva(true)}>
-              Nueva tarjeta
+              {tr('Nueva tarjeta')}
             </Button>
           )
         }
@@ -133,20 +134,20 @@ export default function Tarjetas() {
           <span className="flex items-start gap-2">
             <FlaskConical className="mt-0.5 size-4 shrink-0" />
             <span>
-              <strong>Modo demostración.</strong> Todo es simulado en este navegador: no se conecta con Stripe ni mueve dinero.
+              <strong>{tr('Modo demostración.')}</strong> {tr('Todo es simulado en este navegador: no se conecta con Stripe ni mueve dinero.')}
             </span>
           </span>
           <button
             className="inline-flex items-center gap-1.5 self-start text-left font-medium underline-offset-2 hover:underline"
             onClick={async () => {
-              if (await confirmar({ titulo: 'Empezar de cero', texto: 'Se borran las tarjetas, el saldo y los movimientos de la demostración.', accion: 'Borrar', peligro: true })) {
+              if (await confirmar({ titulo: tr('Empezar de cero'), texto: tr('Se borran las tarjetas, el saldo y los movimientos de la demostración.'), accion: tr('Borrar'), peligro: true })) {
                 reiniciarDemo(ownerId)
                 cargar()
               }
             }}
           >
             <RotateCcw className="size-3.5" />
-            Empezar de cero
+            {tr('Empezar de cero')}
           </button>
         </div>
       )}
@@ -161,7 +162,7 @@ export default function Tarjetas() {
         <AltaPendiente
           cuenta={cuenta}
           cargando={ocupado === 'alta' || ocupado === 'demo-alta'}
-          onContinuar={() => (esDemo ? hacer('demo-alta', () => completarAltaDemo(ownerId), 'Alta completada (simulada)') : empezarAlta(true))}
+          onContinuar={() => (esDemo ? hacer('demo-alta', () => completarAltaDemo(ownerId), tr('Alta completada (simulada)')) : empezarAlta(true))}
           onComprobar={() => hacer('comprobar', async () => {}, undefined)}
           ownerId={ownerId}
           onSalirAlta={cargar}
@@ -171,14 +172,14 @@ export default function Tarjetas() {
           <Saldo saldo={estado.saldo ?? 0} onIngresar={() => setIngreso(true)} />
 
           <section>
-            <h2 className="mb-3 text-lg font-semibold">Tus tarjetas</h2>
+            <h2 className="mb-3 text-lg font-semibold">{tr('Tus tarjetas')}</h2>
             {activas.length === 0 ? (
               <Card>
                 <Empty
                   icon={<CreditCard className="size-5" />}
-                  title="Todavía no tienes tarjetas"
-                  text="Crea la primera: puede ser virtual (al instante) o física, con un límite de gasto al mes."
-                  action={<Button onClick={() => setNueva(true)}>Crear mi primera tarjeta</Button>}
+                  title={tr('Todavía no tienes tarjetas')}
+                  text={tr('Crea la primera: puede ser virtual (al instante) o física, con un límite de gasto al mes.')}
+                  action={<Button onClick={() => setNueva(true)}>{tr('Crear mi primera tarjeta')}</Button>}
                 />
               </Card>
             ) : (
@@ -190,11 +191,11 @@ export default function Tarjetas() {
                     movimientos={estado.movimientos}
                     ocupado={ocupado === t.id}
                     onEstado={(e) =>
-                      hacer(t.id, () => cambiarEstadoTarjeta(ownerId, t.id, e), e === 'congelada' ? 'Tarjeta congelada' : 'Tarjeta activada')
+                      hacer(t.id, () => cambiarEstadoTarjeta(ownerId, t.id, e), e === 'congelada' ? tr('Tarjeta congelada') : tr('Tarjeta activada'))
                     }
                     onCancelar={async () => {
-                      if (await confirmar({ titulo: 'Cancelar la tarjeta', texto: `La tarjeta «${t.alias}» terminada en ${t.ultimos4} dejará de funcionar y no se puede recuperar.`, accion: 'Cancelar tarjeta', peligro: true }))
-                        hacer(t.id, () => cambiarEstadoTarjeta(ownerId, t.id, 'cancelada'), 'Tarjeta cancelada')
+                      if (await confirmar({ titulo: tr('Cancelar la tarjeta'), texto: tr('La tarjeta «{alias}» terminada en {ultimos4} dejará de funcionar y no se puede recuperar.', { alias: t.alias, ultimos4: t.ultimos4 }), accion: tr('Cancelar tarjeta'), peligro: true }))
+                        hacer(t.id, () => cambiarEstadoTarjeta(ownerId, t.id, 'cancelada'), tr('Tarjeta cancelada'))
                     }}
                     onConfigurar={() => setConfigDe(t)}
                     onComprar={() => setCompraDe(t)}
@@ -221,7 +222,7 @@ export default function Tarjetas() {
           onClose={() => setNueva(false)}
           onCrear={async (d) => {
             await crearTarjeta(ownerId, { ...d, titular: nombreEmpresa })
-            notify('Tarjeta creada')
+            notify(tr('Tarjeta creada'))
             setNueva(false)
             await cargar()
           }}
@@ -236,7 +237,7 @@ export default function Tarjetas() {
           onClose={() => setConfigDe(null)}
           onGuardar={async (c) => {
             await configurarTarjeta(ownerId, configDe.id, c, nombreEmpresa)
-            notify('Tarjeta actualizada')
+            notify(tr('Tarjeta actualizada'))
             setConfigDe(null)
             await cargar()
           }}
@@ -248,8 +249,8 @@ export default function Tarjetas() {
           onClose={() => setCompraDe(null)}
           onComprar={async (importe, comercio) => {
             const m = await comprarDemo(ownerId, compraDe.id, importe, comercio)
-            if (m.estado === 'aprobada') notify(`Compra aprobada: ${eur(importe)} en ${comercio}`)
-            else notify(`Compra rechazada: ${m.motivo ?? 'sin motivo'}`, 'error')
+            if (m.estado === 'aprobada') notify(tr('Compra aprobada: {v1} en {comercio}', { v1: eur(importe), comercio }))
+            else notify(tr('Compra rechazada: {v1}', { v1: m.motivo ?? tr('sin motivo') }), 'error')
             setCompraDe(null)
             await cargar()
           }}
@@ -266,13 +267,13 @@ function Presentacion({ nombre, cargando, onActivar }: { nombre: string; cargand
     <Card className="overflow-hidden">
       <div className="grid gap-6 p-5 sm:p-8 md:grid-cols-2 md:items-center">
         <div>
-          <h2 className="text-xl font-semibold tracking-tight">Tarjetas para los gastos de tu empresa</h2>
+          <h2 className="text-xl font-semibold tracking-tight">{tr('Tarjetas para los gastos de tu empresa')}</h2>
           <ul className="mt-4 space-y-3 text-[15px]">
             {[
-              ['Tarjetas virtuales al instante', 'Para Google, Meta, suscripciones o compras online.'],
-              ['Un límite de gasto por tarjeta', 'Fija cuánto se puede gastar al mes y congélala cuando quieras.'],
-              ['Tu dinero es tuyo', 'Ingresas por transferencia en tu propia cuenta. NomoTax no custodia tus fondos: lo guarda Stripe, entidad regulada.'],
-              ['Gastos a tu contabilidad', 'Cada compra queda registrada para que tu asesor la tenga a mano.'],
+              [tr('Tarjetas virtuales al instante'), tr('Para Google, Meta, suscripciones o compras online.')],
+              [tr('Un límite de gasto por tarjeta'), tr('Fija cuánto se puede gastar al mes y congélala cuando quieras.')],
+              [tr('Tu dinero es tuyo'), tr('Ingresas por transferencia en tu propia cuenta. NomoTax no custodia tus fondos: lo guarda Stripe, entidad regulada.')],
+              [tr('Gastos a tu contabilidad'), tr('Cada compra queda registrada para que tu asesor la tenga a mano.')],
             ].map(([t, d]) => (
               <li key={t} className="flex gap-3">
                 <ShieldCheck className="mt-0.5 size-5 shrink-0 text-verde" />
@@ -283,9 +284,9 @@ function Presentacion({ nombre, cargando, onActivar }: { nombre: string; cargand
             ))}
           </ul>
           <Button className="mt-6" loading={cargando} onClick={onActivar}>
-            Activar tarjetas
+            {tr('Activar tarjetas')}
           </Button>
-          <p className="mt-2 text-xs text-muted">Te pediremos los datos de tu empresa y de su representante. Lo verifica Stripe, no NomoTax.</p>
+          <p className="mt-2 text-xs text-muted">{tr('Te pediremos los datos de tu empresa y de su representante. Lo verifica Stripe, no NomoTax.')}</p>
         </div>
         <div className="grid place-items-center">
           <TarjetaVisual titular={nombre} alias="Ejemplo" ultimos4="4242" exp_mes={12} exp_anio={2029} />
@@ -318,17 +319,17 @@ function AltaPendiente({
     <Card className="p-5 sm:p-8">
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="text-xl font-semibold tracking-tight">
-          {completa ? 'Alta completada' : restringida ? 'Stripe necesita más datos' : 'Falta completar el alta'}
+          {completa ? tr('Alta completada') : restringida ? tr('Stripe necesita más datos') : tr('Falta completar el alta')}
         </h2>
-        <Badge tono={completa ? 'verde' : restringida ? 'rojo' : 'ambar'}>{completa ? 'En revisión' : restringida ? 'Restringida' : 'Pendiente'}</Badge>
+        <Badge tono={completa ? 'verde' : restringida ? 'rojo' : 'ambar'}>{completa ? tr('En revisión') : restringida ? tr('Restringida') : tr('Pendiente')}</Badge>
       </div>
       {completa ? (
         <p className="mt-2 max-w-xl text-[15px] text-muted">
-          Tu empresa ya está dada de alta en Stripe. Falta que Stripe habilite la emisión de tarjetas para NomoTax: en cuanto esté lista, aquí podrás crear tus tarjetas.
+          {tr('Tu empresa ya está dada de alta en Stripe. Falta que Stripe habilite la emisión de tarjetas para NomoTax: en cuanto esté lista, aquí podrás crear tus tarjetas.')}
         </p>
       ) : (
         <p className="mt-2 max-w-xl text-[15px] text-muted">
-          Para emitir tarjetas, Stripe tiene que verificar tu empresa y a su representante. Es un formulario corto y seguro de Stripe; tus datos no pasan por NomoTax.
+          {tr('Para emitir tarjetas, Stripe tiene que verificar tu empresa y a su representante. Es un formulario corto y seguro de Stripe; tus datos no pasan por NomoTax.')}
         </p>
       )}
       {/* Con el alta integrada, el propio formulario de Stripe dice lo que falta */}
@@ -348,11 +349,11 @@ function AltaPendiente({
       )}
       <div className={cx('mt-6 flex flex-wrap gap-2', (integrada || completa) && 'hidden')}>
         <Button loading={cargando} onClick={onContinuar}>
-          {esDemo ? 'Completar el alta (simulado)' : 'Continuar el alta en Stripe'}
+          {esDemo ? tr('Completar el alta (simulado)') : tr('Continuar el alta en Stripe')}
         </Button>
         {!esDemo && (
           <Button variant="secondary" onClick={onComprobar}>
-            Ya lo he completado
+            {tr('Ya lo he completado')}
           </Button>
         )}
       </div>
@@ -363,16 +364,16 @@ function AltaPendiente({
 /** Textos más claros para lo que pide Stripe (company.tax_id → «Identificador fiscal de la empresa»…) */
 function nombreRequisito(r: string): string {
   const mapa: Record<string, string> = {
-    'business_profile.url': 'Web de la empresa',
-    'business_profile.mcc': 'Actividad de la empresa',
-    'company.tax_id': 'NIF de la empresa',
-    'company.name': 'Nombre de la empresa',
-    'company.address.line1': 'Dirección de la empresa',
-    'company.phone': 'Teléfono de la empresa',
+    'business_profile.url': tr('Web de la empresa'),
+    'business_profile.mcc': tr('Actividad de la empresa'),
+    'company.tax_id': tr('NIF de la empresa'),
+    'company.name': tr('Nombre de la empresa'),
+    'company.address.line1': tr('Dirección de la empresa'),
+    'company.phone': tr('Teléfono de la empresa'),
     external_account: 'Cuenta bancaria',
-    'representative.first_name': 'Nombre del representante',
-    'representative.dob.day': 'Fecha de nacimiento del representante',
-    'tos_acceptance.date': 'Aceptar las condiciones de Stripe',
+    'representative.first_name': tr('Nombre del representante'),
+    'representative.dob.day': tr('Fecha de nacimiento del representante'),
+    'tos_acceptance.date': tr('Aceptar las condiciones de Stripe'),
   }
   return mapa[r] ?? r
 }
@@ -383,11 +384,11 @@ function Saldo({ saldo, onIngresar }: { saldo: number; onIngresar: () => void })
   return (
     <Card className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <div className="text-[13px] font-medium text-muted">Saldo disponible para tus tarjetas</div>
+        <div className="text-[13px] font-medium text-muted">{tr('Saldo disponible para tus tarjetas')}</div>
         <div className="num mt-1 text-3xl font-semibold tracking-tight">{eur(saldo)}</div>
       </div>
       <Button variant="accent" icon={<Banknote className="size-4" />} onClick={onIngresar}>
-        Ingresar dinero
+        {tr('Ingresar dinero')}
       </Button>
     </Card>
   )
@@ -424,27 +425,27 @@ function TarjetaItem({
           <div className="min-w-0">
             <div className="truncate font-medium">{t.alias}</div>
             <div className="text-xs text-muted">
-              {t.tipo === 'fisica' ? 'Física' : 'Virtual'} · creada el {fecha(t.created_at)}
+              {t.tipo === 'fisica' ? tr('Física') : tr('Virtual')} {tr('· creada el')} {fecha(t.created_at)}
             </div>
             <div className="mt-0.5 flex items-center gap-1 text-xs text-ink/80">
               <UserRound className="size-3.5" />
-              {t.asignada_a ? t.asignada_a : 'Sin asignar (empresa)'}
+              {t.asignada_a ? t.asignada_a : tr('Sin asignar (empresa)')}
             </div>
           </div>
           {esDemo && (
             <button className="inline-flex items-center gap-1 text-xs text-muted hover:text-ink" onClick={() => setVer(!ver)}>
               {ver ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
-              {ver ? 'Ocultar' : 'Ver datos'}
+              {ver ? tr('Ocultar') : tr('Ver datos')}
             </button>
           )}
         </div>
 
         <div className="mt-3">
           <div className="flex justify-between text-xs text-muted">
-            <span>Este mes: {eur(gastado)}</span>
-            <span>{t.limite_mensual === null ? 'Sin límite al mes' : `Límite ${eur(t.limite_mensual)}/mes`}</span>
+            <span>{tr('Este mes:')} {eur(gastado)}</span>
+            <span>{t.limite_mensual === null ? tr('Sin límite al mes') : tr('Límite {v1}/mes', { v1: eur(t.limite_mensual) })}</span>
           </div>
-          {t.limite_compra != null && <div className="mt-0.5 text-right text-xs text-muted">Máx. {eur(t.limite_compra)} por compra</div>}
+          {t.limite_compra != null && <div className="mt-0.5 text-right text-xs text-muted">{tr('Máx.')} {eur(t.limite_compra)} {tr('por compra')}</div>}
           {t.limite_mensual !== null && (
             <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-ink/10">
               <div className={cx('h-full rounded-full', pct >= 90 ? 'bg-rojo' : 'bg-lima-dark')} style={{ width: `${pct}%` }} />
@@ -455,23 +456,23 @@ function TarjetaItem({
         <div className="mt-3 flex flex-wrap gap-2">
           {t.estado === 'activa' ? (
             <Button size="sm" variant="secondary" icon={<Pause className="size-3.5" />} loading={ocupado} onClick={() => onEstado('congelada')}>
-              Congelar
+              {tr('Congelar')}
             </Button>
           ) : (
             <Button size="sm" variant="secondary" icon={<Play className="size-3.5" />} loading={ocupado} onClick={() => onEstado('activa')}>
-              Activar
+              {tr('Activar')}
             </Button>
           )}
           <Button size="sm" variant="secondary" icon={<SlidersHorizontal className="size-3.5" />} disabled={ocupado} onClick={onConfigurar}>
-            Configurar
+            {tr('Configurar')}
           </Button>
           {esDemo && (
             <Button size="sm" variant="secondary" icon={<ShoppingBag className="size-3.5" />} disabled={ocupado} onClick={onComprar}>
-              Simular compra
+              {tr('Simular compra')}
             </Button>
           )}
           <Button size="sm" variant="danger" icon={<XCircle className="size-3.5" />} disabled={ocupado} onClick={onCancelar}>
-            Cancelar
+            {tr('Cancelar')}
           </Button>
         </div>
       </div>
@@ -485,10 +486,10 @@ function Movimientos({ movimientos, tarjetas }: { movimientos: Movimiento[]; tar
   const nombre = useMemo(() => new Map(tarjetas.map((t) => [t.id, `${t.alias} ···${t.ultimos4}`])), [tarjetas])
   return (
     <section>
-      <h2 className="mb-3 text-lg font-semibold">Movimientos</h2>
+      <h2 className="mb-3 text-lg font-semibold">{tr('Movimientos')}</h2>
       <Card>
         {movimientos.length === 0 ? (
-          <Empty icon={<ArrowDownLeft className="size-5" />} title="Sin movimientos todavía" text="Aquí verás cada compra de tus tarjetas y cada ingreso." />
+          <Empty icon={<ArrowDownLeft className="size-5" />} title={tr('Sin movimientos todavía')} text={tr('Aquí verás cada compra de tus tarjetas y cada ingreso.')} />
         ) : (
           <ul className="divide-y divide-line">
             {movimientos.map((m) => {
@@ -499,7 +500,7 @@ function Movimientos({ movimientos, tarjetas }: { movimientos: Movimiento[]; tar
                     {ingreso ? <ArrowDownLeft className="size-4" /> : <ShoppingBag className="size-4" />}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-[15px] font-medium">{m.comercio ?? 'Compra'}</div>
+                    <div className="truncate text-[15px] font-medium">{m.comercio ?? tr('Compra')}</div>
                     <div className="truncate text-xs text-muted">
                       {fecha(m.fecha)}
                       {m.tarjeta_id && nombre.get(m.tarjeta_id) ? ` · ${nombre.get(m.tarjeta_id)}` : ''}
@@ -512,7 +513,7 @@ function Movimientos({ movimientos, tarjetas }: { movimientos: Movimiento[]; tar
                       {eur(Math.abs(m.importe))}
                     </div>
                     {m.estado !== 'aprobada' && (
-                      <Badge tono={m.estado === 'rechazada' ? 'rojo' : 'gris'}>{m.estado === 'rechazada' ? 'Rechazada' : m.estado === 'pendiente' ? 'Pendiente' : 'Reembolsada'}</Badge>
+                      <Badge tono={m.estado === 'rechazada' ? 'rojo' : 'gris'}>{m.estado === 'rechazada' ? tr('Rechazada') : m.estado === 'pendiente' ? tr('Pendiente') : tr('Reembolsada')}</Badge>
                     )}
                   </div>
                 </li>
@@ -548,8 +549,8 @@ function Ingreso({ ownerId, nombreEmpresa, onClose, onIngresado }: { ownerId: st
     ) : null
 
   return (
-    <Modal open onClose={onClose} title="Ingresar dinero">
-      <p className="text-[15px] text-muted">Haz una transferencia desde el banco de tu empresa a esta cuenta. El saldo aparece en cuanto llega.</p>
+    <Modal open onClose={onClose} title={tr('Ingresar dinero')}>
+      <p className="text-[15px] text-muted">{tr('Haz una transferencia desde el banco de tu empresa a esta cuenta. El saldo aparece en cuanto llega.')}</p>
       {fallo ? (
         <p className="mt-4 rounded-lg bg-rojo/10 px-3 py-2 text-sm text-rojo">{fallo}</p>
       ) : !datos ? (
@@ -565,7 +566,7 @@ function Ingreso({ ownerId, nombreEmpresa, onClose, onIngresado }: { ownerId: st
       )}
       {esDemo && (
         <div className="mt-5 rounded-xl bg-lima/30 p-4">
-          <p className="mb-2 text-sm font-medium">Demostración: simular que ha llegado una transferencia</p>
+          <p className="mb-2 text-sm font-medium">{tr('Demostración: simular que ha llegado una transferencia')}</p>
           <div className="flex gap-2">
             <NumInput value={importe} onValue={setImporte} className="flex-1" />
             <Button
@@ -575,11 +576,11 @@ function Ingreso({ ownerId, nombreEmpresa, onClose, onIngresado }: { ownerId: st
                 setTrabajando(true)
                 await ingresarDemo(ownerId, importe)
                 await onIngresado()
-                notify(`Ingreso de ${eur(importe)} recibido`)
+                notify(tr('Ingreso de {v1} recibido', { v1: eur(importe) }))
                 onClose()
               }}
             >
-              Ingresar
+              {tr('Ingresar')}
             </Button>
           </div>
         </div>
@@ -596,33 +597,33 @@ function CompraDemo({ t, onClose, onComprar }: { t: Tarjeta; onClose: () => void
     <Modal
       open
       onClose={onClose}
-      title="Simular una compra"
+      title={tr('Simular una compra')}
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
-            Cancelar
+            {tr('Cancelar')}
           </Button>
           <Button
             loading={trabajando}
             onClick={async () => {
               if (importe <= 0) return
               setTrabajando(true)
-              await onComprar(importe, comercio.trim() || 'Comercio')
+              await onComprar(importe, comercio.trim() || tr('Comercio'))
             }}
           >
-            Pagar con la tarjeta
+            {tr('Pagar con la tarjeta')}
           </Button>
         </>
       }
     >
       <p className="mb-4 text-sm text-muted">
-        Prueba cómo responde la tarjeta «{t.alias}»: se aprueba o se rechaza según su estado, su límite y el saldo, igual que en real.
+        {tr('Prueba cómo responde la tarjeta «')}{t.alias}{tr('»: se aprueba o se rechaza según su estado, su límite y el saldo, igual que en real.')}
       </p>
       <div className="space-y-4">
-        <Field label="Comercio">
+        <Field label={tr('Comercio')}>
           <Input value={comercio} onChange={(e) => setComercio(e.target.value)} />
         </Field>
-        <Field label="Importe (€)">
+        <Field label={tr('Importe (€)')}>
           <NumInput value={importe} onValue={setImporte} />
         </Field>
       </div>

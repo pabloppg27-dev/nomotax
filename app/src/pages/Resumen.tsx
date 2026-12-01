@@ -13,6 +13,7 @@ import { AvisoPlazos } from './Impuestos'
 import { conPlazo, type DocArchivo } from '../lib/impuestos'
 import PeriodPicker from '../components/PeriodPicker'
 import { Button, Card, Loading, cx } from '../components/ui'
+import { localeApp, t } from '../lib/i18n'
 
 type Datos = { facturas: Invoice[]; gastos: Expense[]; presupuestos: Quote[]; nominas: Nomina[] }
 
@@ -139,10 +140,10 @@ export default function Resumen() {
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight sm:text-[28px]">
-            {viewingOther ? owner?.nombre || 'Resumen' : saludo ? `Hola, ${saludo}` : 'Resumen'}
+            {viewingOther ? owner?.nombre || t('Resumen') : saludo ? t('Hola, {saludo}', { saludo }) : t('Resumen')}
           </h1>
           <p className="mt-1 text-[15px] text-muted">
-            {verGastos ? 'Así va tu negocio' : 'Así van las ventas'} {nombrePeriodo}. Importes sin IVA.
+            {verGastos ? t('Así va tu negocio') : t('Así van las ventas')} {nombrePeriodo}{t('. Importes sin IVA.')}
           </p>
         </div>
         <PeriodPicker value={periodo} onChange={setPeriodo} />
@@ -157,29 +158,29 @@ export default function Resumen() {
           {/* Cifra principal + KPIs */}
           <div className="grid gap-4 lg:grid-cols-[1.2fr_2fr]">
             <div className="relative overflow-hidden rounded-2xl bg-ink p-6 text-white">
-              <p className="text-sm text-white/60">{verGastos ? 'Resultado' : 'Ventas'}</p>
+              <p className="text-sm text-white/60">{verGastos ? t('Resultado') : t('Ventas')}</p>
               <p className={cx('num mt-2 text-5xl font-semibold tracking-tight', verGastos && calc.resultado < 0 && 'text-red-300')}>
                 {eur(verGastos ? calc.resultado : calc.ingresos)}
               </p>
-              <p className="mt-3 text-sm text-white/60">{verGastos ? 'Ingresos menos gastos' : 'Facturado'} {delPeriodo}.</p>
+              <p className="mt-3 text-sm text-white/60">{verGastos ? t('Ingresos menos gastos') : t('Facturado')} {delPeriodo}.</p>
               <div className="pointer-events-none absolute -bottom-16 -right-16 size-48 rounded-full bg-lima/15 blur-2xl" />
             </div>
             <div className="grid grid-cols-2 gap-3">
               {verGastos ? (
                 <>
-                  <Kpi label="Ingresos" valor={eur(calc.ingresos)} />
-                  <Kpi label="Gastos" valor={eur(calc.gastos)} />
+                  <Kpi label={t('Ingresos')} valor={eur(calc.ingresos)} />
+                  <Kpi label={t('Gastos')} valor={eur(calc.gastos)} />
                   <Kpi
-                    label={calc.iva >= 0 ? 'IVA a ingresar (estimado)' : 'IVA a compensar (estimado)'}
+                    label={calc.iva >= 0 ? t('IVA a ingresar (estimado)') : t('IVA a compensar (estimado)')}
                     valor={eur(Math.abs(calc.iva))}
-                    nota={`Repercutido ${eur(calc.ivaRep)} − soportado ${eur(calc.ivaSop)}`}
+                    nota={t('Repercutido {v1} − soportado {v2}', { v1: eur(calc.ivaRep), v2: eur(calc.ivaSop) })}
                   />
-                  <Kpi label="Retenciones que te han practicado" valor={eur(calc.retenciones)} nota="IRPF de tus facturas" />
+                  <Kpi label={t('Retenciones que te han practicado')} valor={eur(calc.retenciones)} nota={t('IRPF de tus facturas')} />
                 </>
               ) : (
                 <>
-                  <Kpi label="Pendiente de cobro" valor={eur(calc.pendienteCobro)} nota={`${calc.nPendienteCobro} factura${calc.nPendienteCobro === 1 ? '' : 's'} sin cobrar`} />
-                  <Kpi label="En presupuestos" valor={eur(calc.presupuestosAbiertos)} nota={`${calc.nPresupuestos} enviados o aceptados sin facturar`} />
+                  <Kpi label={t('Pendiente de cobro')} valor={eur(calc.pendienteCobro)} nota={t('{nPendienteCobro} factura{v2} sin cobrar', { nPendienteCobro: calc.nPendienteCobro, v2: calc.nPendienteCobro === 1 ? '' : 's' })} />
+                  <Kpi label={t('En presupuestos')} valor={eur(calc.presupuestosAbiertos)} nota={t('{nPresupuestos} enviados o aceptados sin facturar', { nPresupuestos: calc.nPresupuestos })} />
                 </>
               )}
             </div>
@@ -190,16 +191,16 @@ export default function Resumen() {
             {verImpuestos && (
             <Aviso
               icon={<CalendarClock className="size-4" />}
-              titulo={`Próximo plazo: ${plazo.fecha.toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}`}
-              texto={`Declaraciones del ${plazo.trimestre} · ${diasPlazo === 1 ? 'queda 1 día' : `quedan ${diasPlazo} días`}`}
+              titulo={t('Próximo plazo: {v1}', { v1: plazo.fecha.toLocaleDateString(localeApp(), { day: 'numeric', month: 'long' }) })}
+              texto={t('Declaraciones del {trimestre} · {v2}', { trimestre: plazo.trimestre, v2: diasPlazo === 1 ? t('queda 1 día') : t('quedan {diasPlazo} días', { diasPlazo }) })}
               destacado={diasPlazo <= 15}
             />
             )}
             {verGastos && (
             <Aviso
               icon={<Wallet className="size-4" />}
-              titulo={calc.porRevisar ? `${calc.porRevisar} gasto${calc.porRevisar > 1 ? 's' : ''} por revisar` : 'Gastos al día'}
-              texto={calc.porRevisar ? 'Confirma los datos leídos para que cuenten.' : 'No tienes gastos pendientes de revisar.'}
+              titulo={calc.porRevisar ? t('{porRevisar} gasto{v2} por revisar', { porRevisar: calc.porRevisar, v2: calc.porRevisar > 1 ? 's' : '' }) : t('Gastos al día')}
+              texto={calc.porRevisar ? t('Confirma los datos leídos para que cuenten.') : t('No tienes gastos pendientes de revisar.')}
               to="/gastos"
               destacado={calc.porRevisar > 0}
             />
@@ -208,19 +209,19 @@ export default function Resumen() {
             <>
             <Aviso
               icon={calc.vencidas ? <AlertCircle className="size-4" /> : <FileText className="size-4" />}
-              titulo={`${eur(calc.pendienteCobro)} pendiente de cobro`}
+              titulo={t('{v1} pendiente de cobro', { v1: eur(calc.pendienteCobro) })}
               texto={
                 calc.vencidas
-                  ? `${calc.vencidas} factura${calc.vencidas > 1 ? 's' : ''} vencida${calc.vencidas > 1 ? 's' : ''}`
-                  : `${calc.nPendienteCobro} factura${calc.nPendienteCobro === 1 ? '' : 's'} sin cobrar`
+                  ? t('{vencidas} factura{v2} vencida{v3}', { vencidas: calc.vencidas, v2: calc.vencidas > 1 ? 's' : '', v3: calc.vencidas > 1 ? 's' : '' })
+                  : t('{nPendienteCobro} factura{v2} sin cobrar', { nPendienteCobro: calc.nPendienteCobro, v2: calc.nPendienteCobro === 1 ? '' : 's' })
               }
               to="/facturas"
               alerta={calc.vencidas > 0}
             />
             <Aviso
               icon={<ClipboardList className="size-4" />}
-              titulo={`${eur(calc.presupuestosAbiertos)} en presupuestos`}
-              texto={`${calc.nPresupuestos} enviado${calc.nPresupuestos === 1 ? '' : 's'} o aceptado${calc.nPresupuestos === 1 ? '' : 's'} sin facturar`}
+              titulo={t('{v1} en presupuestos', { v1: eur(calc.presupuestosAbiertos) })}
+              texto={t('{nPresupuestos} enviado{v2} o aceptado{v3} sin facturar', { nPresupuestos: calc.nPresupuestos, v2: calc.nPresupuestos === 1 ? '' : 's', v3: calc.nPresupuestos === 1 ? '' : 's' })}
               to="/presupuestos"
             />
             </>
@@ -229,22 +230,22 @@ export default function Resumen() {
 
           {/* Gráfico mensual */}
           <Card className="p-5 sm:p-6">
-            <h2 className="font-semibold">{verGastos ? 'Ingresos y gastos por mes' : 'Ventas por mes'}</h2>
-            <p className="mb-4 text-sm text-muted">{periodo.anio} · base imponible</p>
+            <h2 className="font-semibold">{verGastos ? t('Ingresos y gastos por mes') : t('Ventas por mes')}</h2>
+            <p className="mb-4 text-sm text-muted">{periodo.anio} {t('· base imponible')}</p>
             {verGastos ? (
               <MonthlyChart meses={calc.meses} anio={periodo.anio} />
             ) : (
-              <MonthlyChart meses={calc.meses} anio={periodo.anio} series={[{ key: 'ingresos', label: 'Ventas', color: '#111110' }]} total={{ label: 'Ventas', modo: 'suma' }} />
+              <MonthlyChart meses={calc.meses} anio={periodo.anio} series={[{ key: 'ingresos', label: t('Ventas'), color: '#111110' }]} total={{ label: t('Ventas'), modo: 'suma' }} />
             )}
           </Card>
 
           <div className="grid gap-6 lg:grid-cols-2">
             {verGastos && (
             <Card className="p-5 sm:p-6">
-              <h2 className="font-semibold">En qué se va el dinero</h2>
-              <p className="mb-4 text-sm text-muted">Gastos por categoría {nombrePeriodo}</p>
+              <h2 className="font-semibold">{t('En qué se va el dinero')}</h2>
+              <p className="mb-4 text-sm text-muted">{t('Gastos por categoría')} {nombrePeriodo}</p>
               {calc.categorias.length === 0 ? (
-                <p className="py-6 text-sm text-muted">Aún no hay gastos en este periodo.</p>
+                <p className="py-6 text-sm text-muted">{t('Aún no hay gastos en este periodo.')}</p>
               ) : (
                 <div className="space-y-3">
                   {calc.categorias.map(([cat, valor]) => (
@@ -269,31 +270,30 @@ export default function Resumen() {
                   <AsesorCard compacta onAgendar={() => navigate('/mi-asesor')} />
                 </div>
               )}
-              <h2 className="font-semibold">Acciones rápidas</h2>
-              <p className="mb-4 text-sm text-muted">Lo que más vas a usar.</p>
+              <h2 className="font-semibold">{t('Acciones rápidas')}</h2>
+              <p className="mb-4 text-sm text-muted">{t('Lo que más vas a usar.')}</p>
               <div className="grid gap-2 sm:grid-cols-2">
                 {verGastos && (
                   <Button variant="accent" icon={<Wallet className="size-4" />} onClick={() => navigate('/gastos')}>
-                    Subir un gasto
+                    {t('Subir un gasto')}
                   </Button>
                 )}
                 {verVentas && (
                   <>
                     <Button icon={<Plus className="size-4" />} onClick={() => navigate('/facturas/nueva')}>
-                      Nueva factura
+                      {t('Nueva factura')}
                     </Button>
                     <Button variant="secondary" icon={<ClipboardList className="size-4" />} onClick={() => navigate('/presupuestos/nuevo')}>
-                      Nuevo presupuesto
+                      {t('Nuevo presupuesto')}
                     </Button>
                     <Button variant="secondary" icon={<Plus className="size-4" />} onClick={() => navigate('/clientes')}>
-                      Añadir cliente
+                      {t('Añadir cliente')}
                     </Button>
                   </>
                 )}
               </div>
               <p className="mt-auto pt-6 text-xs text-muted">
-                Las cifras son orientativas y se calculan con lo que has registrado aquí. Tu asesor revisa los importes
-                definitivos antes de cada declaración.
+                {t('Las cifras son orientativas y se calculan con lo que has registrado aquí. Tu asesor revisa los importes definitivos antes de cada declaración.')}
               </p>
             </Card>
           </div>

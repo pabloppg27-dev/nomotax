@@ -8,6 +8,7 @@ import { correoDePresupuesto, htmlCorreoPlantilla, lenguaCorreo, variablesPresup
 import type { Quote, QuoteEstado } from '../lib/types'
 import { VistaPreviaCorreo, nombreEmpresa, useLogoUrl, useRemitente } from './CorreoComun'
 import { Button, Field, Input, Modal, Textarea, notify } from './ui'
+import { t } from '../lib/i18n'
 
 const EMAIL = /^[^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;]+$/
 const lista = (s: string) =>
@@ -69,11 +70,11 @@ export default function EnviarPresupuesto({
   const enviar = async () => {
     const destinatarios = lista(para)
     const copias = conCc ? lista(cc) : []
-    if (!destinatarios.length) return notify('Pon el email del cliente', 'error')
+    if (!destinatarios.length) return notify(t('Pon el email del cliente'), 'error')
     const malo = [...destinatarios, ...copias].find((e) => !EMAIL.test(e))
-    if (malo) return notify(`«${malo}» no es un email válido`, 'error')
-    if (destinatarios.length + copias.length > 5) return notify('Como máximo 5 destinatarios', 'error')
-    if (!asunto.trim() || !mensaje.trim()) return notify('Escribe el asunto y el mensaje', 'error')
+    if (malo) return notify(t('«{malo}» no es un email válido', { malo }), 'error')
+    if (destinatarios.length + copias.length > 5) return notify(t('Como máximo 5 destinatarios'), 'error')
+    if (!asunto.trim() || !mensaje.trim()) return notify(t('Escribe el asunto y el mensaje'), 'error')
     setEnviando(true)
     try {
       // El logo va ya reducido y en JPEG (la función no lo procesa)
@@ -88,13 +89,13 @@ export default function EnviarPresupuesto({
         logo: logoEnvio,
       })
       // Función antigua (sin presupuestos): respondería «Falta la factura»
-      if (!r?.enviado_at) throw new Error('Falta actualizar la función enviar-factura en Supabase')
-      notify(`Presupuesto ${presupuesto.numero} enviado a ${r.enviado_a}`)
+      if (!r?.enviado_at) throw new Error(t('Falta actualizar la función enviar-factura en Supabase'))
+      notify(t('Presupuesto {numero} enviado a {enviado_a}', { numero: presupuesto.numero, enviado_a: r.enviado_a }))
       onEnviado({ enviado_at: r.enviado_at, enviado_a: r.enviado_a, estado: r.estado ?? presupuesto.estado })
       onClose()
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e)
-      notify(msg === 'Falta la factura' ? 'Falta actualizar la función enviar-factura en Supabase' : msg, 'error')
+      notify(msg === 'Falta la factura' ? t('Falta actualizar la función enviar-factura en Supabase') : msg, 'error')
     } finally {
       setEnviando(false)
     }
@@ -105,14 +106,14 @@ export default function EnviarPresupuesto({
       open
       wide
       onClose={onClose}
-      title={`Enviar presupuesto ${presupuesto.numero ?? ''}`}
+      title={t('Enviar presupuesto {v1}', { v1: presupuesto.numero ?? '' })}
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
-            Cancelar
+            {t('Cancelar')}
           </Button>
           <Button variant="accent" icon={<Send className="size-4" />} loading={enviando} onClick={enviar}>
-            Enviar
+            {t('Enviar')}
           </Button>
         </>
       }
@@ -121,10 +122,10 @@ export default function EnviarPresupuesto({
         <div className="space-y-4">
           {presupuesto.enviado_at && (
             <div className="rounded-xl bg-ambar/10 px-4 py-3 text-sm text-ambar">
-              Ya se envió el {fmtFecha(presupuesto.enviado_at)} a {presupuesto.enviado_a}. Si lo envías otra vez, le llegará de nuevo.
+              {t('Ya se envió el')} {fmtFecha(presupuesto.enviado_at)} a {presupuesto.enviado_a}{t('. Si lo envías otra vez, le llegará de nuevo.')}
             </div>
           )}
-          <Field label="Para" hint="Varios emails separados por comas.">
+          <Field label={t('Para')} hint={t('Varios emails separados por comas.')}>
             <Input type="text" inputMode="email" value={para} onChange={(e) => setPara(e.target.value)} placeholder="cliente@empresa.com" autoFocus={!para} />
           </Field>
           {conCc ? (
@@ -133,22 +134,22 @@ export default function EnviarPresupuesto({
             </Field>
           ) : (
             <button type="button" className="-mt-2 text-sm font-medium underline" onClick={() => setConCc(true)}>
-              Añadir CC
+              {t('Añadir CC')}
             </button>
           )}
-          <Field label="Asunto">
+          <Field label={t('Asunto')}>
             <Input value={asunto} maxLength={200} onChange={(e) => setAsunto(e.target.value)} />
           </Field>
-          <Field label="Mensaje" hint="El PDF del presupuesto va adjunto.">
+          <Field label={t('Mensaje')} hint={t('El PDF del presupuesto va adjunto.')}>
             <Textarea rows={10} maxLength={5000} value={mensaje} onChange={(e) => setMensaje(e.target.value)} />
           </Field>
           <p className="text-sm text-muted">
-            {remitente.propio ? <>Sale desde <strong className="text-ink">{remitente.direccion}</strong>.</> : <>Sale desde {remitente.direccion} con tu nombre.</>} Si tu cliente responde, le llega a <strong className="text-ink">{responder}</strong>.
-            {owner.correo_copia && ' Recibirás una copia oculta.'}
+            {remitente.propio ? <>{t('Sale desde')} <strong className="text-ink">{remitente.direccion}</strong>.</> : <>{t('Sale desde')} {remitente.direccion} {t('con tu nombre.')}</>} {t('Si tu cliente responde, le llega a')} <strong className="text-ink">{responder}</strong>.
+            {owner.correo_copia && t(' Recibirás una copia oculta.')}
           </p>
         </div>
         <div>
-          <p className="mb-2 text-[13px] font-medium text-ink/80">Así le llegará</p>
+          <p className="mb-2 text-[13px] font-medium text-ink/80">{t('Así le llegará')}</p>
           <VistaPreviaCorreo de={remitente.de} para={lista(para).join(', ')} responder={responder} asunto={asunto} html={html} />
         </div>
       </div>

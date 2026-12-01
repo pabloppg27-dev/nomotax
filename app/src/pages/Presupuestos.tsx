@@ -7,14 +7,15 @@ import { eur, fecha } from '../lib/format'
 import { ESTADOS_PRESUPUESTO } from '../lib/estados'
 import type { Quote, QuoteEstado } from '../lib/types'
 import { Badge, Button, Card, Empty, Loading, PageHeader, cx } from '../components/ui'
+import { t } from '../lib/i18n'
 
 const FILTROS: { id: 'todos' | QuoteEstado; label: string }[] = [
-  { id: 'todos', label: 'Todos' },
-  { id: 'borrador', label: 'Borradores' },
-  { id: 'enviado', label: 'Enviados' },
-  { id: 'aceptado', label: 'Aceptados' },
-  { id: 'facturado', label: 'Facturados' },
-  { id: 'rechazado', label: 'Rechazados' },
+  { id: 'todos', label: t('Todos') },
+  { id: 'borrador', label: t('Borradores') },
+  { id: 'enviado', label: t('Enviados') },
+  { id: 'aceptado', label: t('Aceptados') },
+  { id: 'facturado', label: t('Facturados') },
+  { id: 'rechazado', label: t('Rechazados') },
 ]
 
 export default function Presupuestos() {
@@ -41,21 +42,21 @@ export default function Presupuestos() {
 
   const nuevo = (
     <Button icon={<Plus className="size-4" />} onClick={() => navigate('/presupuestos/nuevo')}>
-      Nuevo presupuesto
+      {t('Nuevo presupuesto')}
     </Button>
   )
 
   return (
     <>
       <PageHeader
-        title="Presupuestos"
+        title={t('Presupuestos')}
         subtitle={
           lista?.length ? (
             <>
-              En negociación o aceptados sin facturar: <strong className="num text-ink">{eur(pendiente)}</strong> (base)
+              {t('En negociación o aceptados sin facturar:')} <strong className="num text-ink">{eur(pendiente)}</strong> {t('(base)')}
             </>
           ) : (
-            'Prepara presupuestos y conviértelos en factura con un clic.'
+            t('Prepara presupuestos y conviértelos en factura con un clic.')
           )
         }
         actions={nuevo}
@@ -67,8 +68,8 @@ export default function Presupuestos() {
         <Card>
           <Empty
             icon={<ClipboardList className="size-5" />}
-            title="Aún no has hecho ningún presupuesto"
-            text="Crea tu primer presupuesto: cuando el cliente lo acepte, lo conviertes en factura sin volver a escribir nada."
+            title={t('Aún no has hecho ningún presupuesto')}
+            text={t('Crea tu primer presupuesto: cuando el cliente lo acepte, lo conviertes en factura sin volver a escribir nada.')}
             action={nuevo}
           />
         </Card>
@@ -92,11 +93,11 @@ export default function Presupuestos() {
             <table className="w-full text-left text-[15px]">
               <thead className="hidden border-b border-line bg-paper text-xs uppercase tracking-wide text-muted sm:table-header-group">
                 <tr>
-                  <th className="px-4 py-3 font-medium">Número</th>
-                  <th className="px-4 py-3 font-medium">Fecha</th>
-                  <th className="px-4 py-3 font-medium">Cliente</th>
-                  <th className="px-4 py-3 font-medium">Estado</th>
-                  <th className="px-4 py-3 text-right font-medium">Total</th>
+                  <th className="px-4 py-3 font-medium">{t('Número')}</th>
+                  <th className="px-4 py-3 font-medium">{t('Fecha')}</th>
+                  <th className="px-4 py-3 font-medium">{t('Cliente')}</th>
+                  <th className="px-4 py-3 font-medium">{t('Estado')}</th>
+                  <th className="px-4 py-3 text-right font-medium">{t('Total')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -122,7 +123,7 @@ export default function Presupuestos() {
                 })}
               </tbody>
             </table>
-            {visibles.length === 0 && <p className="py-10 text-center text-sm text-muted">No hay presupuestos en este estado.</p>}
+            {visibles.length === 0 && <p className="py-10 text-center text-sm text-muted">{t('No hay presupuestos en este estado.')}</p>}
           </Card>
         </>
       )}

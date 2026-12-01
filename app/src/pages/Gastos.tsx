@@ -12,6 +12,7 @@ import ExpenseReview from '../components/ExpenseReview'
 import PeriodPicker from '../components/PeriodPicker'
 import UploadZone from '../components/UploadZone'
 import { Badge, Card, Empty, Input, Loading, PageHeader, Select } from '../components/ui'
+import { t } from '../lib/i18n'
 
 export default function Gastos() {
   const { ownerId, isAdvisor } = useAuth()
@@ -84,15 +85,15 @@ export default function Gastos() {
   return (
     <>
       <PageHeader
-        title="Gastos"
-        subtitle="Sube tus facturas y tickets: los leemos por ti y tú solo revisas."
+        title={t('Gastos')}
+        subtitle={t('Sube tus facturas y tickets: los leemos por ti y tú solo revisas.')}
       />
 
       <div data-guia="subir-gasto">
         <UploadZone
           onFiles={procesar}
-          titulo="Arrastra aquí tus facturas o tickets"
-          texto="PDF o foto (JPG, PNG, HEIC). Puedes subir varios a la vez: se leen en segundo plano y puedes seguir trabajando."
+          titulo={t('Arrastra aquí tus facturas o tickets')}
+          texto={t('PDF o foto (JPG, PNG, HEIC). Puedes subir varios a la vez: se leen en segundo plano y puedes seguir trabajando.')}
         />
       </div>
 
@@ -101,10 +102,10 @@ export default function Gastos() {
         <div className="flex gap-2">
           <div className="relative flex-1 lg:w-60">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
-            <Input placeholder="Buscar" value={q} onChange={(e) => setQ(e.target.value)} className="!h-9 pl-9 !text-sm" />
+            <Input placeholder={t('Buscar')} value={q} onChange={(e) => setQ(e.target.value)} className="!h-9 pl-9 !text-sm" />
           </div>
-          <Select className="!h-9 w-44 !text-sm" value={categoria} onChange={(e) => setCategoria(e.target.value)} aria-label="Categoría">
-            <option value="">Todas las categorías</option>
+          <Select className="!h-9 w-44 !text-sm" value={categoria} onChange={(e) => setCategoria(e.target.value)} aria-label={t('Categoría')}>
+            <option value="">{t('Todas las categorías')}</option>
             {CATEGORIAS.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.nombre}
@@ -116,15 +117,15 @@ export default function Gastos() {
 
       <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
         <Card className="p-4">
-          <p className="text-sm text-muted">Gastos (base)</p>
+          <p className="text-sm text-muted">{t('Gastos (base)')}</p>
           <p className="num mt-1 text-xl font-semibold">{eur(resumen.base)}</p>
         </Card>
         <Card className="p-4">
-          <p className="text-sm text-muted">IVA soportado</p>
+          <p className="text-sm text-muted">{t('IVA soportado')}</p>
           <p className="num mt-1 text-xl font-semibold">{eur(resumen.iva)}</p>
         </Card>
         <Card className="col-span-2 p-4 sm:col-span-1">
-          <p className="text-sm text-muted">Pendientes de revisar</p>
+          <p className="text-sm text-muted">{t('Pendientes de revisar')}</p>
           <p className="mt-1 text-xl font-semibold">{resumen.pendientes}</p>
         </Card>
       </div>
@@ -135,19 +136,19 @@ export default function Gastos() {
         ) : visibles.length === 0 ? (
           <Empty
             icon={<Wallet className="size-5" />}
-            title={gastos.length ? 'No hay gastos en este periodo' : 'Todavía no has subido gastos'}
-            text={gastos.length ? 'Cambia el trimestre o los filtros.' : 'Sube tu primera factura o haz una foto de un ticket.'}
+            title={gastos.length ? t('No hay gastos en este periodo') : t('Todavía no has subido gastos')}
+            text={gastos.length ? t('Cambia el trimestre o los filtros.') : t('Sube tu primera factura o haz una foto de un ticket.')}
           />
         ) : (
           <table className="w-full text-left text-[15px]">
             <thead className="hidden border-b border-line bg-paper text-xs uppercase tracking-wide text-muted md:table-header-group">
               <tr>
-                <th className="px-4 py-3 font-medium">Fecha</th>
-                <th className="px-4 py-3 font-medium">Proveedor</th>
-                <th className="px-4 py-3 font-medium">Categoría</th>
-                <th className="px-4 py-3 text-right font-medium">Base</th>
+                <th className="px-4 py-3 font-medium">{t('Fecha')}</th>
+                <th className="px-4 py-3 font-medium">{t('Proveedor')}</th>
+                <th className="px-4 py-3 font-medium">{t('Categoría')}</th>
+                <th className="px-4 py-3 text-right font-medium">{t('Base')}</th>
                 <th className="px-4 py-3 text-right font-medium">IVA</th>
-                <th className="px-4 py-3 text-right font-medium">Total</th>
+                <th className="px-4 py-3 text-right font-medium">{t('Total')}</th>
                 <th className="px-4 py-3 font-medium" />
               </tr>
             </thead>
@@ -160,7 +161,7 @@ export default function Gastos() {
                 >
                   <td className="order-3 text-sm text-muted md:order-none md:px-4 md:py-3 md:text-[15px] md:text-ink">{fecha(g.fecha)}</td>
                   <td className="order-1 min-w-0 md:order-none md:max-w-72 md:px-4 md:py-3">
-                    <p className="truncate font-medium">{g.proveedor || 'Sin proveedor'}</p>
+                    <p className="truncate font-medium">{g.proveedor || t('Sin proveedor')}</p>
                     {g.concepto && <p className="truncate text-sm text-muted">{g.concepto}</p>}
                   </td>
                   <td className="order-4 justify-self-end text-sm text-muted md:order-none md:justify-self-auto md:px-4 md:py-3">
@@ -176,11 +177,11 @@ export default function Gastos() {
                   </td>
                   <td className="order-5 col-span-2 md:order-none md:px-4 md:py-3 md:text-right">
                     {g.revision === 'pendiente' ? (
-                      <Badge tono="ambar">{isAdvisor ? '¿Amortización?' : 'En revisión por tu asesor'}</Badge>
+                      <Badge tono="ambar">{isAdvisor ? t('¿Amortización?') : t('En revisión por tu asesor')}</Badge>
                     ) : g.estado === 'pendiente' ? (
-                      <Badge tono="lima">Revisar</Badge>
+                      <Badge tono="lima">{t('Revisar')}</Badge>
                     ) : g.contabilizado ? (
-                      <Badge tono="verde">Contabilizado</Badge>
+                      <Badge tono="verde">{t('Contabilizado')}</Badge>
                     ) : null}
                   </td>
                 </tr>

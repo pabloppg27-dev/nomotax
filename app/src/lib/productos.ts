@@ -5,6 +5,7 @@
 import { supabase } from './supabase'
 import { buscarProducto, type Producto, type TipoExistencia } from './inventario.ts'
 import type { Linea, LineaCompra, OcrLinea } from './types'
+import { t } from './i18n.ts'
 
 const r2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100
 
@@ -35,7 +36,7 @@ export async function vincularLineasCompra(ownerId: string, lineas: OcrLinea[]):
   const productos = await cargarProductos(ownerId)
   const out: LineaCompra[] = []
   for (const l of lineas) {
-    const descripcion = (l.descripcion ?? '').trim() || l.referencia || 'Artículo'
+    const descripcion = (l.descripcion ?? '').trim() || l.referencia || t('Artículo')
     let producto_id: string | null = null
     if (l.es_existencia && Number(l.cantidad)) {
       let p = buscarProducto(productos, l.referencia, descripcion)
@@ -68,7 +69,7 @@ export async function lineasVentaExterna(ownerId: string, lineas: OcrLinea[] | u
     const cantidad = Number(l.cantidad) || 1
     const p = l.es_existencia ? buscarProducto(productos, l.referencia, l.descripcion) : undefined
     return {
-      concepto: (l.descripcion ?? '').trim() || l.referencia || 'Artículo',
+      concepto: (l.descripcion ?? '').trim() || l.referencia || t('Artículo'),
       cantidad,
       precio: Math.round((Number(l.importe || 0) / cantidad) * 10000) / 10000,
       iva,

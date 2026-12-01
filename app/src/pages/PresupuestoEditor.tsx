@@ -15,6 +15,7 @@ import EnviarPresupuesto from '../components/EnviarPresupuesto'
 import LinesEditor from '../components/LinesEditor'
 import TotalsBox from '../components/TotalsBox'
 import { Badge, Button, Field, Input, Loading, Select, Textarea, confirmar, notify } from '../components/ui'
+import { t } from '../lib/i18n'
 
 export default function PresupuestoEditor() {
   const { id } = useParams()
@@ -42,7 +43,7 @@ export default function PresupuestoEditor() {
       .single()
       .then(({ data, error }) => {
         if (error || !data) {
-          notify('No se ha encontrado el presupuesto', 'error')
+          notify(t('No se ha encontrado el presupuesto'), 'error')
           navigate('/presupuestos')
           return
         }
@@ -81,11 +82,11 @@ export default function PresupuestoEditor() {
 
   const validar = () => {
     if (!cliente.nombre) {
-      notify('Elige un cliente', 'error')
+      notify(t('Elige un cliente'), 'error')
       return false
     }
     if (!payload().lineas.length) {
-      notify('Añade al menos un concepto', 'error')
+      notify(t('Añade al menos un concepto'), 'error')
       return false
     }
     return true
@@ -108,7 +109,7 @@ export default function PresupuestoEditor() {
     }
     const q = res.data as Quote
     setQuote(q)
-    notify(quote ? 'Presupuesto guardado' : `Presupuesto ${q.numero} creado`)
+    notify(quote ? t('Presupuesto guardado') : t('Presupuesto {numero} creado', { numero: q.numero }))
     if (!quote) navigate(`/presupuestos/${q.id}`, { replace: true })
     return q
   }
@@ -118,7 +119,7 @@ export default function PresupuestoEditor() {
     const { data, error } = await supabase.from('quotes').update({ estado }).eq('id', quote.id).select().single()
     if (error) return notify(await errorMessage(error), 'error')
     setQuote(data as Quote)
-    notify(`Marcado como ${ESTADOS_PRESUPUESTO[estado].label.toLowerCase()}`)
+    notify(t('Marcado como {v1}', { v1: ESTADOS_PRESUPUESTO[estado].label.toLowerCase() }))
   }
 
   const pdf = async () => {
@@ -141,9 +142,9 @@ export default function PresupuestoEditor() {
     const q = await guardar()
     if (!q) return
     const ok = await confirmar({
-      titulo: 'Convertir en factura',
-      texto: `Se creará un borrador de factura con los conceptos del presupuesto ${q.numero}. Podrás revisarlo antes de emitirlo.`,
-      accion: 'Crear factura',
+      titulo: t('Convertir en factura'),
+      texto: t('Se creará un borrador de factura con los conceptos del presupuesto {numero}. Podrás revisarlo antes de emitirlo.', { numero: q.numero }),
+      accion: t('Crear factura'),
     })
     if (!ok) return
     const { data, error } = await supabase
@@ -168,22 +169,22 @@ export default function PresupuestoEditor() {
       .single()
     if (error) return notify(await errorMessage(error), 'error')
     await supabase.from('quotes').update({ estado: 'facturado', invoice_id: data.id }).eq('id', q.id)
-    notify('Borrador de factura creado')
+    notify(t('Borrador de factura creado'))
     navigate(`/facturas/${data.id}`)
   }
 
   const borrar = async () => {
     if (!quote) return navigate('/presupuestos')
     const ok = await confirmar({
-      titulo: 'Eliminar presupuesto',
-      texto: `¿Eliminar el presupuesto ${quote.numero}? No se puede deshacer.`,
-      accion: 'Eliminar',
+      titulo: t('Eliminar presupuesto'),
+      texto: t('¿Eliminar el presupuesto {numero}? No se puede deshacer.', { numero: quote.numero }),
+      accion: t('Eliminar'),
       peligro: true,
     })
     if (!ok) return
     const { error } = await supabase.from('quotes').delete().eq('id', quote.id)
     if (error) return notify(await errorMessage(error), 'error')
-    notify('Presupuesto eliminado')
+    notify(t('Presupuesto eliminado'))
     navigate('/presupuestos')
   }
 
@@ -194,14 +195,14 @@ export default function PresupuestoEditor() {
     <DocShell
       back="/presupuestos"
       backLabel="Presupuestos"
-      title={quote ? `Presupuesto ${quote.numero}` : 'Nuevo presupuesto'}
+      title={quote ? t('Presupuesto {numero}', { numero: quote.numero }) : t('Nuevo presupuesto')}
       badge={est && <Badge tono={est.tono}>{est.label}</Badge>}
       aviso={
         bloqueado && quote?.invoice_id ? (
           <div className="mb-6 rounded-xl bg-lima/40 px-4 py-3 text-sm">
-            Este presupuesto ya se ha convertido en factura.{' '}
+            {t('Este presupuesto ya se ha convertido en factura.')}{' '}
             <Link to={`/facturas/${quote.invoice_id}`} className="font-medium underline">
-              Ver la factura
+              {t('Ver la factura')}
             </Link>
           </div>
         ) : null
@@ -219,24 +220,24 @@ export default function PresupuestoEditor() {
             }}
           />
           {cliente.nombre && idiomaDePais(cliente.pais) !== 'es' && (
-            <p className="mt-2 text-sm text-muted">El PDF saldrá en {NOMBRE_IDIOMA[idiomaDePais(cliente.pais)]} (cliente de {cliente.pais}).</p>
+            <p className="mt-2 text-sm text-muted">{t('El PDF saldrá en')} {NOMBRE_IDIOMA[idiomaDePais(cliente.pais)]} {t('(cliente de')} {cliente.pais}).</p>
           )}
         </>
       }
       fechas={
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Fecha">
+          <Field label={t('Fecha')}>
             <Input type="date" value={fecha} disabled={bloqueado} onChange={(e) => setFecha(e.target.value)} />
           </Field>
-          <Field label="Válido hasta">
+          <Field label={t('Válido hasta')}>
             <Input type="date" value={validoHasta} disabled={bloqueado} onChange={(e) => setValidoHasta(e.target.value)} />
           </Field>
           {quote && !bloqueado && (
-            <Field label="Estado" className="col-span-2">
+            <Field label={t('Estado')} className="col-span-2">
               <Select value={quote.estado} onChange={(e) => cambiarEstado(e.target.value as QuoteEstado)}>
                 {(['borrador', 'enviado', 'aceptado', 'rechazado'] as QuoteEstado[]).map((s) => (
                   <option key={s} value={s}>
-                    {ESTADOS_PRESUPUESTO[s].label}
+                    {t(ESTADOS_PRESUPUESTO[s].label)}
                   </option>
                 ))}
               </Select>
@@ -247,7 +248,7 @@ export default function PresupuestoEditor() {
       lineas={<LinesEditor lineas={lineas} onChange={setLineas} disabled={bloqueado} />}
       notas={
         <Textarea
-          placeholder="Condiciones, plazos de entrega, forma de pago…"
+          placeholder={t('Condiciones, plazos de entrega, forma de pago…')}
           value={notas}
           disabled={bloqueado}
           onChange={(e) => setNotas(e.target.value)}
@@ -258,30 +259,30 @@ export default function PresupuestoEditor() {
         <>
           {!bloqueado && (
             <Button icon={<Save className="size-4" />} loading={guardando} onClick={guardar}>
-              {quote ? 'Guardar cambios' : 'Crear presupuesto'}
+              {quote ? t('Guardar cambios') : t('Crear presupuesto')}
             </Button>
           )}
           {quote && (
             <Button variant={quote.enviado_at || bloqueado ? 'secondary' : 'accent'} icon={<Mail className="size-4" />} onClick={abrirEnvio} disabled={guardando}>
-              {quote.enviado_at ? 'Enviar otra vez' : 'Enviar por email'}
+              {quote.enviado_at ? t('Enviar otra vez') : t('Enviar por email')}
             </Button>
           )}
           {quote?.enviado_at && (
             <p className="-mt-1 px-1 text-xs text-muted">
-              Enviado el {fmtFecha(quote.enviado_at)} a {quote.enviado_a}
+              {t('Enviado el')} {fmtFecha(quote.enviado_at)} a {quote.enviado_a}
             </p>
           )}
           <Button variant="secondary" icon={<Download className="size-4" />} onClick={pdf}>
-            Descargar PDF
+            {t('Descargar PDF')}
           </Button>
           {!bloqueado && (
             <Button variant="accent" icon={<FileText className="size-4" />} onClick={facturar}>
-              Convertir en factura
+              {t('Convertir en factura')}
             </Button>
           )}
           {!bloqueado && (
             <Button variant="ghost" icon={<Trash2 className="size-4" />} onClick={borrar} className="text-rojo">
-              {quote ? 'Eliminar' : 'Descartar'}
+              {quote ? t('Eliminar') : t('Descartar')}
             </Button>
           )}
         </>

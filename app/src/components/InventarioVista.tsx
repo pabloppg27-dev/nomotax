@@ -23,6 +23,7 @@ import NumInput from './NumInput'
 import ProductoInforme from './ProductoInforme'
 import SelectBuscable from './SelectBuscable'
 import { Badge, Button, Card, Empty, Field, Input, Modal, Select, confirmar, cx, notify } from './ui'
+import { t as tx } from '../lib/i18n'
 
 const VACIO: EstadoProducto = { cantidad: 0, coste: 0, valor: 0 }
 
@@ -68,20 +69,20 @@ export default function InventarioVista({
   const cambiarPeriodo = async (periodo: PeriodoExistencias) => {
     const { error } = await supabase.from('profiles').update({ existencias_periodo: periodo }).eq('id', ownerId)
     if (error) return notify(await errorMessage(error), 'error')
-    notify('Guardado: la contabilidad se recalcula')
+    notify(tx('Guardado: la contabilidad se recalcula'))
     onChanged()
   }
 
   const acciones = (
     <div className="flex flex-wrap gap-2">
       <Button icon={<Plus className="size-4" />} onClick={() => setProducto({ tipo: 'mercaderias', unidad: 'ud' })}>
-        Nuevo producto
+        {tx('Nuevo producto')}
       </Button>
       <Button variant="secondary" icon={<SlidersHorizontal className="size-4" />} disabled={!inv.productos.length} onClick={() => setAjuste({})}>
-        Stock inicial o ajuste
+        {tx('Stock inicial o ajuste')}
       </Button>
       <Button variant="secondary" icon={<ClipboardCheck className="size-4" />} disabled={!inv.productos.length} onClick={() => setRecuento(true)}>
-        Hacer recuento
+        {tx('Hacer recuento')}
       </Button>
     </div>
   )
@@ -125,8 +126,8 @@ export default function InventarioVista({
       <Card>
         <Empty
           icon={<Boxes className="size-5" />}
-          title="Todavía no hay productos"
-          text="Sube tus facturas de compra en Gastos: se leen sus líneas y cada referencia se da de alta sola. También puedes crear productos y cargar el stock inicial a mano."
+          title={tx('Todavía no hay productos')}
+          text={tx('Sube tus facturas de compra en Gastos: se leen sus líneas y cada referencia se da de alta sola. También puedes crear productos y cargar el stock inicial a mano.')}
           action={acciones}
         />
         {modales}
@@ -137,36 +138,36 @@ export default function InventarioVista({
     <div className="space-y-5">
       <div className="grid gap-3 sm:grid-cols-3">
         <Card className="p-4">
-          <p className="text-sm text-muted">Existencias a {fecha(corte)}</p>
+          <p className="text-sm text-muted">{tx('Existencias a')} {fecha(corte)}</p>
           <p className="num mt-1 text-xl font-semibold">{eur(total)}</p>
           <p className="mt-1 text-xs text-muted">
-            A coste medio de compra{valorVenta ? ` · valor de venta ${eur(valorVenta)}` : ''}
+            {tx('A coste medio de compra')}{valorVenta ? tx(' · valor de venta {v1}', { v1: eur(valorVenta) }) : ''}
           </p>
         </Card>
         <Card className="p-4">
-          <p className="text-sm text-muted">Referencias</p>
+          <p className="text-sm text-muted">{tx('Referencias')}</p>
           <p className="num mt-1 text-xl font-semibold">{inv.productos.filter((p) => p.activo).length}</p>
-          <p className="mt-1 text-xs text-muted">{[...stock.values()].filter((e) => e.cantidad > 0).length} con stock</p>
+          <p className="mt-1 text-xs text-muted">{[...stock.values()].filter((e) => e.cantidad > 0).length} {tx('con stock')}</p>
         </Card>
         <Card className="p-4">
-          <p className="text-sm text-muted">Asiento de variación de existencias</p>
+          <p className="text-sm text-muted">{tx('Asiento de variación de existencias')}</p>
           {isAdvisor ? (
             <Select className="mt-1" value={inv.periodo} onChange={(e) => cambiarPeriodo(e.target.value as PeriodoExistencias)}>
               {PERIODOS_EXISTENCIAS.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.nombre}
+                  {tx(p.nombre)}
                 </option>
               ))}
             </Select>
           ) : (
-            <p className="mt-1 text-xl font-semibold">{PERIODOS_EXISTENCIAS.find((p) => p.id === inv.periodo)?.nombre}</p>
+            <p className="mt-1 text-xl font-semibold">{tx(PERIODOS_EXISTENCIAS.find((p) => p.id === inv.periodo)?.nombre ?? '')}</p>
           )}
           <p className="mt-1 text-xs text-muted">
             {inv.periodo === 'momento'
-              ? 'Con cada compra, venta o ajuste: el PyG y el balance, siempre al día.'
+              ? tx('Con cada compra, venta o ajuste: el PyG y el balance, siempre al día.')
               : inv.periodo === 'no'
-                ? 'El stock se lleva, pero no pasa a la contabilidad.'
-                : 'Al cerrar cada periodo, el valor del almacén pasa a la contabilidad.'}
+                ? tx('El stock se lleva, pero no pasa a la contabilidad.')
+                : tx('Al cerrar cada periodo, el valor del almacén pasa a la contabilidad.')}
           </p>
         </Card>
       </div>
@@ -177,18 +178,17 @@ export default function InventarioVista({
         <div className="space-y-2">
           {pendientes > 0 && (
             <Aviso>
-              {pendientes} factura{pendientes > 1 ? 's' : ''} de compra pendiente{pendientes > 1 ? 's' : ''} de confirmar en Gastos: su stock todavía no cuenta.
+              {pendientes} factura{pendientes > 1 ? 's' : ''} {tx('de compra pendiente')}{pendientes > 1 ? 's' : ''} {tx('de confirmar en Gastos: su stock todavía no cuenta.')}
             </Aviso>
           )}
           {sinLineas > 0 && (
             <Aviso>
-              {sinLineas} factura{sinLineas > 1 ? 's' : ''} de compra sin productos: no suman stock. Ábrela{sinLineas > 1 ? 's' : ''} en Gastos y pulsa «Leer de nuevo» o
-              elige el producto de cada línea.
+              {sinLineas} factura{sinLineas > 1 ? 's' : ''} {tx('de compra sin productos: no suman stock. Ábrela')}{sinLineas > 1 ? 's' : ''} {tx('en Gastos y pulsa «Leer de nuevo» o elige el producto de cada línea.')}
             </Aviso>
           )}
           {negativos.length > 0 && (
             <Aviso>
-              Stock en negativo: {negativos.map((p) => p.nombre).join(', ')}. Falta alguna compra o el stock inicial; mientras, cuentan como 0€.
+              {tx('Stock en negativo:')} {negativos.map((p) => p.nombre).join(', ')}{tx('. Falta alguna compra o el stock inicial; mientras, cuentan como 0€.')}
             </Aviso>
           )}
         </div>
@@ -203,16 +203,16 @@ export default function InventarioVista({
               <div
                 role="button"
                 tabIndex={0}
-                aria-label={`Ajustar stock de ${p.nombre}`}
+                aria-label={tx('Ajustar stock de {nombre}', { nombre: p.nombre })}
                 className="flex cursor-pointer items-center gap-2 px-4 py-3 active:bg-paper"
                 onClick={() => setAjuste({ producto_id: p.id })}
               >
                 <div className="min-w-0 flex-1">
                   <p className="font-medium leading-snug">
-                    {p.nombre} {!p.activo && <Badge>Archivado</Badge>}
+                    {p.nombre} {!p.activo && <Badge>{tx('Archivado')}</Badge>}
                   </p>
                   <p className="mt-0.5 truncate text-xs text-muted">
-                    {[p.referencia, TIPOS_EXISTENCIA.find((t) => t.id === p.tipo)?.nombre.split(' (')[0]].filter(Boolean).join(' · ')}
+                    {[p.referencia, tx(TIPOS_EXISTENCIA.find((t) => t.id === p.tipo)?.nombre ?? '').split(' (')[0]].filter(Boolean).join(' · ')}
                   </p>
                 </div>
                 <div className="num shrink-0 text-right">
@@ -226,7 +226,7 @@ export default function InventarioVista({
                 </div>
                 <button
                   className="grid size-9 shrink-0 place-items-center rounded-full border border-line bg-white text-ink active:bg-ink/5"
-                  aria-label={`Informe de ${p.nombre}`}
+                  aria-label={tx('Informe de {nombre}', { nombre: p.nombre })}
                   onClick={(ev) => {
                     ev.stopPropagation()
                     setInforme(p)
@@ -236,7 +236,7 @@ export default function InventarioVista({
                 </button>
                 <button
                   className="-mr-2 grid size-9 shrink-0 place-items-center rounded-full text-muted active:bg-ink/5"
-                  aria-label="Editar producto"
+                  aria-label={tx('Editar producto')}
                   onClick={(ev) => {
                     ev.stopPropagation()
                     setProducto(p)
@@ -266,14 +266,14 @@ export default function InventarioVista({
         <table className="num w-full min-w-[960px] text-left text-sm">
           <thead className="border-b border-line bg-paper text-xs uppercase tracking-wide text-muted">
             <tr>
-              <th className="px-3 py-2.5 font-medium">Referencia</th>
-              <th className="px-3 py-2.5 font-medium">Producto</th>
-              <th className="px-3 py-2.5 font-medium">Tipo</th>
-              <th className="px-3 py-2.5 text-right font-medium">Stock</th>
-              <th className="px-3 py-2.5 text-right font-medium">Coste medio</th>
-              <th className="px-3 py-2.5 text-right font-medium">Precio venta</th>
-              <th className="px-3 py-2.5 text-right font-medium">Margen</th>
-              <th className="px-3 py-2.5 text-right font-medium">Valor</th>
+              <th className="px-3 py-2.5 font-medium">{tx('Referencia')}</th>
+              <th className="px-3 py-2.5 font-medium">{tx('Producto')}</th>
+              <th className="px-3 py-2.5 font-medium">{tx('Tipo')}</th>
+              <th className="px-3 py-2.5 text-right font-medium">{tx('Stock')}</th>
+              <th className="px-3 py-2.5 text-right font-medium">{tx('Coste medio')}</th>
+              <th className="px-3 py-2.5 text-right font-medium">{tx('Precio venta')}</th>
+              <th className="px-3 py-2.5 text-right font-medium">{tx('Margen')}</th>
+              <th className="px-3 py-2.5 text-right font-medium">{tx('Valor')}</th>
               <th />
             </tr>
           </thead>
@@ -282,12 +282,12 @@ export default function InventarioVista({
               const e = stock.get(p.id) ?? VACIO
               return (
                 <Fragment key={p.id}>
-                  <tr className="cursor-pointer border-b border-line hover:bg-paper" title="Ajustar stock" onClick={() => setAjuste({ producto_id: p.id })}>
+                  <tr className="cursor-pointer border-b border-line hover:bg-paper" title={tx('Ajustar stock')} onClick={() => setAjuste({ producto_id: p.id })}>
                     <td className="px-3 py-2.5 text-muted">{p.referencia || '—'}</td>
                     <td className="px-3 py-2.5 font-medium">
-                      {p.nombre} {!p.activo && <Badge>Archivado</Badge>}
+                      {p.nombre} {!p.activo && <Badge>{tx('Archivado')}</Badge>}
                     </td>
-                    <td className="px-3 py-2.5 text-muted">{TIPOS_EXISTENCIA.find((t) => t.id === p.tipo)?.nombre.split(' (')[0]}</td>
+                    <td className="px-3 py-2.5 text-muted">{tx(TIPOS_EXISTENCIA.find((t) => t.id === p.tipo)?.nombre ?? '').split(' (')[0]}</td>
                     <td className={cx('px-3 py-2.5 text-right', e.cantidad < 0 && 'text-rojo')}>
                       {num(e.cantidad, Number.isInteger(e.cantidad) ? 0 : 3)} {p.unidad}
                     </td>
@@ -308,11 +308,11 @@ export default function InventarioVista({
                             setInforme(p)
                           }}
                         >
-                          Informe
+                          {tx('Informe')}
                         </Button>
                         <button
                           className="grid size-8 place-items-center rounded-full text-muted hover:bg-ink/5 hover:text-ink"
-                          aria-label="Editar producto"
+                          aria-label={tx('Editar producto')}
                           onClick={(ev) => {
                             ev.stopPropagation()
                             setProducto(p)
@@ -334,7 +334,7 @@ export default function InventarioVista({
               return (
                 <tr key={t.id} className="text-muted">
                   <td colSpan={7} className="px-3 py-2 text-right">
-                    {t.nombre.split(' (')[0]} · cuenta {t.cuenta}
+                    {t.nombre.split(' (')[0]} {tx('· cuenta')} {t.cuenta}
                   </td>
                   <td className="px-3 py-2 text-right font-medium text-ink">{eur(v)}</td>
                   <td />
@@ -346,7 +346,7 @@ export default function InventarioVista({
       </Card>
       {inv.productos.some((p) => !p.activo) && (
         <button className="text-sm text-muted underline underline-offset-2" onClick={() => setVerArchivados(!verArchivados)}>
-          {verArchivados ? 'Ocultar archivados' : 'Ver archivados'}
+          {verArchivados ? tx('Ocultar archivados') : tx('Ver archivados')}
         </button>
       )}
       {modales}
@@ -364,7 +364,7 @@ function Aviso({ children }: { children: ReactNode }) {
 }
 
 function Movimientos({ movs, unidad }: { movs: Movimiento[]; unidad: string }) {
-  if (!movs.length) return <p className="text-sm text-muted">Sin movimientos todavía.</p>
+  if (!movs.length) return <p className="text-sm text-muted">{tx('Sin movimientos todavía.')}</p>
   let e = VACIO
   const filas = movs.map((m) => {
     e = aplicar(e, m)
@@ -373,7 +373,7 @@ function Movimientos({ movs, unidad }: { movs: Movimiento[]; unidad: string }) {
   const n = (x: number) => num(x, Number.isInteger(x) ? 0 : 3)
   return (
     <div className="num text-sm">
-      <p className="mb-2 text-xs uppercase tracking-wide text-muted">Movimientos</p>
+      <p className="mb-2 text-xs uppercase tracking-wide text-muted">{tx('Movimientos')}</p>
       <ul>
         {filas.reverse().map(({ m, e }, i) => (
           <li key={i} className="flex items-start gap-3 border-b border-line/60 py-2 last:border-0">
@@ -381,7 +381,7 @@ function Movimientos({ movs, unidad }: { movs: Movimiento[]; unidad: string }) {
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <span>{fecha(m.fecha)}</span>
                 <Badge tono={m.origen === 'compra' ? 'verde' : m.origen === 'venta' ? 'gris' : 'ambar'}>
-                  {m.origen === 'compra' ? 'Compra' : m.origen === 'venta' ? 'Venta' : m.documento}
+                  {m.origen === 'compra' ? tx('Compra') : m.origen === 'venta' ? tx('Venta') : m.documento}
                 </Badge>
               </div>
               {m.origen !== 'ajuste' && m.documento && <p className="mt-0.5 truncate text-xs text-muted">{m.documento}</p>}
@@ -393,7 +393,7 @@ function Movimientos({ movs, unidad }: { movs: Movimiento[]; unidad: string }) {
                 {m.coste !== null && <span className="font-normal text-muted"> a {eur(m.coste)}</span>}
               </p>
               <p className="text-xs text-muted">
-                Quedan {n(e.cantidad)} · {eur(e.valor)}
+                {tx('Quedan')} {n(e.cantidad)} · {eur(e.valor)}
               </p>
             </div>
           </li>
@@ -423,7 +423,7 @@ function ProductoModal({
   const set = <K extends keyof Producto>(k: K, v: Producto[K]) => setF({ ...f, [k]: v })
 
   const guardar = async () => {
-    if (!f.nombre?.trim()) return notify('Falta el nombre del producto', 'error')
+    if (!f.nombre?.trim()) return notify(tx('Falta el nombre del producto'), 'error')
     setGuardando(true)
     const fila = {
       referencia: f.referencia?.trim() || null,
@@ -440,15 +440,15 @@ function ProductoModal({
     setGuardando(false)
     if (error) {
       const msg = await errorMessage(error)
-      return notify(msg.includes('productos_referencia_uq') ? 'Ya hay un producto con esa referencia' : msg, 'error')
+      return notify(msg.includes('productos_referencia_uq') ? tx('Ya hay un producto con esa referencia') : msg, 'error')
     }
-    notify(f.id ? 'Producto guardado' : 'Producto creado')
+    notify(f.id ? tx('Producto guardado') : tx('Producto creado'))
     onSaved()
     onClose()
   }
 
   const borrar = async () => {
-    const ok = await confirmar({ titulo: 'Eliminar producto', texto: `¿Eliminar «${f.nombre}»?`, accion: 'Eliminar', peligro: true })
+    const ok = await confirmar({ titulo: tx('Eliminar producto'), texto: tx('¿Eliminar «{nombre}»?', { nombre: f.nombre }), accion: tx('Eliminar'), peligro: true })
     if (!ok) return
     const { error } = await supabase.from('productos').delete().eq('id', f.id!)
     if (error) return notify(await errorMessage(error), 'error')
@@ -460,39 +460,39 @@ function ProductoModal({
     <Modal
       open
       onClose={onClose}
-      title={f.id ? 'Producto' : 'Nuevo producto'}
+      title={f.id ? tx('Producto') : tx('Nuevo producto')}
       footer={
         <>
           {f.id &&
             (tieneMovimientos ? (
               <Button variant="ghost" className="mr-auto" onClick={() => setF({ ...f, activo: !(f.activo ?? true) })}>
-                {f.activo === false ? 'Reactivar' : 'Archivar'}
+                {f.activo === false ? tx('Reactivar') : tx('Archivar')}
               </Button>
             ) : (
               <Button variant="ghost" className="mr-auto text-rojo" onClick={borrar}>
-                Eliminar
+                {tx('Eliminar')}
               </Button>
             ))}
           <Button variant="secondary" onClick={onClose}>
-            Cancelar
+            {tx('Cancelar')}
           </Button>
           <Button loading={guardando} onClick={guardar}>
-            Guardar
+            {tx('Guardar')}
           </Button>
         </>
       }
     >
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Referencia" hint="Código del proveedor o el tuyo. Con él se reconocen las líneas de las facturas.">
+        <Field label={tx('Referencia')} hint={tx('Código del proveedor o el tuyo. Con él se reconocen las líneas de las facturas.')}>
           <Input value={f.referencia ?? ''} onChange={(e) => set('referencia', e.target.value)} />
         </Field>
-        <Field label="Unidad">
-          <Input value={f.unidad ?? 'ud'} onChange={(e) => set('unidad', e.target.value)} placeholder="ud, kg, l, m…" />
+        <Field label={tx('Unidad')}>
+          <Input value={f.unidad ?? 'ud'} onChange={(e) => set('unidad', e.target.value)} placeholder={tx('ud, kg, l, m…')} />
         </Field>
-        <Field label="Nombre" className="sm:col-span-2">
+        <Field label={tx('Nombre')} className="sm:col-span-2">
           <Input value={f.nombre ?? ''} onChange={(e) => set('nombre', e.target.value)} />
         </Field>
-        <Field label="Tipo de existencia" className="sm:col-span-2">
+        <Field label={tx('Tipo de existencia')} className="sm:col-span-2">
           <Select value={f.tipo ?? 'mercaderias'} onChange={(e) => set('tipo', e.target.value as TipoExistencia)}>
             {TIPOS_EXISTENCIA.map((t) => (
               <option key={t.id} value={t.id}>
@@ -501,10 +501,10 @@ function ProductoModal({
             ))}
           </Select>
         </Field>
-        <Field label="Precio de venta sin IVA" hint="Se propone al añadirlo a una factura y sirve para ver el margen.">
+        <Field label={tx('Precio de venta sin IVA')} hint={tx('Se propone al añadirlo a una factura y sirve para ver el margen.')}>
           <NumInput className="text-right" value={Number(f.precio_venta ?? 0)} onValue={(n) => set('precio_venta', n || null)} />
         </Field>
-        <Field label="IVA de venta">
+        <Field label={tx('IVA de venta')}>
           <Select value={Number(f.iva ?? 21)} onChange={(e) => set('iva', Number(e.target.value))}>
             {TIPOS_IVA.map((t) => (
               <option key={t} value={t}>
@@ -515,14 +515,14 @@ function ProductoModal({
         </Field>
         {Number(f.precio_venta) > 0 && costeActual !== null && (
           <p className="num text-sm text-muted sm:col-span-2">
-            Con el coste medio actual ({eur(costeActual)}), el margen es{' '}
+            {tx('Con el coste medio actual (')}{eur(costeActual)}{tx('), el margen es')}{' '}
             <strong className={cx('text-ink', Number(f.precio_venta) < costeActual && 'text-rojo')}>
               {num(margen(f.precio_venta, costeActual)!.pct, 1)}% · {eur(margen(f.precio_venta, costeActual)!.euros)}
             </strong>{' '}
             por {f.unidad || 'ud'}.
           </p>
         )}
-        {f.activo === false && <p className="self-end text-sm text-muted">Archivado: no sale al elegir producto.</p>}
+        {f.activo === false && <p className="self-end text-sm text-muted">{tx('Archivado: no sale al elegir producto.')}</p>}
       </div>
     </Modal>
   )
@@ -559,9 +559,9 @@ function AjusteModal({
   const conCoste = motivo === 'inicial' || (motivo === 'ajuste' && !sale)
 
   const guardar = async () => {
-    if (!productoId) return notify('Elige el producto', 'error')
-    if (!unidades) return notify('Pon las unidades', 'error')
-    if (motivo === 'inicial' && !coste) return notify('El stock inicial necesita su coste por unidad', 'error')
+    if (!productoId) return notify(tx('Elige el producto'), 'error')
+    if (!unidades) return notify(tx('Pon las unidades'), 'error')
+    if (motivo === 'inicial' && !coste) return notify(tx('El stock inicial necesita su coste por unidad'), 'error')
     setGuardando(true)
     const { error } = await supabase.from('stock_ajustes').insert({
       owner_id: ownerId,
@@ -574,7 +574,7 @@ function AjusteModal({
     })
     setGuardando(false)
     if (error) return notify(await errorMessage(error), 'error')
-    notify('Stock actualizado')
+    notify(tx('Stock actualizado'))
     onSaved()
     onClose()
   }
@@ -583,29 +583,29 @@ function AjusteModal({
     <Modal
       open
       onClose={onClose}
-      title="Stock inicial o ajuste"
+      title={tx('Stock inicial o ajuste')}
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
-            Cancelar
+            {tx('Cancelar')}
           </Button>
           <Button loading={guardando} onClick={guardar}>
-            Guardar
+            {tx('Guardar')}
           </Button>
         </>
       }
     >
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Producto" className="sm:col-span-2">
+        <Field label={tx('Producto')} className="sm:col-span-2">
           <SelectBuscable
             value={productoId}
             onChange={setProductoId}
             opciones={productos.filter((x) => x.activo).map((x) => ({ value: x.id, label: x.nombre, detalle: x.referencia ?? undefined }))}
-            placeholder="Elige un producto"
-            buscarPlaceholder="Buscar por nombre o referencia…"
+            placeholder={tx('Elige un producto')}
+            buscarPlaceholder={tx('Buscar por nombre o referencia…')}
           />
         </Field>
-        <Field label="Motivo">
+        <Field label={tx('Motivo')}>
           <Select value={motivo} onChange={(e) => setMotivo(e.target.value as MotivoAjuste)}>
             {MOTIVOS_AJUSTE.filter((m) => m.id !== 'recuento').map((m) => (
               <option key={m.id} value={m.id}>
@@ -614,18 +614,18 @@ function AjusteModal({
             ))}
           </Select>
         </Field>
-        <Field label="Fecha" hint={motivo === 'inicial' ? 'Normalmente, el día de la apertura (1 de enero)' : undefined}>
+        <Field label={tx('Fecha')} hint={motivo === 'inicial' ? tx('Normalmente, el día de la apertura (1 de enero)') : undefined}>
           <Input type="date" value={fechaA} onChange={(e) => setFechaA(e.target.value)} />
         </Field>
         {motivo === 'ajuste' && (
           // Sin <Field>: dentro de un <label> el toque se reenvía al primer botón
           <div className="sm:col-span-2">
-            <span className="mb-1 block text-[13px] font-medium text-ink/80">Las unidades…</span>
-            <div className="grid grid-cols-2 gap-1 rounded-xl bg-paper p-1" role="radiogroup" aria-label="Las unidades entran o salen">
+            <span className="mb-1 block text-[13px] font-medium text-ink/80">{tx('Las unidades…')}</span>
+            <div className="grid grid-cols-2 gap-1 rounded-xl bg-paper p-1" role="radiogroup" aria-label={tx('Las unidades entran o salen')}>
               {(
                 [
-                  ['entra', 'Entran (+)'],
-                  ['sale', 'Salen (−)'],
+                  ['entra', tx('Entran (+)')],
+                  ['sale', tx('Salen (−)')],
                 ] as const
               ).map(([id, txt]) => (
                 <button
@@ -646,29 +646,29 @@ function AjusteModal({
           </div>
         )}
         <Field
-          label={`${motivo === 'merma' ? 'Unidades perdidas' : 'Unidades'}${p ? ` (${p.unidad})` : ''}`}
-          hint={motivo === 'merma' ? 'Se restan del stock' : undefined}
+          label={`${motivo === 'merma' ? tx('Unidades perdidas') : tx('Unidades')}${p ? ` (${p.unidad})` : ''}`}
+          hint={motivo === 'merma' ? tx('Se restan del stock') : undefined}
         >
           <NumInput className="text-right" value={unidades} onValue={(n) => setCantidad(Math.abs(n))} />
         </Field>
         {conCoste && (
-          <Field label="Coste por unidad sin IVA" hint={motivo === 'inicial' ? undefined : 'Vacío = al coste medio'}>
+          <Field label={tx('Coste por unidad sin IVA')} hint={motivo === 'inicial' ? undefined : tx('Vacío = al coste medio')}>
             <NumInput className="text-right" value={coste} onValue={setCoste} />
           </Field>
         )}
-        <Field label="Notas (opcional)" className="sm:col-span-2">
+        <Field label={tx('Notas (opcional)')} className="sm:col-span-2">
           <Input value={notas} onChange={(e) => setNotas(e.target.value)} />
         </Field>
         {p && (
           <p className="text-sm text-muted sm:col-span-2">
-            Stock actual: {num(stock.get(p.id)?.cantidad ?? 0, 0)} {p.unidad} a {eur(stock.get(p.id)?.coste ?? 0)}.
+            {tx('Stock actual:')} {num(stock.get(p.id)?.cantidad ?? 0, 0)} {p.unidad} a {eur(stock.get(p.id)?.coste ?? 0)}.
             {unidades > 0 && (
               <span className="font-medium text-ink">
                 {' '}
-                Quedarán {num((stock.get(p.id)?.cantidad ?? 0) + (sale ? -unidades : unidades), Number.isInteger(unidades) ? 0 : 3)} {p.unidad}.
+                {tx('Quedarán')} {num((stock.get(p.id)?.cantidad ?? 0) + (sale ? -unidades : unidades), Number.isInteger(unidades) ? 0 : 3)} {p.unidad}.
               </span>
             )}
-            {motivo === 'inicial' && ' El stock inicial debe cuadrar con las existencias del asiento de apertura (cuenta 300).'}
+            {motivo === 'inicial' && tx(' El stock inicial debe cuadrar con las existencias del asiento de apertura (cuenta 300).')}
           </p>
         )}
       </div>
@@ -702,14 +702,14 @@ function RecuentoModal({
   const valorDif = diferencias.reduce((s, x) => s + x.dif * (teorico.get(x.p.id)?.coste ?? 0), 0)
 
   const guardar = async () => {
-    if (!diferencias.length) return notify('No hay diferencias con el stock teórico')
+    if (!diferencias.length) return notify(tx('No hay diferencias con el stock teórico'))
     setGuardando(true)
     const { error } = await supabase.from('stock_ajustes').insert(
-      diferencias.map((x) => ({ owner_id: ownerId, producto_id: x.p.id, fecha: fechaR, cantidad: x.dif, motivo: 'recuento', notas: 'Recuento físico' })),
+      diferencias.map((x) => ({ owner_id: ownerId, producto_id: x.p.id, fecha: fechaR, cantidad: x.dif, motivo: 'recuento', notas: tx('Recuento físico') })),
     )
     setGuardando(false)
     if (error) return notify(await errorMessage(error), 'error')
-    notify(`Recuento guardado: ${diferencias.length} ajuste${diferencias.length > 1 ? 's' : ''}`)
+    notify(tx('Recuento guardado: {length} ajuste{v2}', { length: diferencias.length, v2: diferencias.length > 1 ? 's' : '' }))
     onSaved()
     onClose()
   }
@@ -719,39 +719,39 @@ function RecuentoModal({
       open
       wide
       onClose={onClose}
-      title="Recuento de inventario"
+      title={tx('Recuento de inventario')}
       footer={
         <>
           <span className="num mr-auto text-sm text-muted">
-            {diferencias.length ? `${diferencias.length} diferencia${diferencias.length > 1 ? 's' : ''} · ${eur(valorDif)}` : 'Sin diferencias'}
+            {diferencias.length ? tx('{length} diferencia{v2} · {v3}', { length: diferencias.length, v2: diferencias.length > 1 ? 's' : '', v3: eur(valorDif) }) : tx('Sin diferencias')}
           </span>
           <Button variant="secondary" onClick={onClose}>
-            Cancelar
+            {tx('Cancelar')}
           </Button>
           <Button loading={guardando} onClick={guardar} disabled={!diferencias.length}>
-            Guardar recuento
+            {tx('Guardar recuento')}
           </Button>
         </>
       }
     >
       <p className="mb-3 text-sm text-muted">
-        Pon las unidades que hay de verdad. Solo se guarda la diferencia con el stock teórico (mermas, roturas, errores) y se valora al coste medio.
+        {tx('Pon las unidades que hay de verdad. Solo se guarda la diferencia con el stock teórico (mermas, roturas, errores) y se valora al coste medio.')}
       </p>
       <div className="mb-3 grid gap-3 sm:grid-cols-2">
-        <Field label="Fecha del recuento">
+        <Field label={tx('Fecha del recuento')}>
           <Input type="date" value={fechaR} onChange={(e) => setFechaR(e.target.value)} />
         </Field>
-        <Field label="Buscar">
-          <Input value={buscar} onChange={(e) => setBuscar(e.target.value)} placeholder="Nombre o referencia" />
+        <Field label={tx('Buscar')}>
+          <Input value={buscar} onChange={(e) => setBuscar(e.target.value)} placeholder={tx('Nombre o referencia')} />
         </Field>
       </div>
       <div className="max-h-[50vh] overflow-y-auto rounded-xl border border-line">
         <table className="num w-full text-sm">
           <thead className="sticky top-0 border-b border-line bg-paper text-xs uppercase tracking-wide text-muted">
             <tr>
-              <th className="px-3 py-2 text-left font-medium">Producto</th>
-              <th className="px-3 py-2 text-right font-medium">Teórico</th>
-              <th className="w-32 px-3 py-2 text-right font-medium">Contado</th>
+              <th className="px-3 py-2 text-left font-medium">{tx('Producto')}</th>
+              <th className="px-3 py-2 text-right font-medium">{tx('Teórico')}</th>
+              <th className="w-32 px-3 py-2 text-right font-medium">{tx('Contado')}</th>
             </tr>
           </thead>
           <tbody>
@@ -769,7 +769,7 @@ function RecuentoModal({
                   </td>
                   <td className="px-3 py-1.5">
                     <NumInput
-                      aria-label={`Contado de ${p.nombre}`}
+                      aria-label={tx('Contado de {nombre}', { nombre: p.nombre })}
                       className={cx('!h-9 text-right', c !== undefined && c !== t && '!border-ambar')}
                       value={c ?? t}
                       onValue={(n) => setContado({ ...contado, [p.id]: n })}

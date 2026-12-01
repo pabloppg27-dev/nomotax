@@ -9,6 +9,7 @@ import { TIPOS_IVA, importeLinea, lineaVacia } from '../lib/totals'
 import type { Linea } from '../lib/types'
 import NumInput from './NumInput'
 import { Button, Select, Textarea } from './ui'
+import { t } from '../lib/i18n'
 
 export default function LinesEditor({
   lineas,
@@ -27,7 +28,7 @@ export default function LinesEditor({
   }, [ownerId])
   const conInventario = productos.length > 0 || lineas.some((l) => l.producto_id)
   const opciones = [
-    { value: '', label: 'Sin producto', detalle: 'servicio, no mueve stock' },
+    { value: '', label: t('Sin producto'), detalle: t('servicio, no mueve stock') },
     ...productos.filter((p) => p.activo || lineas.some((l) => l.producto_id === p.id)).map((p) => ({ value: p.id, label: p.nombre, detalle: p.referencia ?? undefined })),
   ]
   const elegirProducto = (i: number, id: string) => {
@@ -50,11 +51,11 @@ export default function LinesEditor({
     <div>
       {/* Cabeceras con el mismo margen interior que las casillas, para que cada una quede encima de la suya */}
       <div className="hidden grid-cols-[1fr_80px_120px_96px_110px_36px] gap-2 pb-2 text-xs font-medium uppercase tracking-wide text-muted md:grid">
-        <span className="px-3">Concepto</span>
-        <span className="px-3 text-right">Cant.</span>
-        <span className="px-3 text-right">Precio</span>
+        <span className="px-3">{t('Concepto')}</span>
+        <span className="px-3 text-right">{t('Cant.')}</span>
+        <span className="px-3 text-right">{t('Precio')}</span>
         <span className="px-3">IVA</span>
-        <span className="text-right">Importe</span>
+        <span className="text-right">{t('Importe')}</span>
         <span />
       </div>
 
@@ -67,13 +68,13 @@ export default function LinesEditor({
             {conInventario && (
               <div className="col-span-3 md:col-span-6">
                 <SelectBuscable
-                  aria-label="Producto del inventario"
+                  aria-label={t('Producto del inventario')}
                   value={l.producto_id ?? ''}
                   disabled={disabled}
                   onChange={(v) => elegirProducto(i, v)}
                   opciones={opciones}
-                  placeholder="Sin producto"
-                  buscarPlaceholder="Buscar producto o referencia…"
+                  placeholder={t('Sin producto')}
+                  buscarPlaceholder={t('Buscar producto o referencia…')}
                 />
               </div>
             )}
@@ -83,14 +84,14 @@ export default function LinesEditor({
               onChange={(v) => update(i, { concepto: v })}
             />
             <NumInput
-              aria-label="Cantidad"
+              aria-label={t('Cantidad')}
               className="text-right"
               value={l.cantidad}
               disabled={disabled}
               onValue={(n) => update(i, { cantidad: n })}
             />
             <NumInput
-              aria-label="Precio unitario"
+              aria-label={t('Precio unitario')}
               className="text-right"
               value={l.precio}
               disabled={disabled}
@@ -109,7 +110,7 @@ export default function LinesEditor({
               ))}
             </Select>
             <div className="num col-span-2 flex items-center text-[15px] font-medium md:col-span-1 md:justify-end">
-              <span className="mr-auto text-sm font-normal text-muted md:hidden">Importe</span>
+              <span className="mr-auto text-sm font-normal text-muted md:hidden">{t('Importe')}</span>
               {eur(importeLinea(l))}
             </div>
             <button
@@ -117,7 +118,7 @@ export default function LinesEditor({
               onClick={() => remove(i)}
               disabled={disabled || lineas.length === 1}
               className="grid size-9 place-items-center justify-self-end rounded-full text-muted hover:bg-rojo/10 hover:text-rojo disabled:invisible"
-              aria-label="Quitar línea"
+              aria-label={t('Quitar línea')}
             >
               <Trash2 className="size-4" />
             </button>
@@ -134,7 +135,7 @@ export default function LinesEditor({
           icon={<Plus className="size-4" />}
           onClick={() => onChange([...lineas, { ...lineaVacia(), iva: lineas.at(-1)?.iva ?? 21 }])}
         >
-          Añadir línea
+          {t('Añadir línea')}
         </Button>
       )}
     </div>
@@ -156,7 +157,7 @@ function Concepto({ value, disabled, onChange }: { value: string; disabled?: boo
       rows={1}
       className="col-span-3 resize-none overflow-hidden leading-snug md:col-span-1"
       style={{ minHeight: '2.5rem' }}
-      placeholder="Concepto (Intro para añadir detalle)"
+      placeholder={t('Concepto (Intro para añadir detalle)')}
       value={value}
       disabled={disabled}
       onChange={(e) => onChange(e.target.value)}

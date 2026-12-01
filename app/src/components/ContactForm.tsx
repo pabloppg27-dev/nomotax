@@ -4,6 +4,7 @@ import { limpiarNif } from '../lib/format'
 import type { Contact } from '../lib/types'
 import { Button, Field, Input, Modal, Textarea, notify } from './ui'
 import CamposDireccion from './CamposDireccion'
+import { t } from '../lib/i18n'
 
 type Datos = Omit<Contact, 'id' | 'owner_id' | 'created_at'>
 
@@ -48,7 +49,7 @@ export default function ContactForm({
 
   const guardar = async (e?: FormEvent) => {
     e?.preventDefault()
-    if (!form.nombre.trim()) return notify('Pon al menos el nombre del cliente', 'error')
+    if (!form.nombre.trim()) return notify(t('Pon al menos el nombre del cliente'), 'error')
     setGuardando(true)
     const datos = {
       ...form,
@@ -61,7 +62,7 @@ export default function ContactForm({
       : await supabase.from('contacts').insert({ ...datos, owner_id: ownerId }).select().single()
     setGuardando(false)
     if (res.error) return notify(await errorMessage(res.error), 'error')
-    notify(contacto ? 'Cliente actualizado' : 'Cliente creado')
+    notify(contacto ? t('Cliente actualizado') : t('Cliente creado'))
     onSaved(res.data as Contact)
     onClose()
   }
@@ -70,33 +71,33 @@ export default function ContactForm({
     <Modal
       open={open}
       onClose={onClose}
-      title={contacto ? 'Editar cliente' : 'Nuevo cliente'}
+      title={contacto ? t('Editar cliente') : t('Nuevo cliente')}
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
-            Cancelar
+            {t('Cancelar')}
           </Button>
           <Button onClick={() => guardar()} loading={guardando}>
-            Guardar
+            {t('Guardar')}
           </Button>
         </>
       }
     >
       <form onSubmit={guardar} className="grid gap-4 sm:grid-cols-2">
-        <Field label="Nombre o razón social" className="sm:col-span-2">
+        <Field label={t('Nombre o razón social')} className="sm:col-span-2">
           <Input value={form.nombre} onChange={set('nombre')} autoFocus required />
         </Field>
-        <Field label="NIF / CIF / VAT">
+        <Field label={t('NIF / CIF / VAT')}>
           <Input value={form.nif ?? ''} onChange={set('nif')} />
         </Field>
         <Field label="Email">
           <Input type="email" value={form.email ?? ''} onChange={set('email')} />
         </Field>
         <CamposDireccion valor={form} onChange={(c) => setForm((f) => ({ ...f, ...c }))} />
-        <Field label="Teléfono">
+        <Field label={t('Teléfono')}>
           <Input value={form.telefono ?? ''} onChange={set('telefono')} />
         </Field>
-        <Field label="Notas" className="sm:col-span-2">
+        <Field label={t('Notas')} className="sm:col-span-2">
           <Textarea value={form.notas ?? ''} onChange={set('notas')} />
         </Field>
         <button type="submit" hidden />

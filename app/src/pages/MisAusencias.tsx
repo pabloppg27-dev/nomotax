@@ -7,6 +7,7 @@ import { cargarAusencias } from '../lib/ausenciasApi'
 import type { Trabajador } from '../lib/types'
 import { AvisoCalendario, FilaAusencia, ModalAusencia, TarjetaSaldo, hoyIso, useCalendario } from '../components/Ausencias'
 import { Button, Card, Empty, Loading, notify } from '../components/ui'
+import { localeApp, t as tr } from '../lib/i18n'
 
 /** Mi espacio → Ausencias: saldo de vacaciones, pedir vacaciones o permisos, comunicar una baja */
 export default function MisAusencias({ ficha }: { ficha: Trabajador | null }) {
@@ -36,7 +37,7 @@ export default function MisAusencias({ ficha }: { ficha: Trabajador | null }) {
   if (!t) {
     return (
       <Card className="p-5 sm:p-6">
-        <p className="text-sm text-muted">Tu usuario aún no está vinculado a tu ficha de trabajador. Pídeselo a la empresa para pedir vacaciones aquí.</p>
+        <p className="text-sm text-muted">{tr('Tu usuario aún no está vinculado a tu ficha de trabajador. Pídeselo a la empresa para pedir vacaciones aquí.')}</p>
       </Card>
     )
   }
@@ -55,25 +56,25 @@ export default function MisAusencias({ ficha }: { ficha: Trabajador | null }) {
         {/* En fila solo cuando cada botón cabe entero (móvil y columna estrecha del ordenador: uno debajo de otro) */}
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 lg:grid-cols-1">
           <Button className="w-full" icon={<Umbrella className="size-4" />} onClick={() => abrirPedir('vacaciones')}>
-            Pedir vacaciones
+            {tr('Pedir vacaciones')}
           </Button>
           <Button className="w-full" variant="secondary" icon={<CalendarCheck className="size-4" />} onClick={() => abrirPedir('permiso')}>
-            Pedir un permiso
+            {tr('Pedir un permiso')}
           </Button>
           <Button className="w-full" variant="secondary" icon={<Stethoscope className="size-4" />} onClick={() => abrirPedir('baja')}>
-            Comunicar una baja
+            {tr('Comunicar una baja')}
           </Button>
         </div>
         {proximosFestivos.length > 0 && (
           <Card className="p-5 sm:p-6">
             <h2 className="flex items-center gap-2 font-semibold">
-              <CalendarDays className="size-4" /> Próximos festivos
+              <CalendarDays className="size-4" /> {tr('Próximos festivos')}
             </h2>
             <ul className="mt-2 divide-y divide-line text-sm">
               {proximosFestivos.map(([f, n]) => (
                 <li key={f} className="flex justify-between gap-3 py-2">
                   <span>{n}</span>
-                  <span className="num shrink-0 text-muted">{new Date(f + 'T12:00:00').toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' })}</span>
+                  <span className="num shrink-0 text-muted">{new Date(f + 'T12:00:00').toLocaleDateString(localeApp(), { weekday: 'short', day: 'numeric', month: 'short' })}</span>
                 </li>
               ))}
             </ul>
@@ -83,16 +84,16 @@ export default function MisAusencias({ ficha }: { ficha: Trabajador | null }) {
 
       <div className="space-y-4">
         <Card className="divide-y divide-line">
-          <h2 className="px-4 py-3 font-semibold sm:px-5">Pedidas y próximas</h2>
+          <h2 className="px-4 py-3 font-semibold sm:px-5">{tr('Pedidas y próximas')}</h2>
           {activas.length === 0 ? (
-            <Empty icon={<Umbrella className="size-5" />} title="Nada pendiente" text="Cuando pidas vacaciones o un permiso, lo verás aquí con su estado." />
+            <Empty icon={<Umbrella className="size-5" />} title={tr('Nada pendiente')} text={tr('Cuando pidas vacaciones o un permiso, lo verás aquí con su estado.')} />
           ) : (
             activas.map((a) => <FilaAusencia key={a.id} a={a} admin={false} festivos={cal.festivos} onCambio={cargar} />)
           )}
         </Card>
         {pasadas.length > 0 && (
           <Card className="divide-y divide-line">
-            <h2 className="px-4 py-3 font-semibold sm:px-5">Historial</h2>
+            <h2 className="px-4 py-3 font-semibold sm:px-5">{tr('Historial')}</h2>
             {pasadas.map((a) => (
               <FilaAusencia key={a.id} a={a} admin={false} festivos={cal.festivos} onCambio={cargar} />
             ))}

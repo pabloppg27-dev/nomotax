@@ -9,6 +9,7 @@ import type { LineaInforme } from '../lib/contabilidad'
 import MonthlyChart, { type Mes } from '../components/MonthlyChart'
 import PeriodPicker from '../components/PeriodPicker'
 import { Button, Card, Loading, cx, notify } from '../components/ui'
+import { t } from '../lib/i18n'
 
 /** embebido: dentro de Configuración, como vista previa de lo que ven los socios */
 export default function VistaSocio({ embebido = false }: { embebido?: boolean }) {
@@ -61,7 +62,7 @@ export default function VistaSocio({ embebido = false }: { embebido?: boolean })
     return out
   }, [vista])
 
-  const empresa = owner?.nombre_comercial || owner?.nombre || 'Empresa'
+  const empresa = owner?.nombre_comercial || owner?.nombre || t('Empresa')
 
   const pdf = async () => {
     if (!vista) return
@@ -70,7 +71,7 @@ export default function VistaSocio({ embebido = false }: { embebido?: boolean })
       const { informeSocio } = await import('../lib/informeSocio')
       descargar(await informeSocio(vista, empresa).arrayBuffer(), `${empresa} - Informe socios ${textoPeriodo(periodo).archivo}.pdf`, 'application/pdf')
     } catch (e) {
-      notify(`No se ha podido generar el PDF: ${(e as Error).message}`, 'error')
+      notify(t('No se ha podido generar el PDF: {message}', { message: (e as Error).message }), 'error')
     }
     setDescargando(false)
   }
@@ -83,28 +84,28 @@ export default function VistaSocio({ embebido = false }: { embebido?: boolean })
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         {embebido ? (
           <p className="text-[15px] text-muted">
-            Así ven tus socios la empresa: del {fecha(desde)} al {fecha(hasta)}, comparado con el mismo periodo del año anterior. Importes sin IVA.
+            {t('Así ven tus socios la empresa: del')} {fecha(desde)} al {fecha(hasta)}{t(', comparado con el mismo periodo del año anterior. Importes sin IVA.')}
           </p>
         ) : (
           <div>
-            <p className="text-sm text-muted">Vista de socio{rol && rol !== 'socio' ? ' · así lo ven tus socios' : ''}</p>
+            <p className="text-sm text-muted">{t('Vista de socio')}{rol && rol !== 'socio' ? t(' · así lo ven tus socios') : ''}</p>
             <h1 className="text-2xl font-semibold tracking-tight sm:text-[28px]">{empresa}</h1>
             <p className="mt-1 text-[15px] text-muted">
-              Del {fecha(desde)} al {fecha(hasta)} · comparado con el mismo periodo del año anterior. Importes sin IVA.
+              {t('Del')} {fecha(desde)} al {fecha(hasta)} {t('· comparado con el mismo periodo del año anterior. Importes sin IVA.')}
             </p>
           </div>
         )}
         <div className="flex flex-wrap items-center gap-2">
           <PeriodPicker value={periodo} onChange={setPeriodo} />
           <Button variant="secondary" icon={<Download className="size-4" />} onClick={pdf} loading={descargando} disabled={!vista}>
-            Informe PDF
+            {t('Informe PDF')}
           </Button>
         </div>
       </div>
 
       {error ? (
         <Card className="p-6">
-          <p className="font-medium">No se han podido calcular las cifras</p>
+          <p className="font-medium">{t('No se han podido calcular las cifras')}</p>
           <p className="mt-1 text-sm text-muted">{error}</p>
         </Card>
       ) : !vista || !c ? (
@@ -114,55 +115,55 @@ export default function VistaSocio({ embebido = false }: { embebido?: boolean })
           {/* Cifra principal + KPIs */}
           <div className="grid gap-4 lg:grid-cols-[1.2fr_2fr]">
             <div className="relative overflow-hidden rounded-2xl bg-ink p-6 text-white">
-              <p className="text-sm text-white/60">Resultado</p>
+              <p className="text-sm text-white/60">{t('Resultado')}</p>
               <p className={cx('num mt-2 text-5xl font-semibold tracking-tight', c.resultado < 0 && 'text-red-300')}>{eur(c.resultado)}</p>
               <p className="mt-3 text-sm text-white/60">
-                {c.margen === null ? 'Sin ventas en el periodo' : `Margen ${(c.margen * 100).toLocaleString('es-ES', { maximumFractionDigits: 1 })}% sobre ventas`}
+                {c.margen === null ? t('Sin ventas en el periodo') : t('Margen {v1}% sobre ventas', { v1: (c.margen * 100).toLocaleString('es-ES', { maximumFractionDigits: 1 }) })}
                 {' · '}
                 {anioAnt}: {eur(c.resultadoAnt)}
               </p>
               <div className="pointer-events-none absolute -bottom-16 -right-16 size-48 rounded-full bg-lima/15 blur-2xl" />
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <Kpi label="Ventas" valor={c.ventas} anterior={c.ventasAnt} anio={anioAnt} />
-              <Kpi label="Gastos" valor={c.gastos} anterior={c.gastosAnt} anio={anioAnt} menosEsMejor />
-              <Kpi label="Dinero en bancos" valor={vista.liquidez.tesoreria} nota={`A ${fecha(vista.hasta)}`} />
-              <Kpi label="Pendiente de cobro" valor={vista.liquidez.pendienteCobro} nota="Facturas emitidas sin cobrar" />
+              <Kpi label={t('Ventas')} valor={c.ventas} anterior={c.ventasAnt} anio={anioAnt} />
+              <Kpi label={t('Gastos')} valor={c.gastos} anterior={c.gastosAnt} anio={anioAnt} menosEsMejor />
+              <Kpi label={t('Dinero en bancos')} valor={vista.liquidez.tesoreria} nota={`A ${fecha(vista.hasta)}`} />
+              <Kpi label={t('Pendiente de cobro')} valor={vista.liquidez.pendienteCobro} nota={t('Facturas emitidas sin cobrar')} />
             </div>
           </div>
 
           <Card className="p-5 sm:p-6">
-            <h2 className="font-semibold">Ventas y gastos por mes</h2>
-            <p className="mb-4 text-sm text-muted">{hasta.slice(0, 4)} · según la contabilidad (gastos incluye personal y amortizaciones)</p>
-            <MonthlyChart meses={meses} anio={Number(hasta.slice(0, 4))} series={[{ key: 'ingresos', label: 'Ventas', color: '#111110' }, { key: 'gastos', label: 'Gastos', color: '#b3e04d' }]} />
+            <h2 className="font-semibold">{t('Ventas y gastos por mes')}</h2>
+            <p className="mb-4 text-sm text-muted">{hasta.slice(0, 4)} {t('· según la contabilidad (gastos incluye personal y amortizaciones)')}</p>
+            <MonthlyChart meses={meses} anio={Number(hasta.slice(0, 4))} series={[{ key: 'ingresos', label: t('Ventas'), color: '#111110' }, { key: 'gastos', label: t('Gastos'), color: '#b3e04d' }]} />
           </Card>
 
           <div className="grid gap-6 lg:grid-cols-2">
             <Card className="p-5 sm:p-6">
-              <h2 className="font-semibold">Liquidez</h2>
+              <h2 className="font-semibold">{t('Liquidez')}</h2>
               <p className="mb-4 text-sm text-muted">A {fecha(vista.hasta)}</p>
               <dl className="space-y-3">
-                <Dato label="Dinero en bancos" valor={vista.liquidez.tesoreria} fuerte />
-                <Dato label="Pendiente de cobrar a clientes" valor={vista.liquidez.pendienteCobro} />
-                <Dato label="Pendiente de pagar a proveedores" valor={-vista.liquidez.pendientePago} />
-                <Dato label="Hacienda, Seguridad Social y nóminas pendientes" valor={-vista.liquidez.administraciones} />
-                {vista.liquidez.haciendaDeudora > 0 && <Dato label="Hacienda te debe (IVA, retenciones…)" valor={vista.liquidez.haciendaDeudora} />}
+                <Dato label={t('Dinero en bancos')} valor={vista.liquidez.tesoreria} fuerte />
+                <Dato label={t('Pendiente de cobrar a clientes')} valor={vista.liquidez.pendienteCobro} />
+                <Dato label={t('Pendiente de pagar a proveedores')} valor={-vista.liquidez.pendientePago} />
+                <Dato label={t('Hacienda, Seguridad Social y nóminas pendientes')} valor={-vista.liquidez.administraciones} />
+                {vista.liquidez.haciendaDeudora > 0 && <Dato label={t('Hacienda te debe (IVA, retenciones…)')} valor={vista.liquidez.haciendaDeudora} />}
               </dl>
             </Card>
             <Card className="p-5 sm:p-6">
               <h2 className="flex items-center gap-2 font-semibold">
-                <Users className="size-4" /> Plantilla
+                <Users className="size-4" /> {t('Plantilla')}
               </h2>
-              <p className="mb-4 text-sm text-muted">Sin datos de ninguna persona en concreto</p>
+              <p className="mb-4 text-sm text-muted">{t('Sin datos de ninguna persona en concreto')}</p>
               <dl className="space-y-3">
                 <div className="flex items-baseline justify-between gap-3">
-                  <dt className="text-[15px]">Trabajadores de alta</dt>
+                  <dt className="text-[15px]">{t('Trabajadores de alta')}</dt>
                   <dd className="num text-lg font-semibold">{vista.plantilla.trabajadores}</dd>
                 </div>
-                <Dato label="Coste de personal del periodo" valor={vista.plantilla.costePersonal} fuerte />
+                <Dato label={t('Coste de personal del periodo')} valor={vista.plantilla.costePersonal} fuerte />
                 <div className="flex items-baseline justify-between gap-3 text-sm text-muted">
                   <dt>
-                    Mismo periodo {anioAnt}: {eur(vista.plantilla.costePersonalAnt)}
+                    {t('Mismo periodo')} {anioAnt}: {eur(vista.plantilla.costePersonalAnt)}
                   </dt>
                   <dd>{variacion(vista.plantilla.costePersonal, vista.plantilla.costePersonalAnt)}</dd>
                 </div>
@@ -172,17 +173,17 @@ export default function VistaSocio({ embebido = false }: { embebido?: boolean })
 
           <Card className="overflow-hidden">
             <div className="p-5 pb-3 sm:p-6 sm:pb-3">
-              <h2 className="font-semibold">Cuenta de pérdidas y ganancias</h2>
-              <p className="text-sm text-muted">Modelo PYMES</p>
+              <h2 className="font-semibold">{t('Cuenta de pérdidas y ganancias')}</h2>
+              <p className="text-sm text-muted">{t('Modelo PYMES')}</p>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-[15px]">
                 <thead>
                   <tr className="border-y border-line bg-paper text-left text-xs text-muted">
-                    <th className="px-5 py-2 font-medium sm:px-6">Concepto</th>
-                    <th className="px-3 py-2 text-right font-medium">Periodo</th>
+                    <th className="px-5 py-2 font-medium sm:px-6">{t('Concepto')}</th>
+                    <th className="px-3 py-2 text-right font-medium">{t('Periodo')}</th>
                     <th className="px-3 py-2 text-right font-medium">{anioAnt}</th>
-                    <th className="px-5 py-2 text-right font-medium sm:px-6">Variación</th>
+                    <th className="px-5 py-2 text-right font-medium sm:px-6">{t('Variación')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -200,23 +201,22 @@ export default function VistaSocio({ embebido = false }: { embebido?: boolean })
           </Card>
 
           <Card className="p-5 sm:p-6">
-            <h2 className="font-semibold">Balance de situación</h2>
+            <h2 className="font-semibold">{t('Balance de situación')}</h2>
             <p className="mb-4 text-sm text-muted">A {fecha(vista.hasta)}</p>
             {!vista.balance.cuadra && (
               <p className="mb-4 flex items-start gap-2 rounded-xl bg-ambar/10 p-3 text-sm text-ambar">
                 <Info className="mt-0.5 size-4 shrink-0" />
-                El balance aún no cuadra: falta el asiento de apertura del ejercicio. Tu asesor lo completará.
+                {t('El balance aún no cuadra: falta el asiento de apertura del ejercicio. Tu asesor lo completará.')}
               </p>
             )}
             <div className="grid gap-6 lg:grid-cols-2">
-              <Bloque titulo="Activo" lineas={vista.balance.activo} total={vista.balance.totalActivo} />
-              <Bloque titulo="Patrimonio neto y pasivo" lineas={vista.balance.pasivo} total={vista.balance.totalPasivo} />
+              <Bloque titulo={t('Activo')} lineas={vista.balance.activo} total={vista.balance.totalActivo} />
+              <Bloque titulo={t('Patrimonio neto y pasivo')} lineas={vista.balance.pasivo} total={vista.balance.totalPasivo} />
             </div>
           </Card>
 
           <p className="text-xs text-muted">
-            Cifras calculadas con la contabilidad de la empresa en NomoTax: facturas, gastos revisados, nóminas, asientos e inmovilizado registrados
-            hasta hoy. Son orientativas hasta el cierre del ejercicio.
+            {t('Cifras calculadas con la contabilidad de la empresa en NomoTax: facturas, gastos revisados, nóminas, asientos e inmovilizado registrados hasta hoy. Son orientativas hasta el cierre del ejercicio.')}
           </p>
         </div>
       )}
@@ -264,7 +264,7 @@ function Bloque({ titulo, lineas, total }: { titulo: string; lineas: LineaInform
           </div>
         ))}
         <div className="flex justify-between gap-3 bg-lima/30 px-3 py-2 font-semibold">
-          <span>Total</span>
+          <span>{t('Total')}</span>
           <span className="num whitespace-nowrap">{eur(total)}</span>
         </div>
       </div>

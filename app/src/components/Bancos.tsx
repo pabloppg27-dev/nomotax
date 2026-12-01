@@ -17,6 +17,7 @@ import {
   type TipoPeriodo,
 } from '../lib/bancos'
 import { Badge, Button, Card, Empty, Field, Input, Modal, Select, Textarea, confirmar, cx, notify } from './ui'
+import { t } from '../lib/i18n'
 
 const BANCOS_HABITUALES = ['CaixaBank', 'BBVA', 'Banco Santander', 'Banco Sabadell', 'Bankinter', 'ING', 'Kutxabank', 'Unicaja', 'Abanca', 'Ibercaja', 'Cajamar', 'Banca March', 'Openbank', 'Revolut', 'Wise', 'Qonto', 'N26']
 
@@ -38,10 +39,10 @@ async function abrirExtracto(e: ExtractoBancario) {
     .createSignedUrl(e.file_path, 300, e.formato === 'pdf' ? undefined : { download: e.nombre_archivo || true })
   if (!data?.signedUrl) {
     w?.close()
-    return notify('No se ha podido abrir el extracto', 'error')
+    return notify(t('No se ha podido abrir el extracto'), 'error')
   }
   if (w) w.location.href = data.signedUrl
-  else if (e.formato === 'pdf') verDocumento(data.signedUrl, e.nombre_archivo || 'Extracto', 'pdf')
+  else if (e.formato === 'pdf') verDocumento(data.signedUrl, e.nombre_archivo || t('Extracto'), 'pdf')
   else window.location.href = data.signedUrl
 }
 
@@ -102,9 +103,9 @@ export function SubirExtracto({ ownerId, meId, bancosUsados, existentes, onClose
   }
 
   const subir = async () => {
-    if (!banco.trim()) return notify('Indica el banco', 'error')
-    if (!rangoOk) return notify(tipo === 'personalizado' ? 'Elige las fechas: la de inicio no puede ser posterior a la de fin' : 'Elige el periodo', 'error')
-    if (!archivos.length) return notify('Añade el extracto (PDF, CSV o Excel)', 'error')
+    if (!banco.trim()) return notify(t('Indica el banco'), 'error')
+    if (!rangoOk) return notify(tipo === 'personalizado' ? t('Elige las fechas: la de inicio no puede ser posterior a la de fin') : t('Elige el periodo'), 'error')
+    if (!archivos.length) return notify(t('Añade el extracto (PDF, CSV o Excel)'), 'error')
     setSubiendo(true)
     let ok = 0
     for (const f of archivos) {
@@ -133,7 +134,7 @@ export function SubirExtracto({ ownerId, meId, bancosUsados, existentes, onClose
     }
     setSubiendo(false)
     if (ok) {
-      notify(ok === 1 ? 'Extracto subido' : `${ok} extractos subidos`)
+      notify(ok === 1 ? t('Extracto subido') : t('{ok} extractos subidos', { ok }))
       onSaved()
       if (ok === archivos.length) onClose()
       else setArchivos(archivos.slice(ok))
@@ -144,38 +145,38 @@ export function SubirExtracto({ ownerId, meId, bancosUsados, existentes, onClose
     <Modal
       open
       onClose={onClose}
-      title="Subir extracto bancario"
+      title={t('Subir extracto bancario')}
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
-            Cancelar
+            {t('Cancelar')}
           </Button>
           <Button onClick={subir} loading={subiendo} icon={<Upload className="size-4" />}>
-            Subir
+            {t('Subir')}
           </Button>
         </>
       }
     >
       <p className="mb-4 text-sm text-muted">
-        Descarga los movimientos desde la web o la app de tu banco y súbelos aquí. Nos sirven para cuadrar tu contabilidad con el banco (conciliación bancaria).
+        {t('Descarga los movimientos desde la web o la app de tu banco y súbelos aquí. Nos sirven para cuadrar tu contabilidad con el banco (conciliación bancaria).')}
       </p>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-[1fr_150px]">
-        <Field label="Banco">
-          <Input list="bancos-extracto" value={banco} onChange={(e) => setBanco(e.target.value)} placeholder="Ej.: CaixaBank" />
+        <Field label={t('Banco')}>
+          <Input list="bancos-extracto" value={banco} onChange={(e) => setBanco(e.target.value)} placeholder={t('Ej.: CaixaBank')} />
           <datalist id="bancos-extracto">
             {[...new Set([...bancosUsados, ...BANCOS_HABITUALES])].map((b) => (
               <option key={b} value={b} />
             ))}
           </datalist>
         </Field>
-        <Field label="Cuenta (opcional)" hint="Últimos 4 dígitos del IBAN">
+        <Field label={t('Cuenta (opcional)')} hint={t('Últimos 4 dígitos del IBAN')}>
           <Input inputMode="numeric" maxLength={4} value={cuenta} onChange={(e) => setCuenta(e.target.value.replace(/\D/g, ''))} placeholder="1234" />
         </Field>
       </div>
 
       <div className="mt-5">
-        <span className="mb-1 block text-[13px] font-medium text-ink/80">Periodo del extracto</span>
+        <span className="mb-1 block text-[13px] font-medium text-ink/80">{t('Periodo del extracto')}</span>
         <div className="grid grid-cols-2 gap-1 rounded-2xl bg-ink/5 p-1 sm:grid-cols-4">
           {TIPOS_PERIODO.map((t) => (
             <button
@@ -191,7 +192,7 @@ export function SubirExtracto({ ownerId, meId, bancosUsados, existentes, onClose
 
         <div className="mt-3 flex flex-wrap items-end gap-3">
           {tipo !== 'personalizado' && (
-            <Field label="Año">
+            <Field label={t('Año')}>
               <Select className="w-28" value={anio} onChange={(e) => setAnio(Number(e.target.value))}>
                 {anios.map((a) => (
                   <option key={a} value={a}>
@@ -202,7 +203,7 @@ export function SubirExtracto({ ownerId, meId, bancosUsados, existentes, onClose
             </Field>
           )}
           {tipo === 'mes' && (
-            <Field label="Mes">
+            <Field label={t('Mes')}>
               <Select className="w-40" value={mes} onChange={(e) => setMes(Number(e.target.value))}>
                 {MESES.map((m, i) => (
                   <option key={m} value={i + 1}>
@@ -228,10 +229,10 @@ export function SubirExtracto({ ownerId, meId, bancosUsados, existentes, onClose
           )}
           {tipo === 'personalizado' && (
             <div className="grid w-full grid-cols-2 gap-3">
-              <Field label="Desde">
+              <Field label={t('Desde')}>
                 <Input type="date" value={desdeP} max={hastaP || undefined} onChange={(e) => setDesdeP(e.target.value)} />
               </Field>
-              <Field label="Hasta">
+              <Field label={t('Hasta')}>
                 <Input type="date" value={hastaP} min={desdeP || undefined} onChange={(e) => setHastaP(e.target.value)} />
               </Field>
             </div>
@@ -239,12 +240,12 @@ export function SubirExtracto({ ownerId, meId, bancosUsados, existentes, onClose
         </div>
         {rangoOk && (
           <p className="mt-2 text-sm text-muted">
-            Del {fecha(rango.desde)} al {fecha(rango.hasta)}
+            {t('Del')} {fecha(rango.desde)} al {fecha(rango.hasta)}
           </p>
         )}
         {solapa.length > 0 && (
           <p className="mt-2 rounded-xl bg-ambar/10 px-3 py-2 text-sm text-ambar">
-            Ya hay {solapa.length === 1 ? 'un extracto' : `${solapa.length} extractos`} de {banco.trim()} en estas fechas ({solapa.map((s) => nombrePeriodo(s.desde, s.hasta)).join(', ')}). Puedes subirlo igualmente.
+            {t('Ya hay')} {solapa.length === 1 ? t('un extracto') : `${solapa.length} extractos`} de {banco.trim()} {t('en estas fechas (')}{solapa.map((s) => nombrePeriodo(s.desde, s.hasta)).join(', ')}{t('). Puedes subirlo igualmente.')}
           </p>
         )}
       </div>
@@ -262,11 +263,11 @@ export function SubirExtracto({ ownerId, meId, bancosUsados, existentes, onClose
         }}
         className={cx('mt-5 rounded-2xl border-2 border-dashed px-4 py-5 text-center transition-colors', encima ? 'border-ink bg-lima/30' : 'border-line')}
       >
-        <p className="text-sm font-medium">Arrastra aquí el extracto o</p>
+        <p className="text-sm font-medium">{t('Arrastra aquí el extracto o')}</p>
         <Button className="mt-2" size="sm" variant="secondary" icon={<Upload className="size-4" />} onClick={() => inputRef.current?.click()}>
-          Elegir archivos
+          {t('Elegir archivos')}
         </Button>
-        <p className="mt-2 text-xs text-muted">PDF, CSV o Excel · hasta 15 MB · puedes subir varios a la vez</p>
+        <p className="mt-2 text-xs text-muted">{t('PDF, CSV o Excel · hasta 15 MB · puedes subir varios a la vez')}</p>
         <input
           ref={inputRef}
           type="file"
@@ -285,7 +286,7 @@ export function SubirExtracto({ ownerId, meId, bancosUsados, existentes, onClose
             <li key={`${f.name}-${f.size}`} className="flex items-center gap-2 rounded-xl bg-paper px-3 py-2 text-sm">
               {/\.pdf$/i.test(f.name) ? <FileText className="size-4 shrink-0 text-muted" /> : <FileSpreadsheet className="size-4 shrink-0 text-muted" />}
               <span className="min-w-0 flex-1 truncate">{f.name}</span>
-              <button type="button" className="grid size-7 place-items-center rounded-full text-muted hover:bg-ink/10" onClick={() => setArchivos(archivos.filter((_, j) => j !== i))} aria-label="Quitar">
+              <button type="button" className="grid size-7 place-items-center rounded-full text-muted hover:bg-ink/10" onClick={() => setArchivos(archivos.filter((_, j) => j !== i))} aria-label={t('Quitar')}>
                 <X className="size-4" />
               </button>
             </li>
@@ -293,8 +294,8 @@ export function SubirExtracto({ ownerId, meId, bancosUsados, existentes, onClose
         </ul>
       )}
 
-      <Field label="Notas (opcional)" className="mt-5">
-        <Textarea rows={2} value={notas} onChange={(e) => setNotas(e.target.value)} placeholder="Ej.: cuenta de la tarjeta de empresa" />
+      <Field label={t('Notas (opcional)')} className="mt-5">
+        <Textarea rows={2} value={notas} onChange={(e) => setNotas(e.target.value)} placeholder={t('Ej.: cuenta de la tarjeta de empresa')} />
       </Field>
     </Modal>
   )
@@ -339,12 +340,12 @@ export function ExtractosVista({
       <Card>
         <Empty
           icon={<Landmark className="size-5" />}
-          title="Todavía no hay extractos bancarios"
-          text="Sube los movimientos de tus cuentas (PDF, CSV o Excel, como te los dé el banco) por meses, trimestres o el año entero. Con ellos cuadramos tu contabilidad con el banco."
+          title={t('Todavía no hay extractos bancarios')}
+          text={t('Sube los movimientos de tus cuentas (PDF, CSV o Excel, como te los dé el banco) por meses, trimestres o el año entero. Con ellos cuadramos tu contabilidad con el banco.')}
         />
         <div className="-mt-4 pb-6 text-center">
           <Button icon={<Upload className="size-4" />} onClick={onSubir}>
-            Subir extracto bancario
+            {t('Subir extracto bancario')}
           </Button>
         </div>
       </Card>
@@ -356,7 +357,7 @@ export function ExtractosVista({
     onChanged()
   }
   const borrar = async (e: ExtractoBancario) => {
-    if (!(await confirmar({ titulo: 'Eliminar extracto', texto: `¿Eliminar el extracto de ${e.banco} (${nombrePeriodo(e.desde, e.hasta)})?`, accion: 'Eliminar', peligro: true }))) return
+    if (!(await confirmar({ titulo: t('Eliminar extracto'), texto: t('¿Eliminar el extracto de {banco} ({v2})?', { banco: e.banco, v2: nombrePeriodo(e.desde, e.hasta) }), accion: t('Eliminar'), peligro: true }))) return
     const { error } = await supabase.from('extractos_bancarios').delete().eq('id', e.id)
     if (error) return notify(await errorMessage(error), 'error')
     await supabase.storage.from(BUCKET).remove([e.file_path])
@@ -366,7 +367,7 @@ export function ExtractosVista({
   return (
     <div className="space-y-5">
       <Card className="p-4">
-        <p className="mb-3 text-sm font-medium">Meses entregados en {anio}</p>
+        <p className="mb-3 text-sm font-medium">{t('Meses entregados en')} {anio}</p>
         {conDatos.length ? (
           <div className="space-y-3">
             {conDatos.map((c) => (
@@ -376,7 +377,7 @@ export function ExtractosVista({
                   {c.meses.map((m, i) => (
                     <span
                       key={i}
-                      title={m === 'parcial' ? 'Faltan días de este mes' : m ? 'Mes completo' : 'Sin extracto'}
+                      title={m === 'parcial' ? t('Faltan días de este mes') : m ? t('Mes completo') : t('Sin extracto')}
                       className={cx(
                         'rounded-lg py-1.5 text-center text-xs font-medium',
                         m === 'completo' ? 'bg-lima text-ink' : m === 'parcial' ? 'bg-ambar/15 text-ambar' : 'bg-ink/5 text-ink/40',
@@ -390,18 +391,18 @@ export function ExtractosVista({
             ))}
             <p className="text-xs text-muted">
               <span className="mr-1 inline-block size-2.5 rounded-sm bg-lima align-middle" /> completo
-              <span className="ml-3 mr-1 inline-block size-2.5 rounded-sm bg-ambar/40 align-middle" /> faltan días
-              <span className="ml-3 mr-1 inline-block size-2.5 rounded-sm bg-ink/10 align-middle" /> sin extracto
+              <span className="ml-3 mr-1 inline-block size-2.5 rounded-sm bg-ambar/40 align-middle" /> {t('faltan días')}
+              <span className="ml-3 mr-1 inline-block size-2.5 rounded-sm bg-ink/10 align-middle" /> {t('sin extracto')}
             </p>
           </div>
         ) : (
-          <p className="text-sm text-muted">No hay extractos de {anio}.</p>
+          <p className="text-sm text-muted">{t('No hay extractos de')} {anio}.</p>
         )}
       </Card>
 
       {!delPeriodo.length ? (
         <Card>
-          <Empty title="No hay extractos en este periodo" text="Cambia el año o el trimestre arriba, o sube el extracto que falta." />
+          <Empty title={t('No hay extractos en este periodo')} text={t('Cambia el año o el trimestre arriba, o sube el extracto que falta.')} />
         </Card>
       ) : (
         <Card className="divide-y divide-line">
@@ -415,7 +416,7 @@ export function ExtractosVista({
                     {e.cuenta ? ` ·${e.cuenta}` : ''}
                   </span>
                   <Badge tono="gris">{FORMATO[e.formato]}</Badge>
-                  {e.conciliado && <Badge tono="verde">Conciliado</Badge>}
+                  {e.conciliado && <Badge tono="verde">{t('Conciliado')}</Badge>}
                 </span>
                 <span className="block truncate text-sm text-muted">
                   {[e.nombre_archivo, `subido el ${fecha(e.created_at)}`, e.notas].filter(Boolean).join(' · ')}
@@ -423,20 +424,20 @@ export function ExtractosVista({
               </span>
               <span className="flex items-center gap-1">
                 <Button size="sm" variant="secondary" icon={e.formato === 'pdf' ? <FileText className="size-4" /> : <FileSpreadsheet className="size-4" />} onClick={() => abrirExtracto(e)}>
-                  {e.formato === 'pdf' ? 'Ver' : 'Descargar'}
+                  {e.formato === 'pdf' ? t('Ver') : t('Descargar')}
                 </Button>
                 {isAdvisor && (
                   <button
                     className="grid size-8 place-items-center rounded-full text-muted hover:bg-ink/5"
                     onClick={() => conciliar(e)}
-                    aria-label={e.conciliado ? 'Marcar pendiente' : 'Marcar conciliado'}
-                    title={e.conciliado ? 'Marcar pendiente' : 'Marcar conciliado'}
+                    aria-label={e.conciliado ? t('Marcar pendiente') : t('Marcar conciliado')}
+                    title={e.conciliado ? t('Marcar pendiente') : t('Marcar conciliado')}
                   >
                     <CheckCircle2 className={cx('size-4', e.conciliado && 'text-verde')} />
                   </button>
                 )}
                 {(isAdvisor || (e.subido_por === meId && !e.conciliado)) && (
-                  <button className="grid size-8 place-items-center rounded-full text-muted hover:bg-rojo/10 hover:text-rojo" onClick={() => borrar(e)} aria-label="Eliminar">
+                  <button className="grid size-8 place-items-center rounded-full text-muted hover:bg-rojo/10 hover:text-rojo" onClick={() => borrar(e)} aria-label={t('Eliminar')}>
                     <Trash2 className="size-4" />
                   </button>
                 )}

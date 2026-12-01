@@ -16,6 +16,7 @@ import { enDemo } from '../lib/demoFichaje'
 import { EVENTO_ABRIR_GUIA, GuiaCtx, escucharGuia, tipoGuia, type EventoGuia, type TipoGuia } from '../lib/guia'
 import { cx } from './ui'
 import { useConfig } from './Configuracion'
+import { t } from '../lib/i18n'
 
 interface Paso {
   id: string
@@ -43,9 +44,9 @@ function crearPasos(nombre: string, fichaje: boolean, ficha: boolean): Paso[] {
     {
       id: 'hola',
       centro: true,
-      titulo: `Hola${nombre ? `, ${nombre}` : ''} 👋`,
-      texto: 'Te enseño la app en 30 segundos. Lo que pulses ahora es de prueba: no se guarda nada.',
-      boton: 'Empezar',
+      titulo: t('Hola{v1} 👋', { v1: nombre ? `, ${nombre}` : '' }),
+      texto: t('Te enseño la app en 30 segundos. Lo que pulses ahora es de prueba: no se guarda nada.'),
+      boton: t('Empezar'),
     },
   ]
   if (fichaje)
@@ -54,24 +55,24 @@ function crearPasos(nombre: string, fichaje: boolean, ficha: boolean): Paso[] {
         id: 'fichar',
         ruta: '/fichar',
         objetivo: ['fichar-boton'],
-        titulo: 'Ficha cada día',
-        texto: 'Al empezar a trabajar, pulsa «Fichar entrada». Pruébalo ahora.',
+        titulo: t('Ficha cada día'),
+        texto: t('Al empezar a trabajar, pulsa «Fichar entrada». Pruébalo ahora.'),
         esperar: 'fichado',
       },
       {
         id: 'fichado',
         ruta: '/fichar',
         objetivo: ['fichar-estado'],
-        titulo: '¡Así de fácil!',
-        texto: 'Al acabar, pulsa «Fichar salida». Si un día se te olvida, toca «Se me olvidó fichar».',
+        titulo: t('¡Así de fácil!'),
+        texto: t('Al acabar, pulsa «Fichar salida». Si un día se te olvida, toca «Se me olvidó fichar».'),
       },
     )
   p.push({
     id: 'nominas',
     ruta: '/mi-espacio/nominas',
     objetivo: ['nav-nominas', 'mis-nominas'],
-    titulo: 'Tus nóminas',
-    texto: 'Cada mes la tienes aquí: lo que cobras, el IRPF y el PDF.',
+    titulo: t('Tus nóminas'),
+    texto: t('Cada mes la tienes aquí: lo que cobras, el IRPF y el PDF.'),
   })
   if (ficha)
     p.push(
@@ -79,31 +80,31 @@ function crearPasos(nombre: string, fichaje: boolean, ficha: boolean): Paso[] {
         id: 'ficha',
         ruta: '/mi-espacio/ficha',
         objetivo: ['nav-ficha', 'ficha-contrato'],
-        titulo: 'Tu ficha',
-        texto: 'Tu contrato, vacaciones, salario y el % de IRPF que se te retiene.',
+        titulo: t('Tu ficha'),
+        texto: t('Tu contrato, vacaciones, salario y el % de IRPF que se te retiene.'),
       },
       {
         id: 'irpf',
         ruta: '/mi-espacio/ficha',
         objetivo: ['irpf-boton'],
-        titulo: '¿Tienes otros ingresos?',
-        texto: 'Otro trabajo, un alquiler, facturas como autónomo… Pide aquí más retención y no te llevarás un susto en la renta. Pruébalo.',
+        titulo: t('¿Tienes otros ingresos?'),
+        texto: t('Otro trabajo, un alquiler, facturas como autónomo… Pide aquí más retención y no te llevarás un susto en la renta. Pruébalo.'),
         esperar: 'irpf-abierto',
       },
       {
         id: 'irpf-enviar',
         ruta: '/mi-espacio/ficha',
         flotante: true,
-        titulo: 'Elige el % y pulsa «Enviar al gestor»',
-        texto: 'Es una prueba: no le llega a nadie.',
+        titulo: t('Elige el % y pulsa «Enviar al gestor»'),
+        texto: t('Es una prueba: no le llega a nadie.'),
         esperar: 'irpf-enviada',
       },
       {
         id: 'irpf-hecho',
         ruta: '/mi-espacio/ficha',
         objetivo: ['irpf-tarjeta'],
-        titulo: 'Solicitud enviada',
-        texto: 'Tu gestor la aplica en las próximas nóminas. Aquí verás si está pendiente o aplicada.',
+        titulo: t('Solicitud enviada'),
+        texto: t('Tu gestor la aplica en las próximas nóminas. Aquí verás si está pendiente o aplicada.'),
       },
     )
   p.push(
@@ -111,15 +112,15 @@ function crearPasos(nombre: string, fichaje: boolean, ficha: boolean): Paso[] {
       id: 'tickets',
       ruta: '/mi-espacio/tickets',
       objetivo: ['nav-tickets', 'subir-ticket'],
-      titulo: 'Tickets de gasto',
-      texto: '¿Has pagado algo para la empresa? Haz una foto al ticket aquí y administración lo revisa.',
+      titulo: t('Tickets de gasto'),
+      texto: t('¿Has pagado algo para la empresa? Haz una foto al ticket aquí y administración lo revisa.'),
     },
     {
       id: 'fin',
       centro: true,
-      titulo: '¡Listo! 🎉',
-      texto: 'Ya sabes lo básico. Si quieres repasarlo, tienes la «Guía rápida» en Configuración.',
-      boton: 'Empezar a usar',
+      titulo: t('¡Listo! 🎉'),
+      texto: t('Ya sabes lo básico. Si quieres repasarlo, tienes la «Guía rápida» en Configuración.'),
+      boton: t('Empezar a usar'),
     },
   )
   return p
@@ -131,38 +132,38 @@ function crearPasosComercial(nombre: string): Paso[] {
     {
       id: 'hola',
       centro: true,
-      titulo: `Hola${nombre ? `, ${nombre}` : ''} 👋`,
-      texto: 'Te enseño en 30 segundos dónde preparar tus presupuestos y facturas.',
-      boton: 'Empezar',
+      titulo: t('Hola{v1} 👋', { v1: nombre ? `, ${nombre}` : '' }),
+      texto: t('Te enseño en 30 segundos dónde preparar tus presupuestos y facturas.'),
+      boton: t('Empezar'),
     },
     {
       id: 'presupuestos',
       ruta: '/presupuestos',
       objetivo: ['nav-presupuestos', 'titulo-pagina', 'nav-mas'],
-      titulo: 'Presupuestos',
-      texto: 'Haz el presupuesto y envíaselo al cliente por email desde aquí, con el logo de la empresa.',
+      titulo: t('Presupuestos'),
+      texto: t('Haz el presupuesto y envíaselo al cliente por email desde aquí, con el logo de la empresa.'),
     },
     {
       id: 'clientes',
       ruta: '/clientes',
       objetivo: ['nav-clientes', 'titulo-pagina', 'nav-mas'],
-      titulo: 'Clientes',
-      texto: 'Guarda aquí los datos de cada cliente y no tendrás que escribirlos cada vez.',
+      titulo: t('Clientes'),
+      texto: t('Guarda aquí los datos de cada cliente y no tendrás que escribirlos cada vez.'),
     },
     {
       id: 'facturas',
       ruta: '/facturas',
       objetivo: ['nav-facturas', 'titulo-pagina', 'nav-mas'],
-      titulo: 'Facturas',
-      texto: 'Cuando el cliente acepte, prepara la factura en borrador. La revisa y la emite la empresa.',
+      titulo: t('Facturas'),
+      texto: t('Cuando el cliente acepte, prepara la factura en borrador. La revisa y la emite la empresa.'),
     },
     {
       id: 'fin',
       ruta: '/',
       centro: true,
-      titulo: '¡Listo! 🎉',
-      texto: 'Ya sabes lo básico. Si quieres repasarlo, tienes la «Guía rápida» en Configuración.',
-      boton: 'Empezar a usar',
+      titulo: t('¡Listo! 🎉'),
+      texto: t('Ya sabes lo básico. Si quieres repasarlo, tienes la «Guía rápida» en Configuración.'),
+      boton: t('Empezar a usar'),
     },
   ]
 }
@@ -173,16 +174,16 @@ function crearPasosGestion(nombre: string, puede: (p: Permiso) => boolean): Paso
     {
       id: 'hola',
       centro: true,
-      titulo: `Hola${nombre ? `, ${nombre}` : ''} 👋`,
-      texto: 'Te enseño en un minuto dónde está todo para llevar la empresa.',
-      boton: 'Empezar',
+      titulo: t('Hola{v1} 👋', { v1: nombre ? `, ${nombre}` : '' }),
+      texto: t('Te enseño en un minuto dónde está todo para llevar la empresa.'),
+      boton: t('Empezar'),
     },
     {
       id: 'resumen',
       ruta: '/',
       objetivo: ['nav-inicio'],
-      titulo: 'Resumen',
-      texto: 'Cómo va el negocio: ventas, gastos, resultado y lo que toca pagar de impuestos.',
+      titulo: t('Resumen'),
+      texto: t('Cómo va el negocio: ventas, gastos, resultado y lo que toca pagar de impuestos.'),
     },
   ]
   if (puede('gastos'))
@@ -190,34 +191,34 @@ function crearPasosGestion(nombre: string, puede: (p: Permiso) => boolean): Paso
       id: 'gastos',
       ruta: '/gastos',
       objetivo: ['nav-gastos', 'titulo-pagina', 'nav-mas'],
-      titulo: 'Gastos',
-      texto: 'Sube una foto o el PDF de tus facturas de proveedores y tickets: lo leemos solo y tú solo revisas. Aquí también llegan los tickets de los empleados para aprobar.',
+      titulo: t('Gastos'),
+      texto: t('Sube una foto o el PDF de tus facturas de proveedores y tickets: lo leemos solo y tú solo revisas. Aquí también llegan los tickets de los empleados para aprobar.'),
     })
   if (puede('ventas'))
     p.push({
       id: 'facturas',
       ruta: '/facturas',
       objetivo: ['nav-facturas', 'titulo-pagina', 'nav-mas'],
-      titulo: 'Facturas, presupuestos y clientes',
-      texto: 'Crea tus facturas y envíalas por email. Si facturas con otro programa, súbelas aquí igualmente.',
+      titulo: t('Facturas, presupuestos y clientes'),
+      texto: t('Crea tus facturas y envíalas por email. Si facturas con otro programa, súbelas aquí igualmente.'),
     })
   if (puede('contabilidad')) {
     p.push({
       id: 'contabilidad',
       ruta: '/contabilidad',
       objetivo: ['nav-contabilidad', 'titulo-pagina', 'nav-mas'],
-      titulo: 'Contabilidad',
-      texto: 'Se hace sola con lo que subes: libros, pérdidas y ganancias y balance. No tienes que tocar nada.',
+      titulo: t('Contabilidad'),
+      texto: t('Se hace sola con lo que subes: libros, pérdidas y ganancias y balance. No tienes que tocar nada.'),
     })
     if (puede('bancos'))
       p.push({
         id: 'bancos',
         ruta: '/contabilidad',
         objetivo: ['subir-extracto', 'conta-bancos'],
-        titulo: 'Solo te pedimos una cosa',
+        titulo: t('Solo te pedimos una cosa'),
         texto: (
           <>
-            <b className="text-ink">Sube cada mes los extractos del banco</b> con este botón, para que podamos hacer la conciliación bancaria. Los verás en la pestaña «Bancos».
+            <b className="text-ink">{t('Sube cada mes los extractos del banco')}</b> {t('con este botón, para que podamos hacer la conciliación bancaria. Los verás en la pestaña «Bancos».')}
           </>
         ),
       })
@@ -227,24 +228,24 @@ function crearPasosGestion(nombre: string, puede: (p: Permiso) => boolean): Paso
       id: 'impuestos',
       ruta: '/impuestos',
       objetivo: ['nav-impuestos', 'titulo-pagina', 'nav-mas'],
-      titulo: 'Impuestos',
-      texto: 'Las declaraciones que te presentamos y las notificaciones de Hacienda.',
+      titulo: t('Impuestos'),
+      texto: t('Las declaraciones que te presentamos y las notificaciones de Hacienda.'),
     })
   if (puede('laboral') || puede('nominas'))
     p.push({
       id: 'laboral',
       ruta: puede('laboral') ? '/laboral' : '/laboral/nominas',
       objetivo: ['nav-laboral', 'nav-nominas', 'titulo-pagina', 'nav-mas'],
-      titulo: 'Laboral',
-      texto: 'Trabajadores, nóminas y registro de jornada. Aquí apruebas las correcciones de fichaje de tu equipo.',
+      titulo: t('Laboral'),
+      texto: t('Trabajadores, nóminas y registro de jornada. Aquí apruebas las correcciones de fichaje de tu equipo.'),
     })
   if (puede('asesor'))
     p.push({
       id: 'asesor',
       ruta: '/mi-asesor',
       objetivo: ['nav-mi-asesor'],
-      titulo: 'Mi asesor',
-      texto: '¿Dudas? Escríbenos o reserva una llamada desde aquí.',
+      titulo: t('Mi asesor'),
+      texto: t('¿Dudas? Escríbenos o reserva una llamada desde aquí.'),
     })
   // Configuración: se abre la ventana y se cuenta qué hay, según lo que pueda tocar
   const config = [
@@ -258,10 +259,10 @@ function crearPasosGestion(nombre: string, puede: (p: Permiso) => boolean): Paso
       id: 'config',
       abrirConfig: true,
       objetivo: ['config-secciones'],
-      titulo: 'Configuración',
+      titulo: t('Configuración'),
       texto: (
         <>
-          Aquí lo personalizas todo:
+          {t('Aquí lo personalizas todo:')}
           <span className="mt-1.5 block space-y-1">
             {config.map((c) => (
               <span key={c} className="flex gap-2">
@@ -277,9 +278,9 @@ function crearPasosGestion(nombre: string, puede: (p: Permiso) => boolean): Paso
     id: 'fin',
     ruta: '/',
     centro: true,
-    titulo: '¡Listo! 🎉',
-    texto: 'Ya sabes dónde está todo. Si quieres repasarlo, tienes la «Guía rápida» en Configuración.',
-    boton: 'Empezar a usar',
+    titulo: t('¡Listo! 🎉'),
+    texto: t('Ya sabes dónde está todo. Si quieres repasarlo, tienes la «Guía rápida» en Configuración.'),
+    boton: t('Empezar a usar'),
   })
   return p
 }
@@ -595,37 +596,37 @@ function Tarjeta({
   return (
     <div className="guia-entra rounded-2xl bg-white p-4 text-ink shadow-2xl ring-1 ring-ink/5 sm:p-5">
       <div className="flex items-center justify-between gap-3">
-        <div className="flex gap-1" aria-label={`Paso ${n + 1} de ${total}`}>
+        <div className="flex gap-1" aria-label={t('Paso {v1} de {total}', { v1: n + 1, total })}>
           {Array.from({ length: total }, (_, k) => (
             <span key={k} className={cx('h-1.5 rounded-full transition-all', k === n ? 'w-5 bg-ink' : k < n ? 'w-1.5 bg-ink/40' : 'w-1.5 bg-line')} />
           ))}
         </div>
         {!primero && !ultimo && (
           <button onClick={onSaltar} className="text-xs text-muted hover:text-ink">
-            Saltar guía
+            {t('Saltar guía')}
           </button>
         )}
       </div>
       <p className="mt-3 text-[17px] font-semibold leading-snug">{paso.titulo}</p>
       <p className="mt-1 text-[15px] leading-relaxed text-muted">
-        {enMas && paso.esperarRuta ? String(paso.texto).replace(' Pulsa para entrar.', '') : paso.texto}
-        {enMas && <> Lo tienes en «Más», abajo a la derecha.</>}
+        {enMas && paso.esperarRuta ? String(paso.texto).replace(t(' Pulsa para entrar.'), '') : paso.texto}
+        {enMas && <> {t('Lo tienes en «Más», abajo a la derecha.')}</>}
       </p>
 
       {esperando ? (
         <div className="mt-4 flex items-center justify-between gap-3">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-lima px-3 py-1.5 text-xs font-medium">
-            <Hand className="size-3.5" /> {paso.flotante ? 'Tu turno' : 'Pulsa lo marcado'}
+            <Hand className="size-3.5" /> {paso.flotante ? t('Tu turno') : t('Pulsa lo marcado')}
           </span>
           <button onClick={onSiguiente} className="text-xs text-muted underline hover:text-ink">
-            Saltar este paso
+            {t('Saltar este paso')}
           </button>
         </div>
       ) : (
         <div className="mt-4 flex items-center justify-end gap-2">
           {primero && (
             <button onClick={onSaltar} className="rounded-full px-4 py-2 text-sm text-muted hover:bg-ink/5 hover:text-ink">
-              Ahora no
+              {t('Ahora no')}
             </button>
           )}
           <button
@@ -633,7 +634,7 @@ function Tarjeta({
             onClick={onSiguiente}
             className="rounded-full bg-ink px-5 py-2 text-sm font-medium text-lima outline-none hover:bg-ink-2 focus-visible:ring-2 focus-visible:ring-lima focus-visible:ring-offset-2"
           >
-            {paso.boton ?? 'Siguiente'}
+            {paso.boton ?? t('Siguiente')}
           </button>
         </div>
       )}

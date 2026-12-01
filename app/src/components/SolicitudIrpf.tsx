@@ -6,6 +6,7 @@ import { MESES } from '../lib/laboral'
 import type { Trabajador } from '../lib/types'
 import { avisarGuia, useGuia } from '../lib/guia'
 import { Badge, Button, Card, Field, Input, Modal, Select, Textarea, notify } from './ui'
+import { t as tr } from '../lib/i18n'
 
 export type SolicitudIrpf = {
   id: string
@@ -41,9 +42,9 @@ function proximosMeses(): string[] {
 }
 
 const ESTADO = {
-  pendiente: <Badge tono="ambar">Pendiente</Badge>,
-  aplicada: <Badge tono="verde">Aplicada</Badge>,
-  rechazada: <Badge tono="gris">Rechazada</Badge>,
+  pendiente: <Badge tono="ambar">{tr('Pendiente')}</Badge>,
+  aplicada: <Badge tono="verde">{tr('Aplicada')}</Badge>,
+  rechazada: <Badge tono="gris">{tr('Rechazada')}</Badge>,
 }
 
 function useSolicitudes(t: Trabajador, demo: boolean) {
@@ -82,7 +83,7 @@ export function PedirCambioIrpf({ trabajador: t, demo = false, soloMirar = false
   const pendiente = ver.some((s) => s.estado === 'pendiente')
 
   const abrir = () => {
-    if (soloMirar) return notify('Estás viendo lo que ve el trabajador: desde aquí no se guarda nada.')
+    if (soloMirar) return notify(tr('Estás viendo lo que ve el trabajador: desde aquí no se guarda nada.'))
     setPct(actual != null ? String(Math.ceil(actual + 1)) : '')
     setDesde(meses[1])
     setComentario('')
@@ -92,13 +93,13 @@ export function PedirCambioIrpf({ trabajador: t, demo = false, soloMirar = false
 
   const enviar = async () => {
     const n = Number(pct.replace(',', '.'))
-    if (!n || n > 47) return notify('Pon un porcentaje entre el actual y el 47%.', 'error')
-    if (actual != null && n <= actual) return notify(`Tiene que ser mayor que tu retención actual (${num(actual)}%).`, 'error')
+    if (!n || n > 47) return notify(tr('Pon un porcentaje entre el actual y el 47%.'), 'error')
+    if (actual != null && n <= actual) return notify(tr('Tiene que ser mayor que tu retención actual ({v1}%).', { v1: num(actual) }), 'error')
     const fila = { owner_id: t.owner_id, trabajador_id: t.id, pct_actual: actual, pct_solicitado: n, desde, comentario: comentario.trim() || null }
     if (simulando) {
       setSim([{ ...fila, id: crypto.randomUUID(), estado: 'pendiente', respuesta: null, resuelta_at: null, created_at: new Date().toISOString() }])
       setAbierto(false)
-      notify('Solicitud enviada · era una prueba, no le ha llegado a nadie')
+      notify(tr('Solicitud enviada · era una prueba, no le ha llegado a nadie'))
       return avisarGuia('irpf-enviada')
     }
     setEnviando(true)
@@ -114,7 +115,7 @@ export function PedirCambioIrpf({ trabajador: t, demo = false, soloMirar = false
     }
     setEnviando(false)
     setAbierto(false)
-    notify('Solicitud enviada a tu gestor')
+    notify(tr('Solicitud enviada a tu gestor'))
     cargar()
   }
 
@@ -123,15 +124,15 @@ export function PedirCambioIrpf({ trabajador: t, demo = false, soloMirar = false
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="flex items-center gap-2 font-semibold">
-            <Percent className="size-4" /> Retención de IRPF
+            <Percent className="size-4" /> {tr('Retención de IRPF')}
           </h2>
           <p className="mt-1 text-sm text-muted">
-            {actual != null ? <>Ahora se te retiene un <b className="num text-ink">{num(actual)}%</b>. </> : null}
-            Si tienes otros ingresos o consideras que tu retención es insuficiente, puedes solicitar que se incremente.
+            {actual != null ? <>{tr('Ahora se te retiene un')} <b className="num text-ink">{num(actual)}%</b>. </> : null}
+            {tr('Si tienes otros ingresos o consideras que tu retención es insuficiente, puedes solicitar que se incremente.')}
           </p>
         </div>
         <Button variant="secondary" onClick={abrir} disabled={pendiente} data-guia="irpf-boton">
-          Solicitar más retención
+          {tr('Solicitar más retención')}
         </Button>
       </div>
 
@@ -141,7 +142,7 @@ export function PedirCambioIrpf({ trabajador: t, demo = false, soloMirar = false
             <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
               <span>
                 <span className="num font-medium">{num(Number(s.pct_solicitado))}%</span>
-                <span className="text-muted"> desde {mesTexto(s.desde)} · pedida el {fecha(s.created_at)}</span>
+                <span className="text-muted"> desde {mesTexto(s.desde)} {tr('· pedida el')} {fecha(s.created_at)}</span>
                 {s.respuesta && <span className="block text-sm text-muted">{s.respuesta}</span>}
               </span>
               {ESTADO[s.estado]}
@@ -153,20 +154,20 @@ export function PedirCambioIrpf({ trabajador: t, demo = false, soloMirar = false
       <Modal
         open={abierto}
         onClose={() => setAbierto(false)}
-        title="Solicitar más retención de IRPF"
+        title={tr('Solicitar más retención de IRPF')}
         footer={
           <>
-            <Button variant="ghost" onClick={() => setAbierto(false)}>Cancelar</Button>
-            <Button onClick={enviar} loading={enviando}>Enviar al gestor</Button>
+            <Button variant="ghost" onClick={() => setAbierto(false)}>{tr('Cancelar')}</Button>
+            <Button onClick={enviar} loading={enviando}>{tr('Enviar al gestor')}</Button>
           </>
         }
       >
         <div className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Nueva retención (%)" hint={actual != null ? `Actual: ${num(actual)}%. Solo se puede subir.` : undefined}>
+            <Field label={tr('Nueva retención (%)')} hint={actual != null ? tr('Actual: {v1}%. Solo se puede subir.', { v1: num(actual) }) : undefined}>
               <Input inputMode="decimal" value={pct} onChange={(e) => setPct(e.target.value)} placeholder="20" />
             </Field>
-            <Field label="A partir de la nómina de">
+            <Field label={tr('A partir de la nómina de')}>
               <Select value={desde} onChange={(e) => setDesde(e.target.value)}>
                 {meses.map((m) => (
                   <option key={m} value={m} className="capitalize">{mesTexto(m)}</option>
@@ -174,12 +175,11 @@ export function PedirCambioIrpf({ trabajador: t, demo = false, soloMirar = false
               </Select>
             </Field>
           </div>
-          <Field label="Comentario (opcional)">
-            <Textarea rows={3} value={comentario} onChange={(e) => setComentario(e.target.value)} placeholder="Por ejemplo: tengo otros ingresos este año" />
+          <Field label={tr('Comentario (opcional)')}>
+            <Textarea rows={3} value={comentario} onChange={(e) => setComentario(e.target.value)} placeholder={tr('Por ejemplo: tengo otros ingresos este año')} />
           </Field>
           <p className="text-xs text-muted">
-            Se aplica en las nóminas siguientes y se mantiene hasta final de año o hasta que pidas otro cambio (art. 88.5 del Reglamento del IRPF).
-            Para bajar la retención por un cambio de situación familiar, avisa a la empresa para actualizar tu modelo 145.
+            {tr('Se aplica en las nóminas siguientes y se mantiene hasta final de año o hasta que pidas otro cambio (art. 88.5 del Reglamento del IRPF). Para bajar la retención por un cambio de situación familiar, avisa a la empresa para actualizar tu modelo 145.')}
           </p>
         </div>
       </Modal>
@@ -206,7 +206,7 @@ export function SolicitudesIrpfGestor({ trabajador: t, demo = false, onAplicada 
         if (r.error) return notify(await errorMessage(r.error), 'error')
       }
     }
-    notify(estado === 'aplicada' ? `Retención cambiada al ${num(Number(s.pct_solicitado))}%` : 'Solicitud rechazada')
+    notify(estado === 'aplicada' ? tr('Retención cambiada al {v1}%', { v1: num(Number(s.pct_solicitado)) }) : tr('Solicitud rechazada'))
     cargar()
     if (estado === 'aplicada') onAplicada?.()
   }
@@ -214,7 +214,7 @@ export function SolicitudesIrpfGestor({ trabajador: t, demo = false, onAplicada 
   return (
     <Card className="p-5 sm:p-6">
       <h2 className="mb-3 flex items-center gap-2 font-semibold">
-        <Percent className="size-4" /> Solicitudes de retención de IRPF
+        <Percent className="size-4" /> {tr('Solicitudes de retención de IRPF')}
       </h2>
       <ul className="divide-y divide-line text-[15px]">
         {lista.map((s) => (
@@ -223,14 +223,14 @@ export function SolicitudesIrpfGestor({ trabajador: t, demo = false, onAplicada 
               <p>
                 <span className="num">{s.pct_actual != null ? `${num(Number(s.pct_actual))}%` : '—'}</span> →{' '}
                 <span className="num font-semibold">{num(Number(s.pct_solicitado))}%</span>
-                <span className="text-muted"> desde la nómina de {mesTexto(s.desde)}</span>
+                <span className="text-muted"> {tr('desde la nómina de')} {mesTexto(s.desde)}</span>
               </p>
-              <p className="text-sm text-muted">Pedida el {fecha(s.created_at)}{s.comentario ? ` · «${s.comentario}»` : ''}</p>
+              <p className="text-sm text-muted">{tr('Pedida el')} {fecha(s.created_at)}{s.comentario ? ` · «${s.comentario}»` : ''}</p>
             </div>
             {s.estado === 'pendiente' ? (
               <div className="flex gap-2">
-                <Button size="sm" icon={<Check className="size-4" />} onClick={() => resolver(s, 'aplicada')}>Aplicada</Button>
-                <Button size="sm" variant="ghost" icon={<X className="size-4" />} onClick={() => resolver(s, 'rechazada')}>Rechazar</Button>
+                <Button size="sm" icon={<Check className="size-4" />} onClick={() => resolver(s, 'aplicada')}>{tr('Aplicada')}</Button>
+                <Button size="sm" variant="ghost" icon={<X className="size-4" />} onClick={() => resolver(s, 'rechazada')}>{tr('Rechazar')}</Button>
               </div>
             ) : (
               ESTADO[s.estado]

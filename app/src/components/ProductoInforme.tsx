@@ -3,6 +3,7 @@ import { Pencil, SlidersHorizontal } from 'lucide-react'
 import { MESES_CORTOS, eur, fecha, num } from '../lib/format'
 import { TIPOS_EXISTENCIA, informeProducto, margen, type Movimiento, type Producto } from '../lib/inventario.ts'
 import { Badge, Button, Card, Modal, cx } from './ui'
+import { t } from '../lib/i18n'
 
 const cant = (n: number) => num(n, Number.isInteger(n) ? 0 : 3)
 
@@ -61,52 +62,52 @@ export default function ProductoInforme({
         <div className="flex flex-wrap items-center gap-2">
           {p.referencia && <Badge>{p.referencia}</Badge>}
           <Badge>{TIPOS_EXISTENCIA.find((t) => t.id === p.tipo)?.nombre.split(' (')[0]}</Badge>
-          {!p.activo && <Badge tono="ambar">Archivado</Badge>}
+          {!p.activo && <Badge tono="ambar">{t('Archivado')}</Badge>}
           <div className="ml-auto flex gap-2">
             <Button variant="secondary" size="sm" icon={<SlidersHorizontal className="size-4" />} onClick={onAjustar}>
-              Ajustar stock
+              {t('Ajustar stock')}
             </Button>
             <Button variant="secondary" size="sm" icon={<Pencil className="size-4" />} onClick={onEditar}>
-              Editar
+              {t('Editar')}
             </Button>
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <Tile titulo="Total stock" valor={`${cant(estado.cantidad)} ${p.unidad}`} nota={`Coste total ${eur(estado.valor)}`} tono={estado.cantidad < 0 ? 'mal' : undefined} />
+          <Tile titulo={t('Total stock')} valor={`${cant(estado.cantidad)} ${p.unidad}`} nota={t('Coste total {v1}', { v1: eur(estado.valor) })} tono={estado.cantidad < 0 ? 'mal' : undefined} />
           <Tile
-            titulo="Valor de venta"
+            titulo={t('Valor de venta')}
             valor={precio ? eur(valorVenta) : '—'}
-            nota={precio ? `Si vendes todo a ${eur(precio)}/${p.unidad}` : 'Pon el precio de venta'}
+            nota={precio ? t('Si vendes todo a {v1}/{unidad}', { v1: eur(precio), unidad: p.unidad }) : t('Pon el precio de venta')}
           />
-          <Tile titulo="Vendido este mes" valor={`${cant(uds(delMes))} ${p.unidad}`} nota={eur(delMes.reduce((s, v) => s + v.importe, 0))} />
+          <Tile titulo={t('Vendido este mes')} valor={`${cant(uds(delMes))} ${p.unidad}`} nota={eur(delMes.reduce((s, v) => s + v.importe, 0))} />
           <Tile
-            titulo="Margen"
+            titulo={t('Margen')}
             valor={m ? `${num(m.pct, 1)}%` : '—'}
-            nota={m ? `${eur(m.euros)} por ${p.unidad}` : 'Falta el precio de venta'}
+            nota={m ? `${eur(m.euros)} por ${p.unidad}` : t('Falta el precio de venta')}
             tono={m && m.euros < 0 ? 'mal' : undefined}
           />
         </div>
 
         <section>
-          <h3 className="mb-2 font-semibold">Gráfico de stock</h3>
+          <h3 className="mb-2 font-semibold">{t('Gráfico de stock')}</h3>
           <Card className="p-4">
             <GraficoStock serie={inf.serie} unidad={p.unidad} />
           </Card>
         </section>
 
         <section>
-          <h3 className="mb-2 font-semibold">Precio de venta</h3>
+          <h3 className="mb-2 font-semibold">{t('Precio de venta')}</h3>
           {/* Móvil: lista, sin desplazar a la derecha */}
           <Card className="divide-y divide-line text-sm sm:hidden">
             {(
               [
-                ['Precio sin IVA', precio ? eur(precio) : '—'],
+                [t('Precio sin IVA'), precio ? eur(precio) : '—'],
                 [`IVA ${num(iva, 0)}%`, precio ? eur((precio * iva) / 100) : '—'],
-                ['Precio con IVA', precio ? eur(precio * (1 + iva / 100)) : '—'],
-                ['Coste medio', eur(estado.coste)],
-                ['Margen', m ? `${num(m.pct, 1)}% · ${eur(m.euros)}` : '—'],
-                ...(inf.ultimoCoste !== null ? [['Último precio de compra', eur(inf.ultimoCoste)]] : []),
+                [t('Precio con IVA'), precio ? eur(precio * (1 + iva / 100)) : '—'],
+                [t('Coste medio'), eur(estado.coste)],
+                [t('Margen'), m ? `${num(m.pct, 1)}% · ${eur(m.euros)}` : '—'],
+                ...(inf.ultimoCoste !== null ? [[t('Último precio de compra'), eur(inf.ultimoCoste)]] : []),
               ] as [string, string][]
             ).map(([k, v]) => (
               <div key={k} className="num flex justify-between gap-3 px-4 py-2.5">
@@ -116,7 +117,7 @@ export default function ProductoInforme({
             ))}
             {!precio && (
               <button className="w-full px-4 py-3 text-left font-medium underline underline-offset-2" onClick={onEditar}>
-                Poner precio de venta
+                {t('Poner precio de venta')}
               </button>
             )}
           </Card>
@@ -124,17 +125,17 @@ export default function ProductoInforme({
             <table className="num w-full min-w-[560px] text-sm">
               <thead className="border-b border-line bg-paper text-xs uppercase tracking-wide text-muted">
                 <tr>
-                  <th className="px-4 py-2.5 text-left font-medium">Tarifa</th>
-                  <th className="px-4 py-2.5 text-right font-medium">Sin IVA</th>
+                  <th className="px-4 py-2.5 text-left font-medium">{t('Tarifa')}</th>
+                  <th className="px-4 py-2.5 text-right font-medium">{t('Sin IVA')}</th>
                   <th className="px-4 py-2.5 text-right font-medium">IVA</th>
-                  <th className="px-4 py-2.5 text-right font-medium">Total</th>
-                  <th className="px-4 py-2.5 text-right font-medium">Coste medio</th>
-                  <th className="px-4 py-2.5 text-right font-medium">Margen</th>
+                  <th className="px-4 py-2.5 text-right font-medium">{t('Total')}</th>
+                  <th className="px-4 py-2.5 text-right font-medium">{t('Coste medio')}</th>
+                  <th className="px-4 py-2.5 text-right font-medium">{t('Margen')}</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td className="px-4 py-3 font-medium">Precio de venta</td>
+                  <td className="px-4 py-3 font-medium">{t('Precio de venta')}</td>
                   {precio ? (
                     <>
                       <td className="px-4 py-3 text-right">{eur(precio)}</td>
@@ -146,7 +147,7 @@ export default function ProductoInforme({
                   ) : (
                     <td colSpan={3} className="px-4 py-3 text-right">
                       <button className="font-medium underline underline-offset-2" onClick={onEditar}>
-                        Poner precio de venta
+                        {t('Poner precio de venta')}
                       </button>
                     </td>
                   )}
@@ -157,10 +158,10 @@ export default function ProductoInforme({
                 </tr>
                 {inf.ultimoCoste !== null && (
                   <tr className="border-t border-line text-muted">
-                    <td className="px-4 py-2.5">Último precio de compra</td>
+                    <td className="px-4 py-2.5">{t('Último precio de compra')}</td>
                     <td className="px-4 py-2.5 text-right">{eur(inf.ultimoCoste)}</td>
                     <td colSpan={4} className="px-4 py-2.5 text-right text-xs">
-                      {precio ? `Con este coste, el margen sería ${num(margen(precio, inf.ultimoCoste)!.pct, 1)}%` : ''}
+                      {precio ? t('Con este coste, el margen sería {v1}%', { v1: num(margen(precio, inf.ultimoCoste)!.pct, 1) }) : ''}
                     </td>
                   </tr>
                 )}
@@ -170,15 +171,15 @@ export default function ProductoInforme({
         </section>
 
         <section>
-          <h3 className="mb-2 font-semibold">Margen real de lo vendido en {anio}</h3>
+          <h3 className="mb-2 font-semibold">{t('Margen real de lo vendido en')} {anio}</h3>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <Tile titulo="Unidades vendidas" valor={`${cant(uds(delAnio))} ${p.unidad}`} />
-            <Tile titulo="Ventas" valor={eur(ventasAnio)} nota="Sin IVA" />
-            <Tile titulo="Coste de lo vendido" valor={eur(costeAnio)} nota="A coste medio" />
+            <Tile titulo={t('Unidades vendidas')} valor={`${cant(uds(delAnio))} ${p.unidad}`} />
+            <Tile titulo={t('Ventas')} valor={eur(ventasAnio)} nota={t('Sin IVA')} />
+            <Tile titulo={t('Coste de lo vendido')} valor={eur(costeAnio)} nota={t('A coste medio')} />
             <Tile
-              titulo="Margen"
+              titulo={t('Margen')}
               valor={eur(ventasAnio - costeAnio)}
-              nota={ventasAnio ? `${num(((ventasAnio - costeAnio) / ventasAnio) * 100, 1)}% sobre ventas` : 'Sin ventas este año'}
+              nota={ventasAnio ? t('{v1}% sobre ventas', { v1: num(((ventasAnio - costeAnio) / ventasAnio) * 100, 1) }) : t('Sin ventas este año')}
               tono={ventasAnio - costeAnio < 0 ? 'mal' : undefined}
             />
           </div>
@@ -186,7 +187,7 @@ export default function ProductoInforme({
 
         <div className="grid gap-6 lg:grid-cols-2">
           <section>
-            <h3 className="mb-2 font-semibold">Compradores del producto</h3>
+            <h3 className="mb-2 font-semibold">{t('Compradores del producto')}</h3>
             <Card>
               {compradores.length ? (
                 <ul className="divide-y divide-line text-sm">
@@ -200,12 +201,12 @@ export default function ProductoInforme({
                   ))}
                 </ul>
               ) : (
-                <p className="px-4 py-4 text-sm text-muted">Todavía no hay ventas de este producto.</p>
+                <p className="px-4 py-4 text-sm text-muted">{t('Todavía no hay ventas de este producto.')}</p>
               )}
             </Card>
           </section>
           <section>
-            <h3 className="mb-2 font-semibold">Histórico de compras</h3>
+            <h3 className="mb-2 font-semibold">{t('Histórico de compras')}</h3>
             <Card>
               {inf.compras.length ? (
                 <ul className="divide-y divide-line text-sm">
@@ -224,14 +225,14 @@ export default function ProductoInforme({
                   ))}
                 </ul>
               ) : (
-                <p className="px-4 py-4 text-sm text-muted">Todavía no hay compras de este producto.</p>
+                <p className="px-4 py-4 text-sm text-muted">{t('Todavía no hay compras de este producto.')}</p>
               )}
             </Card>
           </section>
         </div>
 
         <section>
-          <h3 className="mb-2 font-semibold">Movimientos de stock</h3>
+          <h3 className="mb-2 font-semibold">{t('Movimientos de stock')}</h3>
           <Card className="p-4">{movimientos}</Card>
         </section>
       </div>
@@ -269,7 +270,7 @@ function GraficoStock({ serie, unidad }: { serie: { mes: string; cantidad: numbe
 
   return (
     <div className="relative">
-      <svg viewBox={`0 0 ${W} ${H}`} className="block w-full" role="img" aria-label="Stock a final de cada mes">
+      <svg viewBox={`0 0 ${W} ${H}`} className="block w-full" role="img" aria-label={t('Stock a final de cada mes')}>
         {marcas.map((v) => (
           <g key={v}>
             <line x1={pad.l} x2={W - pad.r} y1={y(v)} y2={y(v)} className="stroke-line" strokeWidth={1} />

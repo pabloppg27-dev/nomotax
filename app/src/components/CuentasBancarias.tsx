@@ -11,6 +11,7 @@ import { ibanValido, limpiarIban } from '../lib/laboral'
 import { nuevoId } from '../lib/id'
 import { MONEDAS, cuentasDe, ibanBonito, infoMoneda, type CuentaBancaria } from '../lib/cuentasBancarias'
 import { Badge, Button, Card, Field, Input, Modal, Select, confirmar, cx, notify } from './ui'
+import { t } from '../lib/i18n'
 
 const vacia = (moneda = 'EUR'): CuentaBancaria => ({
   id: '',
@@ -28,18 +29,18 @@ const vacia = (moneda = 'EUR'): CuentaBancaria => ({
 
 /** Sin campos vacíos y con el IBAN y el SWIFT en su formato */
 function limpiar(c: CuentaBancaria): CuentaBancaria {
-  const t = (v: string | null | undefined) => v?.trim() || null
+  const limpio = (v: string | null | undefined) => v?.trim() || null
   return {
     id: c.id,
     moneda: c.moneda,
-    alias: c.alias.trim() || c.banco?.trim() || `Cuenta en ${c.moneda}`,
-    banco: t(c.banco),
-    titular: t(c.titular),
+    alias: c.alias.trim() || c.banco?.trim() || t('Cuenta en {moneda}', { moneda: c.moneda }),
+    banco: limpio(c.banco),
+    titular: limpio(c.titular),
     iban: c.iban?.trim() ? ibanBonito(c.iban) : null,
-    numero: t(c.numero),
-    codigo_local: t(c.codigo_local),
+    numero: limpio(c.numero),
+    codigo_local: limpio(c.codigo_local),
     swift: c.swift?.trim() ? c.swift.replace(/\s+/g, '').toUpperCase() : null,
-    direccion_banco: t(c.direccion_banco),
+    direccion_banco: limpio(c.direccion_banco),
     predeterminada: Boolean(c.predeterminada),
   }
 }
@@ -87,33 +88,33 @@ export default function CuentasBancarias() {
   const guardarCuenta = async (c: CuentaBancaria) => {
     const m = infoMoneda(c.moneda)
     const iban = limpiarIban(c.iban)
-    if (m.formato === 'iban' && !iban) return notify('Pon el IBAN de la cuenta', 'error')
-    if (m.formato === 'local' && !iban && !c.numero?.trim()) return notify('Pon el número de cuenta (o el IBAN)', 'error')
-    if (iban && !ibanValido(iban)) return notify('El IBAN no parece correcto: revisa los dígitos', 'error')
+    if (m.formato === 'iban' && !iban) return notify(t('Pon el IBAN de la cuenta'), 'error')
+    if (m.formato === 'local' && !iban && !c.numero?.trim()) return notify(t('Pon el número de cuenta (o el IBAN)'), 'error')
+    if (iban && !ibanValido(iban)) return notify(t('El IBAN no parece correcto: revisa los dígitos'), 'error')
     if (c.swift?.trim() && !/^[A-Z0-9]{8}([A-Z0-9]{3})?$/i.test(c.swift.replace(/\s+/g, ''))) {
-      return notify('El SWIFT/BIC tiene 8 u 11 letras y números', 'error')
+      return notify(t('El SWIFT/BIC tiene 8 u 11 letras y números'), 'error')
     }
     const limpia = limpiar({ ...c, id: c.id || nuevoId() })
     // La primera de su moneda queda por defecto; si se marca como predeterminada, se desmarcan las demás de esa moneda
     let lista = cuentas.some((x) => x.id === limpia.id) ? cuentas.map((x) => (x.id === limpia.id ? limpia : x)) : [...cuentas, limpia]
     if (limpia.predeterminada) lista = lista.map((x) => (x.moneda === limpia.moneda && x.id !== limpia.id ? { ...x, predeterminada: false } : x))
-    if (await guardarLista(lista, c.id ? 'Cuenta guardada' : 'Cuenta añadida')) setEditando(null)
+    if (await guardarLista(lista, c.id ? t('Cuenta guardada') : t('Cuenta añadida'))) setEditando(null)
   }
 
   const borrar = async (c: CuentaBancaria) => {
     const ok = await confirmar({
-      titulo: 'Quitar cuenta',
-      texto: `¿Quitar «${c.alias}»? Las facturas ya emitidas la siguen mostrando; las nuevas ya no la ofrecerán.`,
-      accion: 'Quitar',
+      titulo: t('Quitar cuenta'),
+      texto: t('¿Quitar «{alias}»? Las facturas ya emitidas la siguen mostrando; las nuevas ya no la ofrecerán.', { alias: c.alias }),
+      accion: t('Quitar'),
       peligro: true,
     })
-    if (ok) await guardarLista(cuentas.filter((x) => x.id !== c.id), 'Cuenta quitada')
+    if (ok) await guardarLista(cuentas.filter((x) => x.id !== c.id), t('Cuenta quitada'))
   }
 
   const porDefecto = (c: CuentaBancaria) =>
     guardarLista(
       cuentas.map((x) => (x.moneda === c.moneda ? { ...x, predeterminada: x.id === c.id } : x)),
-      `«${c.alias}» es ahora tu cuenta por defecto en ${c.moneda}`,
+      t('«{alias}» es ahora tu cuenta por defecto en {moneda}', { alias: c.alias, moneda: c.moneda }),
     )
 
   const monedas = [...new Set(cuentas.map((c) => c.moneda))].sort((a, b) => (a === 'EUR' ? -1 : b === 'EUR' ? 1 : a.localeCompare(b)))
@@ -122,13 +123,12 @@ export default function CuentasBancarias() {
     <div className="space-y-6">
       {!preparada && (
         <div className="rounded-xl bg-ambar/10 px-4 py-3 text-sm text-ambar">
-          Falta activar las cuentas en varias monedas: ejecuta <strong>supabase/cuentas-bancarias.sql</strong> en Supabase.
+          {t('Falta activar las cuentas en varias monedas: ejecuta')} <strong>supabase/cuentas-bancarias.sql</strong> {t('en Supabase.')}
         </div>
       )}
 
       <p className="text-[15px] text-ink/75">
-        Añade tus cuentas en euros y, si cobras en otras monedas, también las de dólares, libras… Al hacer una factura a un cliente de
-        Estados Unidos o Reino Unido te propondremos su moneda y su cuenta, y convertimos los importes al cambio oficial del BCE.
+        {t('Añade tus cuentas en euros y, si cobras en otras monedas, también las de dólares, libras… Al hacer una factura a un cliente de Estados Unidos o Reino Unido te propondremos su moneda y su cuenta, y convertimos los importes al cambio oficial del BCE.')}
       </p>
 
       {cuentas.length === 0 ? (
@@ -136,8 +136,8 @@ export default function CuentasBancarias() {
           <span className="grid size-12 place-items-center rounded-2xl bg-ink text-lima">
             <Landmark className="size-6" />
           </span>
-          <p className="font-medium">Aún no tienes cuentas</p>
-          <p className="max-w-sm text-sm text-muted">La cuenta que elijas aparece en tus facturas para que el cliente sepa dónde pagar.</p>
+          <p className="font-medium">{t('Aún no tienes cuentas')}</p>
+          <p className="max-w-sm text-sm text-muted">{t('La cuenta que elijas aparece en tus facturas para que el cliente sepa dónde pagar.')}</p>
         </Card>
       ) : (
         monedas.map((m) => (
@@ -154,13 +154,13 @@ export default function CuentasBancarias() {
                     <div className="min-w-0 flex-1">
                       <p className="flex flex-wrap items-center gap-2 font-medium">
                         <span className="truncate">{c.alias}</span>
-                        {c.predeterminada && <Badge tono="verde">Por defecto</Badge>}
+                        {c.predeterminada && <Badge tono="verde">{t('Por defecto')}</Badge>}
                       </p>
                       <p className="num mt-0.5 break-all text-sm text-muted">
                         {[
                           c.iban ? ibanBonito(c.iban) : null,
                           c.numero ? `Cuenta ${c.numero}` : null,
-                          c.codigo_local ? `${infoMoneda(c.moneda).local ?? 'Código'} ${c.codigo_local}` : null,
+                          c.codigo_local ? `${infoMoneda(c.moneda).local ?? t('Código')} ${c.codigo_local}` : null,
                           c.swift ? `SWIFT ${c.swift}` : null,
                         ]
                           .filter(Boolean)
@@ -171,13 +171,13 @@ export default function CuentasBancarias() {
                     <div className="flex shrink-0 flex-wrap gap-1.5">
                       {!c.predeterminada && preparada && (
                         <Button size="sm" variant="ghost" icon={<Star className="size-4" />} onClick={() => porDefecto(c)} disabled={guardando}>
-                          Por defecto
+                          {t('Por defecto')}
                         </Button>
                       )}
                       <Button size="sm" variant="secondary" icon={<Pencil className="size-4" />} onClick={() => setEditando(c)} disabled={!preparada}>
-                        Editar
+                        {t('Editar')}
                       </Button>
-                      <Button size="sm" variant="ghost" className="text-rojo" icon={<Trash2 className="size-4" />} onClick={() => borrar(c)} disabled={!preparada || guardando} aria-label="Quitar cuenta" />
+                      <Button size="sm" variant="ghost" className="text-rojo" icon={<Trash2 className="size-4" />} onClick={() => borrar(c)} disabled={!preparada || guardando} aria-label={t('Quitar cuenta')} />
                     </div>
                   </Card>
                 ))}
@@ -187,7 +187,7 @@ export default function CuentasBancarias() {
       )}
 
       <Button icon={<Plus className="size-4" />} onClick={() => setEditando(vacia(cuentas.some((c) => c.moneda === 'EUR') ? 'USD' : 'EUR'))} disabled={!preparada}>
-        Añadir cuenta
+        {t('Añadir cuenta')}
       </Button>
 
       {editando && (
@@ -230,20 +230,20 @@ function FormCuenta({
     <Modal
       open
       onClose={onClose}
-      title={inicial.id ? 'Editar cuenta' : 'Nueva cuenta bancaria'}
+      title={inicial.id ? t('Editar cuenta') : t('Nueva cuenta bancaria')}
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
-            Cancelar
+            {t('Cancelar')}
           </Button>
           <Button variant="accent" loading={guardando} onClick={() => onGuardar({ ...c, predeterminada: c.predeterminada || primera })}>
-            Guardar
+            {t('Guardar')}
           </Button>
         </>
       }
     >
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Moneda">
+        <Field label={t('Moneda')}>
           <Select value={c.moneda} onChange={set('moneda')}>
             {MONEDAS.map((x) => (
               <option key={x.codigo} value={x.codigo}>
@@ -252,18 +252,18 @@ function FormCuenta({
             ))}
           </Select>
         </Field>
-        <Field label="Nombre para reconocerla" hint="Solo lo ves tú">
-          <Input value={c.alias} onChange={set('alias')} placeholder={c.moneda === 'EUR' ? 'BBVA principal' : `Wise ${c.moneda}`} />
+        <Field label={t('Nombre para reconocerla')} hint={t('Solo lo ves tú')}>
+          <Input value={c.alias} onChange={set('alias')} placeholder={c.moneda === 'EUR' ? t('BBVA principal') : t('Wise {moneda}', { moneda: c.moneda })} />
         </Field>
 
         {m.formato === 'iban' ? (
           <Field label="IBAN" className="sm:col-span-2">
-            <Input value={c.iban ?? ''} onChange={set('iban')} placeholder={c.moneda === 'EUR' ? 'ES00 0000 0000 0000 0000 0000' : 'IBAN de la cuenta'} className={cx('num', ibanMal && '!border-ambar')} />
-            {ibanMal && <span className="mt-1 block text-xs text-ambar">El IBAN no parece correcto.</span>}
+            <Input value={c.iban ?? ''} onChange={set('iban')} placeholder={c.moneda === 'EUR' ? t('ES00 0000 0000 0000 0000 0000') : t('IBAN de la cuenta')} className={cx('num', ibanMal && '!border-ambar')} />
+            {ibanMal && <span className="mt-1 block text-xs text-ambar">{t('El IBAN no parece correcto.')}</span>}
           </Field>
         ) : (
           <>
-            <Field label="Número de cuenta" hint={c.moneda === 'USD' ? 'Account number' : undefined}>
+            <Field label={t('Número de cuenta')} hint={c.moneda === 'USD' ? t('Account number') : undefined}>
               <Input value={c.numero ?? ''} onChange={set('numero')} className="num" inputMode="numeric" />
             </Field>
             {m.local ? (
@@ -273,24 +273,24 @@ function FormCuenta({
             ) : (
               <div className="hidden sm:block" />
             )}
-            <Field label="IBAN (opcional)" className="sm:col-span-2" hint="Si tu banco te da también un IBAN para recibir desde fuera">
+            <Field label={t('IBAN (opcional)')} className="sm:col-span-2" hint={t('Si tu banco te da también un IBAN para recibir desde fuera')}>
               <Input value={c.iban ?? ''} onChange={set('iban')} className={cx('num', ibanMal && '!border-ambar')} />
             </Field>
           </>
         )}
 
-        <Field label="SWIFT / BIC" hint={c.moneda === 'EUR' ? 'Opcional dentro de la zona SEPA' : 'Para pagos desde otro país'}>
-          <Input value={c.swift ?? ''} onChange={set('swift')} placeholder="BBVAESMMXXX" className="num uppercase" />
+        <Field label={t('SWIFT / BIC')} hint={c.moneda === 'EUR' ? t('Opcional dentro de la zona SEPA') : t('Para pagos desde otro país')}>
+          <Input value={c.swift ?? ''} onChange={set('swift')} placeholder={t('BBVAESMMXXX')} className="num uppercase" />
         </Field>
-        <Field label="Banco">
-          <Input value={c.banco ?? ''} onChange={set('banco')} placeholder={c.moneda === 'USD' ? 'Community Federal Savings Bank' : 'BBVA'} />
+        <Field label={t('Banco')}>
+          <Input value={c.banco ?? ''} onChange={set('banco')} placeholder={c.moneda === 'USD' ? t('Community Federal Savings Bank') : 'BBVA'} />
         </Field>
         {m.codigo !== 'EUR' && (
-          <Field label="Dirección del banco (opcional)" className="sm:col-span-2" hint="Algunos clientes la piden para transferencias internacionales">
+          <Field label={t('Dirección del banco (opcional)')} className="sm:col-span-2" hint={t('Algunos clientes la piden para transferencias internacionales')}>
             <Input value={c.direccion_banco ?? ''} onChange={set('direccion_banco')} />
           </Field>
         )}
-        <Field label="Titular (opcional)" className="sm:col-span-2" hint="Solo si no coincide con tu nombre fiscal">
+        <Field label={t('Titular (opcional)')} className="sm:col-span-2" hint={t('Solo si no coincide con tu nombre fiscal')}>
           <Input value={c.titular ?? ''} onChange={set('titular')} placeholder={titularPorDefecto} />
         </Field>
 
@@ -302,7 +302,7 @@ function FormCuenta({
             disabled={primera}
             onChange={(e) => setC((x) => ({ ...x, predeterminada: e.target.checked }))}
           />
-          Cuenta por defecto para facturas en {c.moneda}
+          {t('Cuenta por defecto para facturas en')} {c.moneda}
         </label>
       </div>
     </Modal>

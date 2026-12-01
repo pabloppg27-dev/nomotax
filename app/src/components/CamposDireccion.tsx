@@ -161,7 +161,7 @@ export function InputDireccion({
             </li>
           ))}
           <li className="px-3 pb-1 pt-1.5 text-right text-[11px] text-muted/80">
-            {PROVEEDOR === 'google' ? t('Con tecnología de Google') : '© OpenStreetMap'}
+            {PROVEEDOR === 'google' ? t('Con tecnología de Google') : t('© OpenStreetMap')}
           </li>
         </ul>
       )}
@@ -185,7 +185,7 @@ export function SelectPais({ value, onChange }: { value: string | null | undefin
         ...PAISES_ARRIBA.map((c) => opcion(c, nombrePais(c))),
       ]}
       opciones={todos.map((p) => opcion(p.codigo, p.nombre))}
-      buscarPlaceholder="Buscar país…"
+      buscarPlaceholder={t('Buscar país…')}
     />
   )
 }
@@ -219,7 +219,7 @@ export function CampoProvincia({
         ...(otra ? [{ value: otra, label: otra }] : []),
         ...PROVINCIAS_ORDENADAS.map((p) => ({ value: p, label: p, buscar: OTROS_NOMBRES[p] })),
       ]}
-      buscarPlaceholder="Buscar provincia…"
+      buscarPlaceholder={t('Buscar provincia…')}
     />
   )
 }

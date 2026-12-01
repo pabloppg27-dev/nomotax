@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { AlertCircle, CheckCircle2, ChevronDown, ChevronUp, Loader2, X } from 'lucide-react'
 import { useSubidas, type Subida } from '../lib/subidas'
 import { cx } from './ui'
+import { t } from '../lib/i18n'
 
 const enMarcha = (s: Subida) => s.estado === 'esperando' || s.estado === 'subiendo' || s.estado === 'leyendo'
 
@@ -41,21 +42,21 @@ export default function PanelSubidas() {
         )}
         <button onClick={() => setAbierto((v) => !v)} className="min-w-0 flex-1 text-left">
           <p className="truncate text-sm font-medium">
-            {pendientes ? `Subiendo ${que}: ${terminadas} de ${subidas.length}` : `${subidas.length} ${que} subidos`}
+            {pendientes ? t('Subiendo {que}: {terminadas} de {length}', { que, terminadas, length: subidas.length }) : `${subidas.length} ${que} subidos`}
           </p>
           <p className="truncate text-xs text-white/60">
-            {pendientes ? 'Puedes seguir trabajando; no cierres la pestaña' : avisos ? `${avisos} con aviso: revísalos` : 'Todo listo para revisar'}
+            {pendientes ? t('Puedes seguir trabajando; no cierres la pestaña') : avisos ? t('{avisos} con aviso: revísalos', { avisos }) : t('Todo listo para revisar')}
           </p>
         </button>
         <button
           onClick={() => setAbierto((v) => !v)}
           className="grid size-8 shrink-0 place-items-center rounded-full hover:bg-white/10"
-          aria-label={abierto ? 'Ocultar detalle' : 'Ver detalle'}
+          aria-label={abierto ? t('Ocultar detalle') : t('Ver detalle')}
         >
           {abierto ? <ChevronDown className="size-4" /> : <ChevronUp className="size-4" />}
         </button>
         {!pendientes && (
-          <button onClick={limpiar} className="grid size-8 shrink-0 place-items-center rounded-full hover:bg-white/10" aria-label="Cerrar">
+          <button onClick={limpiar} className="grid size-8 shrink-0 place-items-center rounded-full hover:bg-white/10" aria-label={t('Cerrar')}>
             <X className="size-4" />
           </button>
         )}
@@ -89,11 +90,11 @@ export default function PanelSubidas() {
                   {s.estado === 'error' && s.error && <span className="line-clamp-2 text-xs text-rojo">{s.error}</span>}
                 </span>
                 <span className="shrink-0 text-xs text-muted">
-                  {s.estado === 'esperando' && 'En cola'}
-                  {s.estado === 'subiendo' && 'Subiendo…'}
-                  {s.estado === 'leyendo' && 'Leyendo…'}
-                  {s.estado === 'hecho' && 'Ver'}
-                  {s.estado === 'error' && (clicable ? 'Revisar' : '')}
+                  {s.estado === 'esperando' && t('En cola')}
+                  {s.estado === 'subiendo' && t('Subiendo…')}
+                  {s.estado === 'leyendo' && t('Leyendo…')}
+                  {s.estado === 'hecho' && t('Ver')}
+                  {s.estado === 'error' && (clicable ? t('Revisar') : '')}
                 </span>
               </button>
             )

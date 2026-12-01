@@ -5,6 +5,7 @@
  * La clave de Google es pública por diseño: se limita en Google Cloud a los dominios de la app.
  */
 import { esEspana, nombrePais, provinciaDe, provinciaPorCp } from './paises'
+import { t } from './i18n.ts'
 
 export interface Sugerencia {
   id: string
@@ -41,7 +42,7 @@ function places(): Promise<any> {
     s.async = true
     s.onerror = () => {
       cargaGoogle = null
-      mal(new Error('No se pudo cargar Google Maps'))
+      mal(new Error(t('No se pudo cargar Google Maps')))
     }
     document.head.appendChild(s)
   })
@@ -126,7 +127,7 @@ async function sugerenciasOsm(texto: string, soloEspana: boolean, senal: AbortSi
   // Sesgo hacia el centro de España
   const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(texto)}&limit=8&lat=40.4&lon=-3.7&layer=house&layer=street`
   const r = await fetch(url, { signal: senal })
-  if (!r.ok) throw new Error('Sin respuesta del buscador de direcciones')
+  if (!r.ok) throw new Error(t('Sin respuesta del buscador de direcciones'))
   const j = (await r.json()) as { features: { properties: Record<string, string> }[] }
   return j.features
     .map((f) => f.properties)

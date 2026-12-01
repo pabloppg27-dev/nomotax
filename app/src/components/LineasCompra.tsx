@@ -6,6 +6,7 @@ import type { LineaCompra } from '../lib/types'
 import NumInput from './NumInput'
 import SelectBuscable from './SelectBuscable'
 import { Button, Input, notify } from './ui'
+import { t } from '../lib/i18n'
 
 const NUEVO = '__nuevo'
 
@@ -37,29 +38,29 @@ export default function LineasCompra({
     if (v !== NUEVO) return update(i, { producto_id: v || null })
     const l = lineas[i]
     try {
-      const p = await crearProducto(ownerId, { referencia: l.referencia, nombre: l.descripcion || l.referencia || 'Artículo' })
+      const p = await crearProducto(ownerId, { referencia: l.referencia, nombre: l.descripcion || l.referencia || t('Artículo') })
       onProducto(p)
       update(i, { producto_id: p.id })
-      notify(`Producto «${p.nombre}» creado`)
+      notify(t('Producto «{nombre}» creado', { nombre: p.nombre }))
     } catch (e) {
-      notify((e as Error).message.includes('productos_referencia_uq') ? 'Ya hay un producto con esa referencia' : (e as Error).message, 'error')
+      notify((e as Error).message.includes('productos_referencia_uq') ? t('Ya hay un producto con esa referencia') : (e as Error).message, 'error')
     }
   }
 
   const opciones = [
-    { value: '', label: 'No va al inventario', detalle: 'portes, servicios…' },
+    { value: '', label: t('No va al inventario'), detalle: t('portes, servicios…') },
     ...productos.filter((p) => p.activo).map((p) => ({ value: p.id, label: p.nombre, detalle: p.referencia ?? undefined })),
   ]
 
   return (
     <div className="rounded-xl border border-line p-4">
       <p className="mb-1 flex items-center gap-2 font-medium">
-        <Boxes className="size-4" /> Inventario
+        <Boxes className="size-4" /> {t('Inventario')}
       </p>
       <p className="mb-3 text-sm text-muted">
         {conProducto
-          ? `${conProducto} línea${conProducto > 1 ? 's suman' : ' suma'} stock al confirmar el gasto.`
-          : 'Elige el producto de cada línea para que sume stock.'}
+          ? t('{conProducto} línea{v2} stock al confirmar el gasto.', { conProducto, v2: conProducto > 1 ? t('s suman') : ' suma' })
+          : t('Elige el producto de cada línea para que sume stock.')}
       </p>
 
       <div className="space-y-3">
@@ -67,8 +68,8 @@ export default function LineasCompra({
           <div key={i} className="grid grid-cols-[1fr_1fr_36px] gap-2 rounded-xl bg-paper p-2.5">
             <Input
               className="col-span-2"
-              aria-label="Referencia"
-              placeholder="Referencia"
+              aria-label={t('Referencia')}
+              placeholder={t('Referencia')}
               value={l.referencia ?? ''}
               onChange={(e) => update(i, { referencia: e.target.value || null })}
             />
@@ -76,32 +77,32 @@ export default function LineasCompra({
               type="button"
               onClick={() => onChange(lineas.filter((_, j) => j !== i))}
               className="grid size-9 place-items-center self-center rounded-full text-muted hover:bg-rojo/10 hover:text-rojo"
-              aria-label="Quitar línea"
+              aria-label={t('Quitar línea')}
             >
               <Trash2 className="size-4" />
             </button>
             <Input
               className="col-span-3"
-              aria-label="Descripción"
-              placeholder="Descripción"
+              aria-label={t('Descripción')}
+              placeholder={t('Descripción')}
               value={l.descripcion}
               onChange={(e) => update(i, { descripcion: e.target.value })}
             />
             <label className="text-xs text-muted">
-              Cantidad
+              {t('Cantidad')}
               <NumInput className="mt-1 text-right" value={l.cantidad} onValue={(n) => update(i, { cantidad: n })} />
             </label>
             <label className="col-span-2 text-xs text-muted">
-              Importe sin IVA
+              {t('Importe sin IVA')}
               <NumInput className="mt-1 text-right" value={l.importe} onValue={(n) => update(i, { importe: n })} />
             </label>
             <div className="col-span-3">
               <SelectBuscable
-                aria-label="Producto"
+                aria-label={t('Producto')}
                 value={l.producto_id ?? ''}
                 onChange={(v) => elegir(i, v)}
-                opciones={l.producto_id ? opciones : [...opciones, { value: NUEVO, label: `+ Crear producto «${l.descripcion || l.referencia || 'nuevo'}»` }]}
-                buscarPlaceholder="Buscar por nombre o referencia…"
+                opciones={l.producto_id ? opciones : [...opciones, { value: NUEVO, label: t('+ Crear producto «{v1}»', { v1: l.descripcion || l.referencia || 'nuevo' }) }]}
+                buscarPlaceholder={t('Buscar por nombre o referencia…')}
               />
             </div>
           </div>
@@ -116,11 +117,11 @@ export default function LineasCompra({
           icon={<Plus className="size-4" />}
           onClick={() => onChange([...lineas, { referencia: null, descripcion: '', cantidad: 1, importe: 0, producto_id: null }])}
         >
-          Añadir línea
+          {t('Añadir línea')}
         </Button>
         {lineas.length > 0 && Math.abs(suma - base) > 0.02 && (
           <span className="num text-xs text-muted">
-            Las líneas suman {eur(suma)} y la base es {eur(base)}: el coste se reparte en proporción.
+            {t('Las líneas suman')} {eur(suma)} {t('y la base es')} {eur(base)}{t(': el coste se reparte en proporción.')}
           </span>
         )}
       </div>

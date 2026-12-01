@@ -1,8 +1,9 @@
+import { t } from './i18n.ts'
 /** Datos de tu asesor y conexión con el motor de reservas de nomotax.io (Google Apps Script) */
 
 export const ASESOR = {
   nombre: 'Pablo Pérez del Pulgar',
-  corto: 'Pablo',
+  corto: t('Pablo'),
   foto: '/pablo-asesor.jpg',
   whatsapp: '34642757633',
   whatsappVisible: '+34 642 75 76 33',

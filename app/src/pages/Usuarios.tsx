@@ -8,6 +8,7 @@ import { Badge, Button, Card, Empty, Field, Input, Loading, Modal, PageHeader, c
 import TarjetasUsuario from '../components/TarjetasUsuario'
 import SelectBuscable from '../components/SelectBuscable'
 import { useTarjetasDisponibles } from '../lib/tarjetasAcceso'
+import { t } from '../lib/i18n'
 
 type Trabajador = { id: string; nombre: string; estado: string }
 
@@ -82,9 +83,9 @@ export default function Usuarios({ embebido = false }: { embebido?: boolean }) {
 
   const reenviar = async (m: Miembro) => {
     const ok = await confirmar({
-      titulo: 'Reenviar el acceso',
-      texto: `Se creará una contraseña provisional nueva para ${m.email} y se le enviará por correo. La que tenía dejará de funcionar.`,
-      accion: 'Reenviar',
+      titulo: t('Reenviar el acceso'),
+      texto: t('Se creará una contraseña provisional nueva para {email} y se le enviará por correo. La que tenía dejará de funcionar.', { email: m.email }),
+      accion: t('Reenviar'),
     })
     if (!ok) return
     try {
@@ -97,15 +98,15 @@ export default function Usuarios({ embebido = false }: { embebido?: boolean }) {
 
   const quitar = async (m: Miembro) => {
     const ok = await confirmar({
-      titulo: 'Quitar el acceso',
-      texto: `${m.nombre || m.email} dejará de poder entrar en ${owner.nombre || 'la empresa'}. Lo que haya subido o creado se queda en la empresa.`,
-      accion: 'Quitar acceso',
+      titulo: t('Quitar el acceso'),
+      texto: t('{v1} dejará de poder entrar en {v2}. Lo que haya subido o creado se queda en la empresa.', { v1: m.nombre || m.email, v2: owner.nombre || t('la empresa') }),
+      accion: t('Quitar acceso'),
       peligro: true,
     })
     if (!ok) return
     const { error } = await supabase.from('miembros').delete().eq('id', m.id)
     if (error) return notify(await errorMessage(error), 'error')
-    notify('Acceso quitado')
+    notify(t('Acceso quitado'))
     cargar()
   }
 
@@ -116,21 +117,21 @@ export default function Usuarios({ embebido = false }: { embebido?: boolean }) {
     <>
       {embebido ? (
         <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-[15px] text-muted">Da acceso a las personas de tu empresa. Cada una ve solo lo que le toca.</p>
+          <p className="text-[15px] text-muted">{t('Da acceso a las personas de tu empresa. Cada una ve solo lo que le toca.')}</p>
           {!faltaSql && (
             <Button variant="accent" icon={<UserPlus className="size-4" />} onClick={() => setEditando(nuevo())}>
-              Dar acceso
+              {t('Dar acceso')}
             </Button>
           )}
         </div>
       ) : (
         <PageHeader
-          title="Usuarios"
-          subtitle="Da acceso a las personas de tu empresa. Cada una ve solo lo que le toca."
+          title={t('Usuarios')}
+          subtitle={t('Da acceso a las personas de tu empresa. Cada una ve solo lo que le toca.')}
           actions={
             !faltaSql && (
               <Button variant="accent" icon={<UserPlus className="size-4" />} onClick={() => setEditando(nuevo())}>
-                Dar acceso
+                {t('Dar acceso')}
               </Button>
             )
           }
@@ -139,25 +140,24 @@ export default function Usuarios({ embebido = false }: { embebido?: boolean }) {
 
       {faltaSql ? (
         <Card className="p-6">
-          <p className="font-medium">Los usuarios aún no están activados</p>
+          <p className="font-medium">{t('Los usuarios aún no están activados')}</p>
           {isAdvisor ? (
             <p className="mt-1 text-sm text-muted">
-              Falta ejecutar <code className="rounded bg-paper px-1">supabase/usuarios.sql</code> en Supabase y desplegar las funciones{' '}
-              <code className="rounded bg-paper px-1">invitar-miembro</code> y <code className="rounded bg-paper px-1">vista-socio</code>. Los pasos
-              están en el README, en «Usuarios de la empresa».
+              {t('Falta ejecutar')} <code className="rounded bg-paper px-1">supabase/usuarios.sql</code> {t('en Supabase y desplegar las funciones')}{' '}
+              <code className="rounded bg-paper px-1">invitar-miembro</code> y <code className="rounded bg-paper px-1">vista-socio</code>{t('. Los pasos están en el README, en «Usuarios de la empresa».')}
             </p>
           ) : (
-            <p className="mt-1 text-sm text-muted">Tu asesor tiene que terminar de activarlos. En cuanto lo haga, podrás dar acceso desde aquí.</p>
+            <p className="mt-1 text-sm text-muted">{t('Tu asesor tiene que terminar de activarlos. En cuanto lo haga, podrás dar acceso desde aquí.')}</p>
           )}
         </Card>
       ) : (
         <div className="space-y-6">
           <Card className="divide-y divide-line">
             <Fila
-              nombre={owner.nombre || owner.email || 'Titular'}
+              nombre={owner.nombre || owner.email || t('Titular')}
               email={owner.email}
-              etiqueta={<Badge tono="negro">Titular</Badge>}
-              detalle="Acceso a todo. Es la cuenta de la empresa."
+              etiqueta={<Badge tono="negro">{t('Titular')}</Badge>}
+              detalle={t('Acceso a todo. Es la cuenta de la empresa.')}
             />
             {activos.map((m) => (
               <Fila
@@ -170,14 +170,14 @@ export default function Usuarios({ embebido = false }: { embebido?: boolean }) {
                 acciones={
                   <>
                     <Button size="sm" variant="ghost" icon={<Pencil className="size-4" />} onClick={() => setEditando(aBorrador(m))}>
-                      Editar
+                      {t('Editar')}
                     </Button>
                     <Button size="sm" variant="ghost" icon={<KeyRound className="size-4" />} onClick={() => reenviar(m)}>
-                      Reenviar acceso
+                      {t('Reenviar acceso')}
                     </Button>
                     {conTarjetas && (
                       <Button size="sm" variant="ghost" icon={<CreditCard className="size-4" />} onClick={() => setTarjetaDe(m)}>
-                        Tarjeta
+                        {t('Tarjeta')}
                       </Button>
                     )}
                   </>
@@ -190,11 +190,11 @@ export default function Usuarios({ embebido = false }: { embebido?: boolean }) {
             <Card>
               <Empty
                 icon={<UsersRound className="size-5" />}
-                title="Todavía no has dado acceso a nadie"
-                text="Socios, administración, comerciales o empleados: cada uno con su propio usuario y solo con lo que necesita."
+                title={t('Todavía no has dado acceso a nadie')}
+                text={t('Socios, administración, comerciales o empleados: cada uno con su propio usuario y solo con lo que necesita.')}
                 action={
                   <Button variant="accent" icon={<UserPlus className="size-4" />} onClick={() => setEditando(nuevo())}>
-                    Dar acceso
+                    {t('Dar acceso')}
                   </Button>
                 }
               />
@@ -203,7 +203,7 @@ export default function Usuarios({ embebido = false }: { embebido?: boolean }) {
 
           {inactivos.length > 0 && (
             <div>
-              <h2 className="mb-2 text-sm font-medium text-muted">Sin acceso ahora mismo</h2>
+              <h2 className="mb-2 text-sm font-medium text-muted">{t('Sin acceso ahora mismo')}</h2>
               <Card className="divide-y divide-line">
                 {inactivos.map((m) => (
                   <Fila
@@ -211,14 +211,14 @@ export default function Usuarios({ embebido = false }: { embebido?: boolean }) {
                     nombre={m.nombre || m.email}
                     email={m.nombre ? m.email : null}
                     apagado
-                    etiqueta={<Badge>{NOMBRE_ROL[m.rol]} · desactivado</Badge>}
+                    etiqueta={<Badge>{NOMBRE_ROL[m.rol]} {t('· desactivado')}</Badge>}
                     acciones={
                       <>
                         <Button size="sm" variant="ghost" icon={<Pencil className="size-4" />} onClick={() => setEditando(aBorrador(m))}>
-                          Editar
+                          {t('Editar')}
                         </Button>
                         <Button size="sm" variant="ghost" icon={<Trash2 className="size-4" />} onClick={() => quitar(m)}>
-                          Quitar
+                          {t('Quitar')}
                         </Button>
                       </>
                     }
@@ -256,7 +256,7 @@ export default function Usuarios({ embebido = false }: { embebido?: boolean }) {
       {tarjetaDe && ownerId && (
         <TarjetasUsuario
           ownerId={ownerId}
-          nombreEmpresa={owner.nombre_comercial || owner.nombre || owner.email || 'Empresa'}
+          nombreEmpresa={owner.nombre_comercial || owner.nombre || owner.email || t('Empresa')}
           usuario={{ user_id: tarjetaDe.user_id, nombre: tarjetaDe.nombre || tarjetaDe.email }}
           onClose={() => setTarjetaDe(null)}
         />
@@ -265,32 +265,32 @@ export default function Usuarios({ embebido = false }: { embebido?: boolean }) {
       <Modal
         open={clave !== null}
         onClose={() => setClave(null)}
-        title="Acceso listo"
-        footer={<Button onClick={() => setClave(null)}>Hecho</Button>}
+        title={t('Acceso listo')}
+        footer={<Button onClick={() => setClave(null)}>{t('Hecho')}</Button>}
       >
         {clave && (
           <div className="space-y-4 text-[15px]">
             <p>
               {clave.enviado
-                ? `Le hemos enviado un correo a ${clave.email} con sus accesos.`
-                : `No se ha podido enviar el correo: pásale tú estos accesos a ${clave.email}.`}
+                ? t('Le hemos enviado un correo a {email} con sus accesos.', { email: clave.email })
+                : t('No se ha podido enviar el correo: pásale tú estos accesos a {email}.', { email: clave.email })}
             </p>
             <div className="rounded-xl bg-paper p-4">
-              <p className="text-sm text-muted">Usuario</p>
+              <p className="text-sm text-muted">{t('Usuario')}</p>
               <p className="font-medium">{clave.email}</p>
-              <p className="mt-3 text-sm text-muted">Contraseña provisional</p>
+              <p className="mt-3 text-sm text-muted">{t('Contraseña provisional')}</p>
               <div className="flex items-center gap-2">
                 <code className="rounded-md bg-lima px-2 py-0.5 font-mono text-base">{clave.password}</code>
                 <button
                   className="rounded-full p-2 hover:bg-ink/5"
-                  aria-label="Copiar contraseña"
-                  onClick={() => navigator.clipboard.writeText(clave.password).then(() => notify('Contraseña copiada'))}
+                  aria-label={t('Copiar contraseña')}
+                  onClick={() => navigator.clipboard.writeText(clave.password).then(() => notify(t('Contraseña copiada')))}
                 >
                   <Copy className="size-4" />
                 </button>
               </div>
             </div>
-            <p className="text-sm text-muted">Al entrar la cambiará en «Mi perfil». Esta contraseña no se vuelve a mostrar.</p>
+            <p className="text-sm text-muted">{t('Al entrar la cambiará en «Mi perfil». Esta contraseña no se vuelve a mostrar.')}</p>
           </div>
         )}
       </Modal>
@@ -313,13 +313,13 @@ function aBorrador(m: Miembro): Borrador {
 }
 
 function detalle(m: Miembro, trabajador?: string): string {
-  if (m.rol === 'empleado') return trabajador ? `Ficha de trabajador: ${trabajador}` : 'Sin ficha de trabajador vinculada (no verá nóminas)'
+  if (m.rol === 'empleado') return trabajador ? t('Ficha de trabajador: {trabajador}', { trabajador }) : t('Sin ficha de trabajador vinculada (no verá nóminas)')
   let base = ROLES.find((r) => r.id === m.rol)?.detalle ?? ''
   if (m.rol === 'admin') {
-    const si = MODULOS.filter((x) => m.permisos?.[x.id]).map((x) => (x.id === 'ventas' ? 'Facturas' : x.id === 'empresa' ? 'Datos de la empresa' : x.nombre))
-    base = si.length ? si.join(' · ') : 'Ningún módulo activado'
+    const si = MODULOS.filter((x) => m.permisos?.[x.id]).map((x) => (x.id === 'ventas' ? t('Facturas') : x.id === 'empresa' ? t('Datos de la empresa') : x.nombre))
+    base = si.length ? si.join(' · ') : t('Ningún módulo activado')
   }
-  return trabajador ? `${base} · También trabajador: ${trabajador}` : base
+  return trabajador ? t('{base} · También trabajador: {trabajador}', { base, trabajador }) : base
 }
 
 function Fila({
@@ -345,7 +345,7 @@ function Fila({
         <div className="flex flex-wrap items-center gap-2">
           <p className="truncate font-medium">{nombre}</p>
           {etiqueta}
-          {tu && <Badge tono="verde">Tú</Badge>}
+          {tu && <Badge tono="verde">{t('Tú')}</Badge>}
         </div>
         {email && <p className="truncate text-sm text-muted">{email}</p>}
         {detalle && <p className="mt-1 text-sm text-muted">{detalle}</p>}
@@ -376,7 +376,7 @@ function EditorAcceso({
 
   const guardar = async (e: FormEvent) => {
     e.preventDefault()
-    if (esNuevo && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(b.email.trim())) return notify('Pon un email válido', 'error')
+    if (esNuevo && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(b.email.trim())) return notify(t('Pon un email válido'), 'error')
     setGuardando(true)
     try {
       if (esNuevo) {
@@ -391,7 +391,7 @@ function EditorAcceso({
         })
         if (b.fichaje && b.trabajador_id)
           await supabase.from('miembros').update({ fichaje: true }).eq('cuenta_id', cuentaId).eq('email', b.email.trim().toLowerCase())
-        notify(r.nuevo ? 'Acceso creado' : 'Acceso dado. Ya tenía usuario en NomoTax: entra con su contraseña de siempre.')
+        notify(r.nuevo ? t('Acceso creado') : t('Acceso dado. Ya tenía usuario en NomoTax: entra con su contraseña de siempre.'))
         onGuardado(r.password ? { email: b.email.trim().toLowerCase(), password: r.password, enviado: r.bienvenida === 'enviada' } : undefined)
       } else {
         const { error } = await supabase
@@ -406,7 +406,7 @@ function EditorAcceso({
           })
           .eq('id', b.id!)
         if (error) throw new Error(await errorMessage(error))
-        notify('Cambios guardados')
+        notify(t('Cambios guardados'))
         onGuardado()
       }
     } catch (err) {
@@ -426,19 +426,19 @@ function EditorAcceso({
     <Modal
       open
       onClose={onClose}
-      title={esNuevo ? 'Dar acceso' : `Acceso de ${inicial.nombre || inicial.email}`}
+      title={esNuevo ? t('Dar acceso') : t('Acceso de {v1}', { v1: inicial.nombre || inicial.email })}
       footer={
         <>
           {onQuitar && (
             <Button variant="danger" className="mr-auto" icon={<Trash2 className="size-4" />} onClick={onQuitar}>
-              Quitar acceso
+              {t('Quitar acceso')}
             </Button>
           )}
           <Button variant="secondary" onClick={onClose}>
-            Cancelar
+            {t('Cancelar')}
           </Button>
           <Button type="submit" form="form-acceso" loading={guardando}>
-            {esNuevo ? 'Dar acceso' : 'Guardar'}
+            {esNuevo ? t('Dar acceso') : t('Guardar')}
           </Button>
         </>
       }
@@ -456,13 +456,13 @@ function EditorAcceso({
               autoFocus={esNuevo}
             />
           </Field>
-          <Field label="Nombre">
-            <Input value={b.nombre} onChange={(e) => setB({ ...b, nombre: e.target.value })} placeholder="Nombre y apellidos" />
+          <Field label={t('Nombre')}>
+            <Input value={b.nombre} onChange={(e) => setB({ ...b, nombre: e.target.value })} placeholder={t('Nombre y apellidos')} />
           </Field>
         </div>
 
         <div>
-          <p className="mb-2 text-[13px] font-medium text-ink/80">Rol</p>
+          <p className="mb-2 text-[13px] font-medium text-ink/80">{t('Rol')}</p>
           <div className="grid gap-2 sm:grid-cols-2">
             {ROLES.map((r) => (
               <button
@@ -483,7 +483,7 @@ function EditorAcceso({
 
         {b.rol === 'admin' && (
           <div>
-            <p className="mb-2 text-[13px] font-medium text-ink/80">Qué puede ver y hacer</p>
+            <p className="mb-2 text-[13px] font-medium text-ink/80">{t('Qué puede ver y hacer')}</p>
             <div className="divide-y divide-line rounded-xl border border-line">
               {MODULOS.map((m) => {
                 const forzado = (m.id === 'ventas' || m.id === 'gastos') && b.permisos.contabilidad
@@ -500,35 +500,35 @@ function EditorAcceso({
                       <span className="block text-[15px]">{m.nombre}</span>
                       <span className="block text-xs text-muted">
                         {m.detalle}
-                        {forzado && ' · Necesario para la contabilidad'}
+                        {forzado && t(' · Necesario para la contabilidad')}
                       </span>
                     </span>
                   </label>
                 )
               })}
             </div>
-            <p className="mt-2 text-xs text-muted">Todos los admins ven también la Vista de socio y pueden hablar con el asesor.</p>
+            <p className="mt-2 text-xs text-muted">{t('Todos los admins ven también la Vista de socio y pueden hablar con el asesor.')}</p>
           </div>
         )}
 
         <Field
-          label={b.rol === 'empleado' ? 'Su ficha de trabajador' : '¿También es trabajador de la empresa?'}
+          label={b.rol === 'empleado' ? t('Su ficha de trabajador') : t('¿También es trabajador de la empresa?')}
           hint={
             trabajadores.length
               ? b.rol === 'empleado'
-                ? 'Para que vea sus nóminas y sus documentos.'
-                : 'Si lo vinculas, además de su rol tendrá su «Mi espacio»: nóminas, documentos, ficha y tickets de gasto. Verá solo lo suyo.'
-              : 'No hay trabajadores dados de alta en Laboral: no verá nóminas ni documentos de trabajador.'
+                ? t('Para que vea sus nóminas y sus documentos.')
+                : t('Si lo vinculas, además de su rol tendrá su «Mi espacio»: nóminas, documentos, ficha y tickets de gasto. Verá solo lo suyo.')
+              : t('No hay trabajadores dados de alta en Laboral: no verá nóminas ni documentos de trabajador.')
           }
         >
           <SelectBuscable
             value={b.trabajador_id}
             onChange={(v) => setB({ ...b, trabajador_id: v })}
             opciones={[
-              { value: '', label: b.rol === 'empleado' ? 'Sin vincular' : 'No, solo con su rol' },
+              { value: '', label: b.rol === 'empleado' ? t('Sin vincular') : t('No, solo con su rol') },
               ...trabajadores.map((t) => ({ value: t.id, label: t.nombre })),
             ]}
-            buscarPlaceholder="Buscar trabajador…"
+            buscarPlaceholder={t('Buscar trabajador…')}
           />
         </Field>
 
@@ -536,27 +536,27 @@ function EditorAcceso({
           <label className="flex items-start gap-2 text-sm">
             <input type="checkbox" className="mt-0.5 size-4 accent-ink" checked={b.fichaje} onChange={(e) => setB({ ...b, fichaje: e.target.checked })} />
             <span>
-              Ficha la jornada en la app
-              <span className="block text-muted">Registro horario obligatorio (art. 34.9 ET): entrada, pausas y salida. Se guarda 4 años y no se puede editar.</span>
+              {t('Ficha la jornada en la app')}
+              <span className="block text-muted">{t('Registro horario obligatorio (art. 34.9 ET): entrada, pausas y salida. Se guarda 4 años y no se puede editar.')}</span>
             </span>
           </label>
         )}
 
         {b.rol === 'comercial' && (
           <p className="rounded-xl bg-paper p-3 text-sm text-muted">
-            Puede preparar facturas, pero se quedan en borrador: las emite el titular o alguien de administración.
+            {t('Puede preparar facturas, pero se quedan en borrador: las emite el titular o alguien de administración.')}
           </p>
         )}
 
         {esNuevo ? (
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" className="size-4 accent-ink" checked={b.bienvenida} onChange={(e) => setB({ ...b, bienvenida: e.target.checked })} />
-            Enviarle un correo con sus accesos
+            {t('Enviarle un correo con sus accesos')}
           </label>
         ) : (
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" className="size-4 accent-ink" checked={b.activo} onChange={(e) => setB({ ...b, activo: e.target.checked })} />
-            Acceso activo (desmárcalo para cortarle el acceso sin borrarlo)
+            {t('Acceso activo (desmárcalo para cortarle el acceso sin borrarlo)')}
           </label>
         )}
       </form>

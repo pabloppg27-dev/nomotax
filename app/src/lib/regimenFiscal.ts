@@ -1,3 +1,4 @@
+import { t } from './i18n.ts'
 /**
  * Régimen fiscal de cada cliente (profiles.fiscal, supabase/panel-asesor.sql).
  * Lo pone el asesor en Panel → Clientes. De momento es una ficha: los cálculos
@@ -44,14 +45,14 @@ export const TIPOS_IS: Record<TipoIs, string> = {
 }
 
 export const REGIMENES_IVA: { id: RegimenIva; nombre: string; corto: string; detalle: string }[] = [
-  { id: 'recargo', nombre: 'Recargo de equivalencia', corto: 'Recargo eq.', detalle: 'Comercio minorista: no presenta 303, el recargo lo cobra el proveedor' },
-  { id: 'rebu', nombre: 'REBU', corto: 'REBU', detalle: 'Bienes usados, objetos de arte y antigüedades: IVA sobre el margen' },
-  { id: 'simplificado', nombre: 'Régimen simplificado (módulos de IVA)', corto: 'IVA módulos', detalle: 'Cuota por módulos, normalmente junto a estimación objetiva' },
-  { id: 'caja', nombre: 'Criterio de caja', corto: 'Caja', detalle: 'El IVA se devenga al cobrar y se deduce al pagar' },
-  { id: 'reagp', nombre: 'Agricultura, ganadería y pesca (REAGP)', corto: 'REAGP', detalle: 'Compensación a tanto alzado en lugar de IVA' },
-  { id: 'reav', nombre: 'Agencias de viajes (REAV)', corto: 'REAV', detalle: 'IVA sobre el margen de la agencia' },
-  { id: 'prorrata', nombre: 'Prorrata', corto: 'Prorrata', detalle: 'Operaciones con y sin derecho a deducir' },
-  { id: 'exento', nombre: 'Actividad exenta de IVA', corto: 'Exento', detalle: 'Art. 20 LIVA (sanidad, formación, seguros, alquiler de vivienda…)' },
+  { id: 'recargo', nombre: 'Recargo de equivalencia', corto: t('Recargo eq.'), detalle: t('Comercio minorista: no presenta 303, el recargo lo cobra el proveedor') },
+  { id: 'rebu', nombre: 'REBU', corto: 'REBU', detalle: t('Bienes usados, objetos de arte y antigüedades: IVA sobre el margen') },
+  { id: 'simplificado', nombre: 'Régimen simplificado (módulos de IVA)', corto: t('IVA módulos'), detalle: t('Cuota por módulos, normalmente junto a estimación objetiva') },
+  { id: 'caja', nombre: 'Criterio de caja', corto: t('Caja'), detalle: t('El IVA se devenga al cobrar y se deduce al pagar') },
+  { id: 'reagp', nombre: 'Agricultura, ganadería y pesca (REAGP)', corto: t('REAGP'), detalle: t('Compensación a tanto alzado en lugar de IVA') },
+  { id: 'reav', nombre: 'Agencias de viajes (REAV)', corto: 'REAV', detalle: t('IVA sobre el margen de la agencia') },
+  { id: 'prorrata', nombre: 'Prorrata', corto: t('Prorrata'), detalle: t('Operaciones con y sin derecho a deducir') },
+  { id: 'exento', nombre: 'Actividad exenta de IVA', corto: t('Exento'), detalle: t('Art. 20 LIVA (sanidad, formación, seguros, alquiler de vivienda…)') },
 ]
 
 /** Forma que se deduce del NIF si el asesor aún no la ha puesto: A/B sociedad, E/J comunidad, DNI/NIE autónomo */

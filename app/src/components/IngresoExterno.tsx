@@ -9,6 +9,7 @@ import type { Invoice } from '../lib/types'
 import DocPreview from './DocPreview'
 import NumInput from './NumInput'
 import { Button, Field, Input, Modal, Select, confirmar, notify } from './ui'
+import { t } from '../lib/i18n'
 
 /** Revisión de una factura emitida que se ha subido desde otro programa */
 export default function IngresoExterno({
@@ -47,7 +48,7 @@ export default function IngresoExterno({
   const ocr = f.ocr
 
   const guardar = async () => {
-    if (!f.numero || !f.fecha) return notify('Faltan el número o la fecha', 'error')
+    if (!f.numero || !f.fecha) return notify(t('Faltan el número o la fecha'), 'error')
     setGuardando(true)
     const tipo = f.lineas?.[0]?.iva ?? (Number(f.base) ? round2((Number(f.cuota_iva) / Number(f.base)) * 100) : 0)
     const { error } = await supabase
@@ -64,12 +65,12 @@ export default function IngresoExterno({
         total: f.total,
         estado: f.estado,
         contabilizado: f.contabilizado,
-        lineas: [{ concepto: f.lineas?.[0]?.concepto || 'Según factura', cantidad: 1, precio: Number(f.base), iva: tipo }],
+        lineas: [{ concepto: f.lineas?.[0]?.concepto || t('Según factura'), cantidad: 1, precio: Number(f.base), iva: tipo }],
       })
       .eq('id', f.id)
     setGuardando(false)
     if (error) return notify(await errorMessage(error), 'error')
-    notify('Factura guardada')
+    notify(t('Factura guardada'))
     onChanged()
     onClose()
   }
@@ -88,16 +89,16 @@ export default function IngresoExterno({
 
   const borrar = async () => {
     const ok = await confirmar({
-      titulo: 'Eliminar factura subida',
-      texto: 'Se borrará la factura y el documento adjunto. No se puede deshacer.',
-      accion: 'Eliminar',
+      titulo: t('Eliminar factura subida'),
+      texto: t('Se borrará la factura y el documento adjunto. No se puede deshacer.'),
+      accion: t('Eliminar'),
       peligro: true,
     })
     if (!ok) return
     if (f.file_path) await supabase.storage.from(BUCKET).remove([f.file_path])
     const { error } = await supabase.from('invoices').delete().eq('id', f.id)
     if (error) return notify(await errorMessage(error), 'error')
-    notify('Factura eliminada')
+    notify(t('Factura eliminada'))
     onChanged()
     onClose()
   }
@@ -107,21 +108,21 @@ export default function IngresoExterno({
       open
       wide
       onClose={onClose}
-      title="Factura emitida (subida)"
+      title={t('Factura emitida (subida)')}
       footer={
         <>
           {rectificadaPor.length === 0 ? (
             <Button variant="ghost" className="mr-auto text-rojo" icon={<Trash2 className="size-4" />} onClick={borrar}>
-              Eliminar
+              {t('Eliminar')}
             </Button>
           ) : (
             <span className="mr-auto" />
           )}
           <Button variant="secondary" onClick={onClose}>
-            Cancelar
+            {t('Cancelar')}
           </Button>
           <Button icon={<Check className="size-4" />} loading={guardando} onClick={guardar}>
-            Guardar
+            {t('Guardar')}
           </Button>
         </>
       }
@@ -134,58 +135,58 @@ export default function IngresoExterno({
           <div className="flex gap-2 rounded-xl bg-lima/35 px-3 py-2.5 text-sm">
             <Sparkles className="mt-0.5 size-4 shrink-0" />
             <span>
-              Datos leídos automáticamente. Revísalos y guarda.
+              {t('Datos leídos automáticamente. Revísalos y guarda.')}
               {ocr?.notas && <span className="mt-1 block text-ink/75">{ocr.notas}</span>}
             </span>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Cliente" className="sm:col-span-2">
+            <Field label={t('Cliente')} className="sm:col-span-2">
               <Input value={f.cliente?.nombre ?? ''} onChange={(e) => setCliente('nombre', e.target.value)} />
             </Field>
-            <Field label="NIF del cliente">
+            <Field label={t('NIF del cliente')}>
               <Input value={f.cliente?.nif ?? ''} onChange={(e) => setCliente('nif', e.target.value)} />
             </Field>
-            <Field label="Nº de factura">
+            <Field label={t('Nº de factura')}>
               <Input value={f.numero ?? ''} onChange={(e) => set('numero', e.target.value)} />
             </Field>
-            <Field label="Fecha">
+            <Field label={t('Fecha')}>
               <Input type="date" value={f.fecha ?? ''} onChange={(e) => set('fecha', e.target.value)} />
             </Field>
-            <Field label="Vencimiento">
+            <Field label={t('Vencimiento')}>
               <Input type="date" value={f.vencimiento ?? ''} onChange={(e) => set('vencimiento', e.target.value || null)} />
             </Field>
           </div>
           <div className="grid grid-cols-2 gap-3 rounded-xl border border-line p-4">
-            <Field label="Base imponible">
+            <Field label={t('Base imponible')}>
               <NumInput className="text-right" value={Number(f.base)} onValue={(n) => set('base', n)} />
             </Field>
-            <Field label="Cuota de IVA">
+            <Field label={t('Cuota de IVA')}>
               <NumInput className="text-right" value={Number(f.cuota_iva)} onValue={(n) => set('cuota_iva', n)} />
             </Field>
-            <Field label="Retención IRPF">
+            <Field label={t('Retención IRPF')}>
               <NumInput className="text-right" value={Number(f.cuota_irpf)} onValue={(n) => set('cuota_irpf', n)} />
             </Field>
-            <Field label="Total">
+            <Field label={t('Total')}>
               <NumInput className="text-right font-semibold" value={Number(f.total)} onValue={(n) => set('total', n)} />
             </Field>
             {descuadre && (
-              <p className="col-span-2 text-sm text-ambar">Base + IVA − IRPF = {eur(calculado)}, no coincide con el total.</p>
+              <p className="col-span-2 text-sm text-ambar">{t('Base + IVA − IRPF =')} {eur(calculado)}{t(', no coincide con el total.')}</p>
             )}
           </div>
-          <Field label="Estado de cobro">
+          <Field label={t('Estado de cobro')}>
             <Select value={f.estado} onChange={(e) => set('estado', e.target.value as Invoice['estado'])}>
-              <option value="emitida">Pendiente de cobro</option>
-              <option value="cobrada">Cobrada</option>
+              <option value="emitida">{t('Pendiente de cobro')}</option>
+              <option value="cobrada">{t('Cobrada')}</option>
             </Select>
           </Field>
           {rectificadaPor.length > 0 && (
             <p className="rounded-xl bg-paper px-3 py-2.5 text-sm">
-              Esta factura está rectificada por{' '}
+              {t('Esta factura está rectificada por')}{' '}
               {rectificadaPor.map((r, i) => (
                 <span key={r.id}>
                   {i > 0 && ', '}
                   <Link to={`/facturas/${r.id}`} className="font-medium underline">
-                    {r.numero ?? 'un borrador'}
+                    {r.numero ?? t('un borrador')}
                   </Link>
                 </span>
               ))}
@@ -194,9 +195,9 @@ export default function IngresoExterno({
           )}
           {puedeRectificar && (
             <div className="rounded-xl border border-line p-4">
-              <p className="text-sm text-muted">¿Hay que corregirla o anularla? Haz una rectificativa, aunque ya esté cobrada.</p>
+              <p className="text-sm text-muted">{t('¿Hay que corregirla o anularla? Haz una rectificativa, aunque ya esté cobrada.')}</p>
               <Button variant="secondary" className="mt-3" icon={<FileMinus className="size-4" />} onClick={rectificar}>
-                Crear factura rectificativa
+                {t('Crear factura rectificativa')}
               </Button>
             </div>
           )}
@@ -208,7 +209,7 @@ export default function IngresoExterno({
                 checked={f.contabilizado}
                 onChange={(e) => set('contabilizado', e.target.checked)}
               />
-              Contabilizada por el asesor
+              {t('Contabilizada por el asesor')}
             </label>
           )}
         </div>

@@ -12,6 +12,7 @@ import SelectBuscable from '../../components/SelectBuscable'
 import UploadZone from '../../components/UploadZone'
 import { Badge, Button, Card, Empty, Field, Loading, Modal, Select, confirmar, notify } from '../../components/ui'
 import LaboralTabs from './LaboralTabs'
+import { t } from '../../lib/i18n'
 
 export default function Nominas() {
   const { ownerId, isAdvisor } = useAuth()
@@ -60,7 +61,7 @@ export default function Nominas() {
       .update({ estado: 'publicada', publicada_at: new Date().toISOString() })
       .in('id', ids)
     if (error) return notify(await errorMessage(error), 'error')
-    notify(ids.length === 1 ? 'Nómina publicada' : `${ids.length} nóminas publicadas`)
+    notify(ids.length === 1 ? t('Nómina publicada') : t('{length} nóminas publicadas', { length: ids.length }))
     cargar()
   }
 
@@ -71,7 +72,7 @@ export default function Nominas() {
       const o = await leerNomina(n.file_path)
       const { error } = await supabase.from('nominas').update(datosDeOcr(o, trabajadores)).eq('id', n.id)
       if (error) throw new Error(await errorMessage(error))
-      notify('Nómina leída. Revisa los importes y publícala.')
+      notify(t('Nómina leída. Revisa los importes y publícala.'))
       cargar()
     } catch (e) {
       notify((e as Error).message, 'error')
@@ -80,7 +81,7 @@ export default function Nominas() {
   }
 
   const borrar = async (n: Nomina) => {
-    const ok = await confirmar({ titulo: 'Eliminar nómina', texto: 'Se borrará la nómina y su PDF.', accion: 'Eliminar', peligro: true })
+    const ok = await confirmar({ titulo: t('Eliminar nómina'), texto: t('Se borrará la nómina y su PDF.'), accion: t('Eliminar'), peligro: true })
     if (!ok) return
     await supabase.storage.from(BUCKET).remove([n.file_path])
     const { error } = await supabase.from('nominas').delete().eq('id', n.id)
@@ -93,11 +94,11 @@ export default function Nominas() {
   return (
     <>
       <LaboralTabs
-        subtitle="Todas las nóminas, mes a mes."
+        subtitle={t('Todas las nóminas, mes a mes.')}
         actions={
           isAdvisor ? (
             <Button icon={<Upload className="size-4" />} onClick={() => setSubir(true)}>
-              Subir nóminas
+              {t('Subir nóminas')}
             </Button>
           ) : undefined
         }
@@ -106,7 +107,7 @@ export default function Nominas() {
       {isAdvisor && borradores.length > 0 && (
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-lima/35 px-4 py-3 text-sm">
           <span>
-            Tienes <strong>{borradores.length}</strong> nómina{borradores.length === 1 ? '' : 's'} sin publicar: el cliente todavía no las ve.
+            {t('Tienes')} <strong>{borradores.length}</strong> {t('nómina')}{borradores.length === 1 ? '' : 's'} {t('sin publicar: el cliente todavía no las ve.')}
           </span>
           <Button
             size="sm"
@@ -114,13 +115,13 @@ export default function Nominas() {
             disabled={borradores.some((b) => !b.trabajador_id)}
             onClick={() => publicar(borradores.map((b) => b.id))}
           >
-            Publicar todas
+            {t('Publicar todas')}
           </Button>
         </div>
       )}
 
       <div className="mb-4 flex items-center gap-2">
-        <Select className="!h-9 w-28 !text-sm" value={anio} onChange={(e) => setAnio(Number(e.target.value))} aria-label="Año">
+        <Select className="!h-9 w-28 !text-sm" value={anio} onChange={(e) => setAnio(Number(e.target.value))} aria-label={t('Año')}>
           {anios.map((a) => (
             <option key={a}>{a}</option>
           ))}
@@ -133,8 +134,8 @@ export default function Nominas() {
         <Card>
           <Empty
             icon={<FileText className="size-5" />}
-            title={`No hay nóminas de ${anio}`}
-            text={isAdvisor ? 'Sube las nóminas del mes y la IA las asignará a cada trabajador.' : 'Tu asesor las subirá aquí cada mes.'}
+            title={t('No hay nóminas de {anio}', { anio })}
+            text={isAdvisor ? t('Sube las nóminas del mes y la IA las asignará a cada trabajador.') : t('Tu asesor las subirá aquí cada mes.')}
           />
         </Card>
       ) : (
@@ -148,7 +149,7 @@ export default function Nominas() {
                     {MESES[mes - 1]} {anio}
                   </h2>
                   <p className="num text-sm text-muted">
-                    Bruto {eur(tot('bruto'))} · SS empresa {eur(tot('ss_empresa'))} · <strong className="text-ink">Coste {eur(tot('coste_total'))}</strong>
+                    {t('Bruto')} {eur(tot('bruto'))} {t('· SS empresa')} {eur(tot('ss_empresa'))} · <strong className="text-ink">{t('Coste')} {eur(tot('coste_total'))}</strong>
                   </p>
                 </div>
                 <ul className="divide-y divide-line">
@@ -156,12 +157,12 @@ export default function Nominas() {
                     <li key={n.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3">
                       <button onClick={() => abrirDocumento(n.file_path)} className="flex min-w-0 flex-1 items-center gap-2 text-left hover:underline">
                         <FileText className="size-4 shrink-0 text-muted" />
-                        <span className="truncate font-medium">{(n.trabajador_id && nombreDe[n.trabajador_id]) || n.nombre_leido || 'Sin asignar'}</span>
+                        <span className="truncate font-medium">{(n.trabajador_id && nombreDe[n.trabajador_id]) || n.nombre_leido || t('Sin asignar')}</span>
                         {n.tipo !== 'mensual' && <span className="text-sm text-muted">· {n.tipo}</span>}
                       </button>
-                      {isAdvisor && n.estado === 'borrador' && <Badge tono="ambar">Sin publicar</Badge>}
+                      {isAdvisor && n.estado === 'borrador' && <Badge tono="ambar">{t('Sin publicar')}</Badge>}
                       <span className="num text-sm text-muted">neto {eur(n.neto)}</span>
-                      <span className="num hidden text-sm text-muted sm:inline">SS empresa {eur(n.ss_empresa)}</span>
+                      <span className="num hidden text-sm text-muted sm:inline">{t('SS empresa')} {eur(n.ss_empresa)}</span>
                       <span className="num w-24 text-right font-medium">{eur(n.coste_total)}</span>
                       {isAdvisor && (
                         <span className="flex gap-1">
@@ -170,18 +171,18 @@ export default function Nominas() {
                               className="rounded-full p-1.5 text-muted hover:bg-ink/5 hover:text-ink disabled:opacity-50"
                               onClick={() => releer(n)}
                               disabled={releyendo === n.id}
-                              aria-label="Leer de nuevo"
-                              title="Leer de nuevo"
+                              aria-label={t('Leer de nuevo')}
+                              title={t('Leer de nuevo')}
                             >
                               {releyendo === n.id ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
                             </button>
                           )}
                           {n.estado === 'borrador' && n.trabajador_id && (
-                            <button className="rounded-full p-1.5 text-muted hover:bg-ink/5 hover:text-ink" onClick={() => publicar([n.id])} aria-label="Publicar">
+                            <button className="rounded-full p-1.5 text-muted hover:bg-ink/5 hover:text-ink" onClick={() => publicar([n.id])} aria-label={t('Publicar')}>
                               <Send className="size-4" />
                             </button>
                           )}
-                          <button className="rounded-full p-1.5 text-muted hover:bg-rojo/10 hover:text-rojo" onClick={() => borrar(n)} aria-label="Eliminar">
+                          <button className="rounded-full p-1.5 text-muted hover:bg-rojo/10 hover:text-rojo" onClick={() => borrar(n)} aria-label={t('Eliminar')}>
                             <Trash2 className="size-4" />
                           </button>
                         </span>
@@ -279,7 +280,7 @@ function SubirNominas({
       const key = nuevas[i].key
       const f = files[i]
       try {
-        if (f.type !== 'application/pdf' && !f.name.toLowerCase().endsWith('.pdf')) throw new Error('Tiene que ser un PDF')
+        if (f.type !== 'application/pdf' && !f.name.toLowerCase().endsWith('.pdf')) throw new Error(t('Tiene que ser un PDF'))
         const path = `${ownerId}/laboral/nominas/${anio}-${String(mes).padStart(2, '0')}/${nuevoId()}.pdf`
         const up = await supabase.storage.from(BUCKET).upload(path, f, { contentType: 'application/pdf' })
         if (up.error) throw new Error(await errorMessage(up.error))
@@ -294,7 +295,7 @@ function SubirNominas({
           n = upd.data as Nomina
           actualizar(key, { estado: 'listo', nomina: n })
         } catch (e) {
-          actualizar(key, { estado: 'error', error: `Subida, pero no se ha podido leer: ${(e as Error).message}`, nomina: n })
+          actualizar(key, { estado: 'error', error: t('Subida, pero no se ha podido leer: {message}', { message: (e as Error).message }), nomina: n })
         }
       } catch (e) {
         actualizar(key, { estado: 'error', error: (e as Error).message })
@@ -311,11 +312,11 @@ function SubirNominas({
       open={open}
       onClose={() => !ocupado && onClose()}
       wide
-      title="Subir nóminas"
+      title={t('Subir nóminas')}
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={ocupado}>
-            {filas.length ? 'Cerrar (quedan sin publicar)' : 'Cancelar'}
+            {filas.length ? t('Cerrar (quedan sin publicar)') : t('Cancelar')}
           </Button>
           <Button
             icon={<Send className="size-4" />}
@@ -325,13 +326,13 @@ function SubirNominas({
               onClose()
             }}
           >
-            Publicar {listas.length || ''} nómina{listas.length === 1 ? '' : 's'}
+            {t('Publicar')} {listas.length || ''} {t('nómina')}{listas.length === 1 ? '' : 's'}
           </Button>
         </>
       }
     >
       <div className="mb-4 grid max-w-sm grid-cols-2 gap-3">
-        <Field label="Mes">
+        <Field label={t('Mes')}>
           <Select value={mes} onChange={(e) => setMes(Number(e.target.value))} disabled={filas.length > 0}>
             {MESES.map((m, i) => (
               <option key={m} value={i + 1} className="capitalize">
@@ -340,7 +341,7 @@ function SubirNominas({
             ))}
           </Select>
         </Field>
-        <Field label="Año">
+        <Field label={t('Año')}>
           <Select value={anio} onChange={(e) => setAnio(Number(e.target.value))} disabled={filas.length > 0}>
             {[anioActual + 1, anioActual, anioActual - 1, anioActual - 2].map((a) => (
               <option key={a}>{a}</option>
@@ -349,7 +350,7 @@ function SubirNominas({
         </Field>
       </div>
 
-      <UploadZone compacto onFiles={procesar} disabled={ocupado} titulo="Arrastra aquí los PDF de las nóminas" texto="Un PDF por nómina. Leemos los importes y la asignamos al trabajador por su DNI." />
+      <UploadZone compacto onFiles={procesar} disabled={ocupado} titulo={t('Arrastra aquí los PDF de las nóminas')} texto={t('Un PDF por nómina. Leemos los importes y la asignamos al trabajador por su DNI.')} />
 
       {filas.length > 0 && (
         <div className="mt-4 space-y-3">
@@ -368,8 +369,8 @@ function SubirNominas({
                   )}
                   <span className="min-w-0 flex-1 truncate font-medium">{f.archivo}</span>
                   <span className="text-muted">
-                    {f.estado === 'subiendo' && 'Subiendo…'}
-                    {f.estado === 'leyendo' && 'Leyendo la nómina…'}
+                    {f.estado === 'subiendo' && t('Subiendo…')}
+                    {f.estado === 'leyendo' && t('Leyendo la nómina…')}
                   </span>
                 </div>
                 {f.error && <p className="mb-2 text-sm text-rojo">{f.error}</p>}
@@ -377,42 +378,42 @@ function SubirNominas({
                   <>
                     {(n.nombre_leido || n.dni_leido) && (
                       <p className="mb-2 text-sm text-muted">
-                        Leído: {n.nombre_leido} {n.dni_leido && `· ${n.dni_leido}`}
+                        {t('Leído:')} {n.nombre_leido} {n.dni_leido && `· ${n.dni_leido}`}
                       </p>
                     )}
                     {periodoDistinto && (
                       <p className="mb-2 flex items-center gap-1.5 text-sm text-ambar">
-                        <AlertTriangle className="size-4" /> La nómina es de {MESES[(n.ocr!.periodo_mes ?? 1) - 1]} {n.ocr!.periodo_anio}.
+                        <AlertTriangle className="size-4" /> {t('La nómina es de')} {MESES[(n.ocr!.periodo_mes ?? 1) - 1]} {n.ocr!.periodo_anio}.
                         <button
                           className="underline"
                           onClick={() => guardarNomina(f.key, n, { mes: n.ocr!.periodo_mes!, anio: n.ocr!.periodo_anio ?? n.anio })}
                         >
-                          Usar ese mes
+                          {t('Usar ese mes')}
                         </button>
                       </p>
                     )}
                     {n.ocr?.notas && <p className="mb-2 text-sm text-ink/70">{n.ocr.notas}</p>}
                     <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
-                      <Field label="Trabajador" className="sm:col-span-3 lg:col-span-2">
+                      <Field label={t('Trabajador')} className="sm:col-span-3 lg:col-span-2">
                         <SelectBuscable
                           value={n.trabajador_id ?? ''}
                           className={!n.trabajador_id ? '!border-ambar' : ''}
                           onChange={(v) => guardarNomina(f.key, n, { trabajador_id: v || null })}
                           opciones={trabajadores.map((t) => ({ value: t.id, label: t.nombre, detalle: t.dni ?? undefined }))}
-                          placeholder="Elige trabajador…"
-                          buscarPlaceholder="Buscar por nombre o DNI…"
+                          placeholder={t('Elige trabajador…')}
+                          buscarPlaceholder={t('Buscar por nombre o DNI…')}
                         />
                       </Field>
-                      <Field label="Bruto">
+                      <Field label={t('Bruto')}>
                         <NumInput className="text-right" value={Number(n.bruto)} onValue={(v) => guardarNomina(f.key, n, { bruto: v })} />
                       </Field>
-                      <Field label="Neto">
+                      <Field label={t('Neto')}>
                         <NumInput className="text-right" value={Number(n.neto)} onValue={(v) => guardarNomina(f.key, n, { neto: v })} />
                       </Field>
-                      <Field label="SS empresa">
+                      <Field label={t('SS empresa')}>
                         <NumInput className="text-right" value={Number(n.ss_empresa)} onValue={(v) => guardarNomina(f.key, n, { ss_empresa: v })} />
                       </Field>
-                      <Field label="Coste total">
+                      <Field label={t('Coste total')}>
                         <div className="num flex h-10 items-center justify-end rounded-lg bg-paper px-3 font-medium">{eur(n.coste_total)}</div>
                       </Field>
                     </div>

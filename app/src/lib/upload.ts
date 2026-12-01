@@ -2,6 +2,7 @@ import { BUCKET, errorMessage, invocar, supabase } from './supabase'
 import { nuevoId } from './id'
 import type { OcrResult } from './types'
 import { aEuros } from './divisas'
+import { t } from './i18n.ts'
 
 const MAX_LADO = 2000
 const ACEPTADOS = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif']
@@ -12,10 +13,10 @@ export const ACCEPT_ATTR = 'application/pdf,image/jpeg,image/png,image/webp,imag
 export async function prepararArchivo(file: File): Promise<File> {
   const tipo = file.type || (file.name.toLowerCase().endsWith('.pdf') ? 'application/pdf' : '')
   if (!ACEPTADOS.includes(tipo) && !/\.(heic|heif)$/i.test(file.name)) {
-    throw new Error(`«${file.name}» no es un PDF ni una imagen`)
+    throw new Error(t('«{name}» no es un PDF ni una imagen', { name: file.name }))
   }
   if (tipo === 'application/pdf') {
-    if (file.size > 15 * 1024 * 1024) throw new Error(`«${file.name}» supera los 15 MB`)
+    if (file.size > 15 * 1024 * 1024) throw new Error(t('«{name}» supera los 15 MB', { name: file.name }))
     return file
   }
   const esHeic = /heic|heif/i.test(tipo) || /\.(heic|heif)$/i.test(file.name)
@@ -25,7 +26,7 @@ export async function prepararArchivo(file: File): Promise<File> {
   try {
     bitmap = await createImageBitmap(file)
   } catch {
-    throw new Error(`No se ha podido abrir «${file.name}». Prueba a hacer la foto en JPG o sube el PDF.`)
+    throw new Error(t('No se ha podido abrir «{name}». Prueba a hacer la foto en JPG o sube el PDF.', { name: file.name }))
   }
   const escala = Math.min(1, MAX_LADO / Math.max(bitmap.width, bitmap.height))
   const canvas = document.createElement('canvas')
@@ -33,7 +34,7 @@ export async function prepararArchivo(file: File): Promise<File> {
   canvas.height = Math.round(bitmap.height * escala)
   canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
   const blob: Blob = await new Promise((res, rej) =>
-    canvas.toBlob((b) => (b ? res(b) : rej(new Error('No se ha podido procesar la imagen'))), 'image/jpeg', 0.85),
+    canvas.toBlob((b) => (b ? res(b) : rej(new Error(t('No se ha podido procesar la imagen')))), 'image/jpeg', 0.85),
   )
   const nombre = file.name.replace(/\.[^.]+$/, '') + '.jpg'
   return new File([blob], nombre, { type: 'image/jpeg' })
@@ -49,7 +50,7 @@ export async function subirDocumento(ownerId: string, carpeta: 'gastos' | 'factu
 
 export async function leerFactura(path: string, tipo: 'gasto' | 'emitida', ownerId: string): Promise<OcrResult> {
   const data = await invocar<{ datos?: OcrResult }>('ocr-factura', { path, tipo, owner_id: ownerId })
-  if (!data?.datos) throw new Error('No se han podido leer los datos')
+  if (!data?.datos) throw new Error(t('No se han podido leer los datos'))
   const ocr = data.datos as OcrResult
   // Siempre en euros: si viene en otra moneda, se convierte al cambio del BCE del día de la factura
   try {

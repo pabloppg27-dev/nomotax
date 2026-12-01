@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { eur, MESES_CORTOS, num } from '../lib/format'
 import { cx } from './ui'
+import { t } from '../lib/i18n'
 
 export type Mes = Record<string, number>
 
@@ -14,8 +15,8 @@ const C_INGRESOS = '#111110' // tinta NomoTax
 const C_GASTOS = '#b3e04d' // lima oscuro NomoTax
 
 const SERIES_DEFECTO: Serie[] = [
-  { key: 'ingresos', label: 'Ingresos', color: C_INGRESOS },
-  { key: 'gastos', label: 'Gastos', color: C_GASTOS },
+  { key: 'ingresos', label: t('Ingresos'), color: C_INGRESOS },
+  { key: 'gastos', label: t('Gastos'), color: C_GASTOS },
 ]
 
 function escala(max: number) {
@@ -35,7 +36,7 @@ export default function MonthlyChart({
   meses,
   anio,
   series = SERIES_DEFECTO,
-  total = { label: 'Resultado', modo: 'resta' },
+  total = { label: t('Resultado'), modo: 'resta' },
   apilado = false,
 }: {
   meses: Mes[]
@@ -66,7 +67,7 @@ export default function MonthlyChart({
           ))}
         </div>
         <button onClick={() => setTabla(!tabla)} className="text-sm text-muted underline-offset-2 hover:text-ink hover:underline">
-          {tabla ? 'Ver gráfico' : 'Ver tabla'}
+          {tabla ? t('Ver gráfico') : t('Ver tabla')}
         </button>
       </div>
 
@@ -75,7 +76,7 @@ export default function MonthlyChart({
           <table className="num w-full min-w-[420px] text-right text-sm">
             <thead className="text-xs uppercase tracking-wide text-muted">
               <tr className="border-b border-line">
-                <th className="py-2 text-left font-medium">Mes</th>
+                <th className="py-2 text-left font-medium">{t('Mes')}</th>
                 {series.map((x) => (
                   <th key={x.key} className="py-2 font-medium">
                     {x.label}

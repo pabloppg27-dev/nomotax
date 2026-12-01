@@ -1,3 +1,4 @@
+import { t } from './i18n.ts'
 /** Correo propio de cada empresa (Configuración → Correo): tipos y servidores más habituales. */
 
 export interface SmtpEmpresa {
@@ -33,7 +34,7 @@ export const PROVEEDORES_SMTP: ProveedorSmtp[] = [
     host: 'smtp.gmail.com',
     puerto: 465,
     seguridad: 'ssl',
-    ayuda: 'Google no deja usar tu contraseña normal: crea una «contraseña de aplicación» en tu cuenta de Google (Seguridad → Verificación en dos pasos) y pégala aquí.',
+    ayuda: t('Google no deja usar tu contraseña normal: crea una «contraseña de aplicación» en tu cuenta de Google (Seguridad → Verificación en dos pasos) y pégala aquí.'),
   },
   {
     id: 'microsoft',
@@ -41,12 +42,12 @@ export const PROVEEDORES_SMTP: ProveedorSmtp[] = [
     host: 'smtp.office365.com',
     puerto: 587,
     seguridad: 'starttls',
-    ayuda: 'Tu administrador de Microsoft 365 tiene que activar «SMTP autenticado» para este buzón.',
+    ayuda: t('Tu administrador de Microsoft 365 tiene que activar «SMTP autenticado» para este buzón.'),
   },
   { id: 'hostinger', nombre: 'Hostinger', host: 'smtp.hostinger.com', puerto: 465, seguridad: 'ssl' },
   { id: 'ionos', nombre: 'IONOS', host: 'smtp.ionos.es', puerto: 465, seguridad: 'ssl' },
   { id: 'zoho', nombre: 'Zoho Mail', host: 'smtp.zoho.eu', puerto: 465, seguridad: 'ssl' },
-  { id: 'otro', nombre: 'Otro (a mano)', host: '', puerto: 465, seguridad: 'ssl', ayuda: 'Los datos del servidor de correo saliente (SMTP) te los da tu proveedor de correo o de hosting.' },
+  { id: 'otro', nombre: t('Otro (a mano)'), host: '', puerto: 465, seguridad: 'ssl', ayuda: t('Los datos del servidor de correo saliente (SMTP) te los da tu proveedor de correo o de hosting.') },
 ]
 
 export const proveedorSmtp = (id: string | null | undefined): ProveedorSmtp =>

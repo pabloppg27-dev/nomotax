@@ -9,6 +9,7 @@ import { nuevoId } from './id'
 import { prepararArchivo } from './upload'
 import { diaSemana, sumarDias, type Ausencia, type TipoAusencia } from './ausencias'
 import type { FestivoLocal } from './festivos'
+import { t } from './i18n.ts'
 
 export type EventoAusencia = 'nueva' | 'resuelta' | 'anulada'
 
@@ -86,7 +87,7 @@ export async function pedirAusencia(n: NuevaAusencia, admin: boolean): Promise<A
       (a) => a.trabajador_id === n.trabajadorId && (a.estado === 'pendiente' || a.estado === 'aprobada') &&
         a.desde <= (n.hasta ?? '9999-12-31') && (a.hasta ?? '9999-12-31') >= n.desde,
     )
-    if (solapa) throw new Error('Ya hay otra ausencia en esas fechas')
+    if (solapa) throw new Error(t('Ya hay otra ausencia en esas fechas'))
     const a = demoAus({ ...n, trabajador_id: n.trabajadorId, motivo: n.motivo || null, archivo_path: n.archivo ? 'demo' : null, estado: admin || n.tipo === 'baja' ? 'aprobada' : 'pendiente' })
     DEMO = [a, ...demo()]
     return a
@@ -158,7 +159,7 @@ export async function ponerFestivoLocal(ownerId: string, fecha: string, nombre: 
     return
   }
   const { error } = await supabase.from('festivos_empresa').insert({ owner_id: ownerId, fecha, nombre: nombre.trim() })
-  if (error) throw new Error(/duplicate|unique/i.test(error.message) ? 'Ese día ya está como festivo' : await errorMessage(error))
+  if (error) throw new Error(/duplicate|unique/i.test(error.message) ? t('Ese día ya está como festivo') : await errorMessage(error))
 }
 
 export async function quitarFestivoLocal(id: string): Promise<void> {

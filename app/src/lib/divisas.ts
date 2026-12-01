@@ -1,4 +1,5 @@
 import type { OcrResult } from './types'
+import { t } from './i18n.ts'
 
 /**
  * Conversión a euros con el tipo de cambio oficial del Banco Central Europeo
@@ -28,11 +29,11 @@ export async function cambioBCE(moneda: string, fecha: string | null): Promise<{
   try {
     res = await fetch(`https://api.frankfurter.dev/v1/${dia}?base=EUR&symbols=${encodeURIComponent(m)}`)
   } catch {
-    throw new Error('No se ha podido consultar el cambio del BCE (sin conexión)')
+    throw new Error(t('No se ha podido consultar el cambio del BCE (sin conexión)'))
   }
   const json = res.ok ? ((await res.json()) as { date: string; rates: Record<string, number> }) : null
   const tasa = json?.rates?.[m]
-  if (!tasa) throw new Error(`El BCE no publica cambio para ${m}`)
+  if (!tasa) throw new Error(t('El BCE no publica cambio para {m}', { m }))
   const out = { tasa, fecha: json!.date }
   cache.set(clave, out)
   return out

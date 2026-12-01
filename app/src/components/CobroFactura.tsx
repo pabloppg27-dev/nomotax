@@ -18,6 +18,7 @@ import {
 } from '../lib/cuentasBancarias'
 import type { Profile } from '../lib/types'
 import { Button, Field, Select } from './ui'
+import { t } from '../lib/i18n'
 
 export interface EleccionCobro {
   moneda: string
@@ -60,7 +61,7 @@ export default function CobroFactura({
     otra &&
     (cargandoCambio ? (
       <p className="flex items-center gap-2 text-sm text-muted">
-        <Loader2 className="size-4 animate-spin" /> Consultando el cambio del BCE…
+        <Loader2 className="size-4 animate-spin" /> {t('Consultando el cambio del BCE…')}
       </p>
     ) : cambio ? (
       <div className="rounded-xl bg-paper px-4 py-3 text-sm">
@@ -70,20 +71,20 @@ export default function CobroFactura({
           <span className="num">{dinero(totalMoneda ?? 0, moneda)}</span>
         </p>
         <p className="mt-0.5 text-muted">
-          Cambio oficial del BCE del {fmtFecha(cambio.fecha)}: 1€ = {num(cambio.tasa, 4)} {moneda}. La contabilidad sigue en euros.
+          {t('Cambio oficial del BCE del')} {fmtFecha(cambio.fecha)}: 1€ = {num(cambio.tasa, 4)} {moneda}{t('. La contabilidad sigue en euros.')}
         </p>
       </div>
     ) : (
-      <p className="text-sm text-ambar">No se ha podido consultar el cambio del BCE. Vuelve a intentarlo en un momento.</p>
+      <p className="text-sm text-ambar">{t('No se ha podido consultar el cambio del BCE. Vuelve a intentarlo en un momento.')}</p>
     ))
 
   // Emitida: solo se enseña lo que lleva
   if (bloqueada) {
     return (
       <>
-        <h2 className="mb-3 font-semibold">Cobro</h2>
+        <h2 className="mb-3 font-semibold">{t('Cobro')}</h2>
         <p className="mb-3 text-sm text-muted">
-          Factura en <strong className="text-ink">{moneda}</strong>
+          {t('Factura en')} <strong className="text-ink">{moneda}</strong>
           {otra && ` · ${infoMoneda(moneda).nombre}`}
         </p>
         {lineaCambio}
@@ -96,7 +97,7 @@ export default function CobroFactura({
               </li>
             ))
           ) : (
-            <li className="text-muted">Sin cuenta para el cobro</li>
+            <li className="text-muted">{t('Sin cuenta para el cobro')}</li>
           )}
         </ul>
       </>
@@ -111,12 +112,12 @@ export default function CobroFactura({
   if (!cuentas.length && !otra) {
     return (
       <>
-        <h2 className="mb-3 font-semibold">Cobro</h2>
+        <h2 className="mb-3 font-semibold">{t('Cobro')}</h2>
         <div className="flex flex-col gap-3 rounded-xl bg-paper p-4 sm:flex-row sm:items-center">
           <Landmark className="size-5 shrink-0 text-muted" />
-          <p className="flex-1 text-sm text-muted">Añade tus cuentas bancarias para que salgan en la factura (en euros, dólares, libras…).</p>
+          <p className="flex-1 text-sm text-muted">{t('Añade tus cuentas bancarias para que salgan en la factura (en euros, dólares, libras…).')}</p>
           <Button size="sm" variant="secondary" onClick={() => abrir('bancos')}>
-            Añadir cuenta
+            {t('Añadir cuenta')}
           </Button>
         </div>
         <MonedaSelect valor={valor} onChange={onChange} opciones={opciones} />
@@ -126,18 +127,18 @@ export default function CobroFactura({
 
   return (
     <>
-      <h2 className="mb-3 font-semibold">Cobro</h2>
+      <h2 className="mb-3 font-semibold">{t('Cobro')}</h2>
       {sugerir && (
         <div className="mb-4 flex flex-col gap-2 rounded-xl bg-lima/30 px-4 py-3 text-sm sm:flex-row sm:items-center">
           <p className="flex-1">
-            Cliente de {paisCliente}: puedes facturarle en <strong>{local}</strong> y darle tu cuenta en {local}.
+            {t('Cliente de')} {paisCliente}{t(': puedes facturarle en')} <strong>{local}</strong> {t('y darle tu cuenta en')} {local}.
           </p>
           <Button
             size="sm"
             variant="primary"
             onClick={() => onChange({ ...valor, moneda: local, cuentaLocal: (deMoneda(local).find((c) => c.predeterminada) ?? deMoneda(local)[0])?.id ?? null })}
           >
-            Facturar en {local}
+            {t('Facturar en')} {local}
           </Button>
         </div>
       )}
@@ -145,7 +146,7 @@ export default function CobroFactura({
         <MonedaSelect valor={valor} onChange={onChange} opciones={opciones} />
 
         {otra && (
-          <Field label={`Cuenta en ${moneda}`}>
+          <Field label={t('Cuenta en {moneda}', { moneda })}>
             {deMoneda(moneda).length ? (
               <Select value={valor.cuentaLocal ?? ''} onChange={(e) => onChange({ ...valor, cuentaLocal: e.target.value || null })}>
                 {deMoneda(moneda).map((c) => (
@@ -153,17 +154,17 @@ export default function CobroFactura({
                     {resumenCuenta(c)}
                   </option>
                 ))}
-                <option value="">No ponerla</option>
+                <option value="">{t('No ponerla')}</option>
               </Select>
             ) : (
               <button type="button" onClick={() => abrir('bancos')} className="h-10 w-full rounded-lg border border-dashed border-line px-3 text-left text-sm text-muted hover:border-ink/30">
-                No tienes cuenta en {moneda} · Añadir
+                {t('No tienes cuenta en')} {moneda} {t('· Añadir')}
               </button>
             )}
           </Field>
         )}
 
-        <Field label="Cuenta en euros" className={otra ? 'sm:col-span-2' : undefined}>
+        <Field label={t('Cuenta en euros')} className={otra ? 'sm:col-span-2' : undefined}>
           {deMoneda('EUR').length ? (
             <Select value={valor.cuentaEur ?? ''} onChange={(e) => onChange({ ...valor, cuentaEur: e.target.value || null })}>
               {deMoneda('EUR').map((c) => (
@@ -171,17 +172,17 @@ export default function CobroFactura({
                   {resumenCuenta(c)}
                 </option>
               ))}
-              <option value="">No ponerla</option>
+              <option value="">{t('No ponerla')}</option>
             </Select>
           ) : (
             <button type="button" onClick={() => abrir('bancos')} className="h-10 w-full rounded-lg border border-dashed border-line px-3 text-left text-sm text-muted hover:border-ink/30">
-              No tienes cuenta en euros · Añadir
+              {t('No tienes cuenta en euros · Añadir')}
             </button>
           )}
         </Field>
       </div>
       {otra && <div className="mt-4">{lineaCambio}</div>}
-      {otra && <p className="mt-2 text-xs text-muted">Escribe los precios en euros: en el PDF salen en {moneda}, con el contravalor en euros al pie.</p>}
+      {otra && <p className="mt-2 text-xs text-muted">{t('Escribe los precios en euros: en el PDF salen en')} {moneda}{t(', con el contravalor en euros al pie.')}</p>}
     </>
   )
 }
@@ -190,7 +191,7 @@ function MonedaSelect({ valor, onChange, opciones }: { valor: EleccionCobro; onC
   const cuentasOrden = MONEDAS.map((m) => m.codigo)
   const lista = [...opciones].sort((a, b) => cuentasOrden.indexOf(a) - cuentasOrden.indexOf(b))
   return (
-    <Field label="Moneda de la factura">
+    <Field label={t('Moneda de la factura')}>
       <Select value={valor.moneda} onChange={(e) => onChange({ ...valor, moneda: e.target.value, cuentaLocal: null })}>
         {lista.map((m) => (
           <option key={m} value={m}>

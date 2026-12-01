@@ -15,6 +15,7 @@ import {
 import TarjetaVisual from './TarjetaVisual'
 import { ConfigurarTarjeta, NuevaTarjeta } from './FormTarjeta'
 import { Badge, Button, Empty, Loading, Modal, notify } from './ui'
+import { t as tr } from '../lib/i18n'
 
 /** Desde Usuarios: las tarjetas de una persona de la empresa, darle una nueva o cambiar sus límites */
 export default function TarjetasUsuario({
@@ -58,11 +59,11 @@ export default function TarjetasUsuario({
       <Modal
         open={!nueva && !configDe}
         onClose={onClose}
-        title={`Tarjetas de ${usuario.nombre}`}
+        title={tr('Tarjetas de {nombre}', { nombre: usuario.nombre })}
         footer={
           puedeEmitir ? (
             <Button icon={<Plus className="size-4" />} onClick={() => setNueva(true)}>
-              Dar tarjeta
+              {tr('Dar tarjeta')}
             </Button>
           ) : undefined
         }
@@ -71,13 +72,13 @@ export default function TarjetasUsuario({
           <Loading />
         ) : !puedeEmitir ? (
           <div className="text-[15px]">
-            <p>Para dar tarjetas, primero hay que activar las tarjetas de la empresa.</p>
+            <p>{tr('Para dar tarjetas, primero hay que activar las tarjetas de la empresa.')}</p>
             <Link to="/tarjetas" onClick={onClose} className="mt-2 inline-block font-medium underline">
-              Ir a Tarjetas
+              {tr('Ir a Tarjetas')}
             </Link>
           </div>
         ) : tarjetas.length === 0 ? (
-          <Empty icon={<CreditCard className="size-5" />} title="Todavía no tiene tarjeta" text="Dale una con su nombre y sus límites. La verá en su menú, en «Mi tarjeta»." />
+          <Empty icon={<CreditCard className="size-5" />} title={tr('Todavía no tiene tarjeta')} text={tr('Dale una con su nombre y sus límites. La verá en su menú, en «Mi tarjeta».')} />
         ) : (
           <ul className="space-y-5">
             {tarjetas.map((t) => (
@@ -88,16 +89,16 @@ export default function TarjetasUsuario({
                     <span className="font-medium">{t.alias}</span>
                     {t.estado === 'congelada' && (
                       <span className="ml-2">
-                        <Badge tono="ambar">Congelada</Badge>
+                        <Badge tono="ambar">{tr('Congelada')}</Badge>
                       </span>
                     )}
                     <div className="text-xs text-muted">
-                      {t.limite_mensual === null ? 'Sin límite al mes' : `${eur(t.limite_mensual)}/mes`}
-                      {t.limite_compra != null && ` · máx. ${eur(t.limite_compra)} por compra`}
+                      {t.limite_mensual === null ? tr('Sin límite al mes') : `${eur(t.limite_mensual)}/mes`}
+                      {t.limite_compra != null && tr(' · máx. {v1} por compra', { v1: eur(t.limite_compra) })}
                     </div>
                   </div>
                   <Button size="sm" variant="secondary" icon={<SlidersHorizontal className="size-3.5" />} onClick={() => setConfigDe(t)}>
-                    Configurar
+                    {tr('Configurar')}
                   </Button>
                 </div>
               </li>
@@ -114,7 +115,7 @@ export default function TarjetasUsuario({
           onClose={() => setNueva(false)}
           onCrear={async (d) => {
             await crearTarjeta(ownerId, { ...d, titular: nombreEmpresa })
-            notify(`Tarjeta creada para ${usuario.nombre}`)
+            notify(tr('Tarjeta creada para {nombre}', { nombre: usuario.nombre }))
             setNueva(false)
             await cargar()
           }}
@@ -128,7 +129,7 @@ export default function TarjetasUsuario({
           onClose={() => setConfigDe(null)}
           onGuardar={async (c) => {
             await configurarTarjeta(ownerId, configDe.id, c, nombreEmpresa)
-            notify('Tarjeta actualizada')
+            notify(tr('Tarjeta actualizada'))
             setConfigDe(null)
             await cargar()
           }}

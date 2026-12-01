@@ -1,5 +1,6 @@
 /** Selector de color: cuadro de color + código #RRGGBB. Vacío = el color por defecto. */
 import { Field, Input } from './ui'
+import { t } from '../lib/i18n'
 
 export const normalizarHex = (v: string): string => {
   const t = v.trim()
@@ -25,11 +26,11 @@ export default function SelectorColor({
   const ok = hexValido(normal)
   const muestra = ok && normal ? normal : porDefecto
   return (
-    <Field label={label} hint={ok ? hint : 'Usa el formato #RRGGBB, por ejemplo #1D4FD7.'}>
+    <Field label={label} hint={ok ? hint : t('Usa el formato #RRGGBB, por ejemplo #1D4FD7.')}>
       <div className="flex items-center gap-2">
         <input
           type="color"
-          aria-label={`Elegir ${label.toLowerCase()}`}
+          aria-label={t('Elegir {v1}', { v1: label.toLowerCase() })}
           value={muestra.toLowerCase()}
           onChange={(e) => onChange(e.target.value.toUpperCase())}
           className="size-10 shrink-0 cursor-pointer rounded-lg border border-line bg-white p-1"
@@ -37,7 +38,7 @@ export default function SelectorColor({
         <Input value={valor} onChange={(e) => onChange(e.target.value)} placeholder={porDefecto.toUpperCase()} maxLength={7} className="min-w-0 font-mono uppercase" />
         {normal && (
           <button type="button" onClick={() => onChange('')} className="shrink-0 text-sm font-medium underline">
-            Quitar
+            {t('Quitar')}
           </button>
         )}
       </div>
