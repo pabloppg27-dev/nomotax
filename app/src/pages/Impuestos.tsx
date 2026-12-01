@@ -20,6 +20,7 @@ import {
   type TipoArchivo,
 } from '../lib/impuestos'
 import NumInput from '../components/NumInput'
+import ZonaArchivo from '../components/ElegirArchivo'
 import { Badge, Button, Card, Empty, Field, Input, Loading, Modal, PageHeader, Select, Textarea, confirmar, cx, notify } from '../components/ui'
 import { t } from '../lib/i18n'
 
@@ -290,15 +291,11 @@ function CasillaAviso({ marcada, onCambio }: { marcada: boolean; onCambio: (v: b
   )
 }
 
-/** Selector de archivo sencillo (PDF o foto) */
+/** Selector de archivo (PDF o foto): pulsando o arrastrándolo */
 function ElegirArchivo({ archivo, actual, onArchivo }: { archivo: File | null; actual?: string | null; onArchivo: (f: File | null) => void }) {
   return (
     <Field label={t('Documento (PDF o foto)')}>
-      <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-line px-4 py-3 text-sm hover:border-ink/40">
-        <FileText className="size-5 shrink-0 text-muted" />
-        <span className="min-w-0 flex-1 truncate">{archivo ? archivo.name : actual ? t('Ya hay un documento. Pulsa para cambiarlo.') : t('Pulsa para elegir el archivo')}</span>
-        <input type="file" accept="application/pdf,image/*" className="hidden" onChange={(e) => onArchivo(e.target.files?.[0] ?? null)} />
-      </label>
+      <ZonaArchivo archivo={archivo} onArchivo={onArchivo} texto={actual ? t('Ya hay un documento. Pulsa o arrastra otro para cambiarlo.') : t('Pulsa o arrastra aquí el archivo')} />
     </Field>
   )
 }

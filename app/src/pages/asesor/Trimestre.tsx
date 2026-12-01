@@ -21,6 +21,7 @@ import {
 } from '../../lib/trimestre'
 import type { Profile } from '../../lib/types'
 import NumInput from '../../components/NumInput'
+import ZonaArchivo from '../../components/ElegirArchivo'
 import { Badge, Button, Card, Field, Input, Loading, Modal, PageHeader, Select, Textarea, cx, notify } from '../../components/ui'
 
 type Perfil = Pick<Profile, 'id' | 'nombre' | 'nombre_comercial' | 'email' | 'nif' | 'fiscal' | 'es_demo'>
@@ -460,11 +461,7 @@ function Presentar({ fila, m, onClose, onHecho }: { fila: Fila; m: ModeloCalc; o
           <Input type="date" value={dia} onChange={(e) => setDia(e.target.value)} />
         </Field>
         <Field label="Justificante (PDF)">
-          <label className="flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-dashed border-line px-3 text-sm hover:border-ink/40">
-            <FileText className="size-4 shrink-0 text-muted" />
-            <span className="min-w-0 flex-1 truncate">{archivo ? archivo.name : 'Elegir archivo'}</span>
-            <input type="file" accept="application/pdf,image/*" className="hidden" onChange={(e) => setArchivo(e.target.files?.[0] ?? null)} />
-          </label>
+          <ZonaArchivo compacto archivo={archivo} onArchivo={setArchivo} texto="Elegir o arrastrar archivo" />
         </Field>
         <Field label="Notas (opcional)" className="sm:col-span-2">
           <Textarea value={notas} onChange={(e) => setNotas(e.target.value)} placeholder="Ej.: domiciliado el 20 de enero" />
