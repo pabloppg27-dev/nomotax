@@ -37,7 +37,7 @@ import { useConfig } from './Configuracion'
 import type { Permiso, Profile, RolEnCuenta } from '../lib/types'
 import { cx, notify } from './ui'
 import { PlanLateral } from './Planes'
-import { TARJETAS_ACTIVAS } from '../lib/config'
+import { useTarjetasDisponibles } from '../lib/tarjetasAcceso'
 import { misTarjetas } from '../lib/tarjetas'
 import { useTotalBandeja } from '../lib/bandeja'
 import { t } from '../lib/i18n'
@@ -72,7 +72,7 @@ const ESPACIO = (): ItemNav[] => [
 ]
 
 /** Menú según lo que eres en la empresa que estás viendo */
-function menu(rol: RolEnCuenta | null, puede: (p: Permiso) => boolean): ItemNav[] {
+function menu(rol: RolEnCuenta | null, puede: (p: Permiso) => boolean, tarjetas: boolean): ItemNav[] {
   if (rol === 'socio') return [{ to: '/socio', label: t('Vista de socio'), icon: PieChart, corto: t('Socio') }]
   if (rol === 'empleado') return ESPACIO()
   const items: (ItemNav & { si: boolean })[] = [
@@ -83,7 +83,7 @@ function menu(rol: RolEnCuenta | null, puede: (p: Permiso) => boolean): ItemNav[
     { to: '/clientes', label: t('Clientes'), icon: Users, si: puede('ventas') },
     { to: '/contabilidad', label: t('Contabilidad'), icon: BookOpen, si: puede('contabilidad') },
     { to: '/impuestos', label: t('Impuestos'), icon: Landmark, si: puede('impuestos') },
-    { to: '/tarjetas', label: t('Tarjetas'), icon: CreditCard, si: TARJETAS_ACTIVAS && puede('tarjetas') },
+    { to: '/tarjetas', label: t('Tarjetas'), icon: CreditCard, si: tarjetas && puede('tarjetas') },
     { to: puede('laboral') ? '/laboral' : '/laboral/nominas', label: t('Laboral'), icon: IdCard, si: puede('laboral') || puede('nominas') },
   ]
   return items.filter((i) => i.si)
@@ -270,17 +270,19 @@ export default function Layout() {
   }
   // «Mi tarjeta»: solo si la empresa le ha dado alguna tarjeta a esta persona
   const { ownerId } = useAuth()
+  // Tarjetas sin aprobar: en las empresas de clientes no sale nada (ver useTarjetasDisponibles)
+  const tarjetas = useTarjetasDisponibles()
   const [conTarjeta, setConTarjeta] = useState(false)
   useEffect(() => {
-    if (!TARJETAS_ACTIVAS || !ownerId || !me) return setConTarjeta(false)
+    if (!tarjetas || !ownerId || !me) return setConTarjeta(false)
     misTarjetas(ownerId, me.id)
       .then((r) => setConTarjeta(r.tarjetas.length > 0))
       .catch(() => setConTarjeta(false))
-  }, [ownerId, me, location.pathname])
+  }, [tarjetas, ownerId, me, location.pathname])
   const FICHAR: ItemNav[] = (miembro?.fichaje && miembro?.trabajador_id) || enDemo() ? [{ to: '/fichar', label: t('Registro de jornada'), icon: Clock, corto: t('Fichar') }] : []
   const NAV: ItemNav[] = modoAsesor
     ? MENU_ASESOR().map((i) => (i.to === '/asesor' ? { ...i, n: pendientes } : i))
-    : [...(rol === 'empleado' ? FICHAR : []), ...menu(rol, puede), ...(conTarjeta ? [{ to: '/mi-tarjeta', label: t('Mi tarjeta'), icon: CreditCard }] : [])]
+    : [...(rol === 'empleado' ? FICHAR : []), ...menu(rol, puede, tarjetas), ...(conTarjeta ? [{ to: '/mi-tarjeta', label: t('Mi tarjeta'), icon: CreditCard }] : [])]
   // Quien además es trabajador (admin, socio o comercial con ficha) tiene su bloque «Mi espacio» aparte
   const ESP = !modoAsesor && rol !== 'empleado' && miembro?.trabajador_id ? [...FICHAR, ...ESPACIO()] : []
   /** En el móvil: 4 fijas abajo y el resto en «Más» */

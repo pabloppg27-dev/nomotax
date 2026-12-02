@@ -13,7 +13,7 @@ export const TARJETAS_ACTIVAS = import.meta.env.DEV || import.meta.env.VITE_TARJ
 
 /**
  * Mientras las claves de Stripe sean de PRUEBA, en la web publicada el apartado completo solo lo ve el asesor;
- * los clientes ven «Próximamente». Con VITE_TARJETAS_CLIENTES=1 (Stripe aprobado y claves reales) lo usan todos.
+ * los clientes no ven nada de tarjetas. Con VITE_TARJETAS_CLIENTES=1 (Stripe aprobado y claves reales) lo usan todos.
  */
 export const TARJETAS_PARA_CLIENTES = import.meta.env.DEV || import.meta.env.VITE_TARJETAS_CLIENTES === '1'
 

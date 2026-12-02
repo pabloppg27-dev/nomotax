@@ -29,7 +29,6 @@ import MiAsesor from './pages/MiAsesor'
 import Contabilidad from './pages/Contabilidad'
 import Impuestos from './pages/Impuestos'
 import Tarjetas from './pages/Tarjetas'
-import TarjetasProximamente from './pages/TarjetasProximamente'
 import MiTarjeta from './pages/MiTarjeta'
 import VistaSocio from './pages/VistaSocio'
 import MiEspacio from './pages/MiEspacio'
@@ -44,7 +43,8 @@ import { SubidasProvider } from './lib/subidas'
 import PanelSubidas from './components/PanelSubidas'
 import { GuiaProvider } from './components/GuiaEmpleado'
 import type { Permiso } from './lib/types'
-import { TARJETAS_ACTIVAS, TARJETAS_PARA_CLIENTES } from './lib/config'
+import { TARJETAS_ACTIVAS } from './lib/config'
+import { useTarjetasDisponibles } from './lib/tarjetasAcceso'
 
 function Protegido({ children }: { children: ReactNode }) {
   const { session, loading, me, sinAcceso } = useAuth()
@@ -99,11 +99,12 @@ function SinAcceso() {
   )
 }
 
-/** Tarjetas: con claves de prueba en la web publicada, el asesor lo ve entero en su cuenta y las empresas de clientes ven «Próximamente» */
+/**
+ * Tarjetas: aún sin aprobar, las empresas de clientes no lo ven en absoluto (ni «Próximamente»);
+ * quien entra a mano en /tarjetas o /mi-tarjeta vuelve al inicio. Se abre con VITE_TARJETAS_CLIENTES=1.
+ */
 function SoloTarjetas({ children }: { children: ReactNode }) {
-  const { isAdvisor, viewingOther } = useAuth()
-  // Solo el asesor en su propia cuenta; en la empresa de un cliente (aunque entre el asesor) sale «Próximamente»
-  return TARJETAS_PARA_CLIENTES || (isAdvisor && !viewingOther) ? <>{children}</> : <TarjetasProximamente />
+  return useTarjetasDisponibles() ? <>{children}</> : <Navigate to="/" replace />
 }
 
 function SoloAsesor({ children }: { children: ReactNode }) {
@@ -200,7 +201,7 @@ export default function App() {
             <Route path="contabilidad" element={<Requiere permiso="contabilidad"><Contabilidad /></Requiere>} />
             <Route path="impuestos" element={<Requiere permiso="impuestos"><Impuestos /></Requiere>} />
             {TARJETAS_ACTIVAS && <Route path="tarjetas" element={<Requiere permiso="tarjetas"><SoloTarjetas><Tarjetas /></SoloTarjetas></Requiere>} />}
-            {TARJETAS_ACTIVAS && <Route path="mi-tarjeta" element={<MiTarjeta />} />}
+            {TARJETAS_ACTIVAS && <Route path="mi-tarjeta" element={<SoloTarjetas><MiTarjeta /></SoloTarjetas>} />}
             <Route path="laboral" element={<Requiere permiso="laboral"><Trabajadores /></Requiere>} />
             <Route path="laboral/alta" element={<Requiere permiso="laboral"><NuevaAlta /></Requiere>} />
             <Route path="laboral/alta/:id" element={<Requiere permiso="laboral"><NuevaAlta /></Requiere>} />

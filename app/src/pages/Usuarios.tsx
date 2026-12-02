@@ -8,6 +8,7 @@ import { Badge, Button, Card, Empty, Field, Input, Loading, Modal, PageHeader, c
 import TarjetasUsuario from '../components/TarjetasUsuario'
 import SelectBuscable from '../components/SelectBuscable'
 import { useTarjetasDisponibles } from '../lib/tarjetasAcceso'
+import { TARJETAS_PARA_CLIENTES } from '../lib/config'
 import { t } from '../lib/i18n'
 
 type Trabajador = { id: string; nombre: string; estado: string }
@@ -316,7 +317,7 @@ function detalle(m: Miembro, trabajador?: string): string {
   if (m.rol === 'empleado') return trabajador ? t('Ficha de trabajador: {trabajador}', { trabajador }) : t('Sin ficha de trabajador vinculada (no verá nóminas)')
   let base = ROLES.find((r) => r.id === m.rol)?.detalle ?? ''
   if (m.rol === 'admin') {
-    const si = MODULOS.filter((x) => m.permisos?.[x.id]).map((x) => (x.id === 'ventas' ? t('Facturas') : x.id === 'empresa' ? t('Datos de la empresa') : x.nombre))
+    const si = MODULOS.filter((x) => x.id !== 'tarjetas' || TARJETAS_PARA_CLIENTES).filter((x) => m.permisos?.[x.id]).map((x) => (x.id === 'ventas' ? t('Facturas') : x.id === 'empresa' ? t('Datos de la empresa') : x.nombre))
     base = si.length ? si.join(' · ') : t('Ningún módulo activado')
   }
   return trabajador ? t('{base} · También trabajador: {trabajador}', { base, trabajador }) : base
@@ -370,6 +371,9 @@ function EditorAcceso({
   onGuardado: (r?: { email: string; password: string; enviado: boolean }) => void
   onQuitar?: () => void
 }) {
+  // Sin tarjetas aprobadas, el interruptor «Tarjetas» de los permisos tampoco se enseña
+  const tarjetas = useTarjetasDisponibles()
+  const modulos = MODULOS.filter((x) => x.id !== 'tarjetas' || tarjetas)
   const [b, setB] = useState<Borrador>(inicial)
   const [guardando, setGuardando] = useState(false)
   const esNuevo = !b.id
@@ -485,7 +489,7 @@ function EditorAcceso({
           <div>
             <p className="mb-2 text-[13px] font-medium text-ink/80">{t('Qué puede ver y hacer')}</p>
             <div className="divide-y divide-line rounded-xl border border-line">
-              {MODULOS.map((m) => {
+              {modulos.map((m) => {
                 const forzado = (m.id === 'ventas' || m.id === 'gastos') && b.permisos.contabilidad
                 return (
                   <label key={m.id} className={cx('flex cursor-pointer items-start gap-3 px-3 py-2.5', forzado && 'cursor-default')}>
