@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { AlertTriangle, ArrowLeft, Eye, FileText, Paperclip, Pencil, Trash2, Upload } from 'lucide-react'
 import { useAuth } from '../../lib/auth'
 import { BUCKET, abrirDocumento, errorMessage, supabase } from '../../lib/supabase'
@@ -8,6 +8,7 @@ import { nuevoId } from '../../lib/id'
 import { prepararArchivo } from '../../lib/upload'
 import { ESTADOS_TRABAJADOR, MESES, TIPOS_DOC, comprobarSalario, nombreContrato, nombreDoc, textoPrueba, textoVacaciones } from '../../lib/laboral'
 import { SolicitudesIrpfGestor } from '../../components/SolicitudIrpf'
+import { LlamamientosFijoDiscontinuo } from '../../components/Llamamientos'
 import type {
   CategoriaConvenio,
   CentroTrabajo,
@@ -28,6 +29,7 @@ const rolDemo = (puesto: string | null | undefined): 'empleado' | 'comercial' =>
 
 export default function FichaTrabajador() {
   const { id } = useParams()
+  const [params] = useSearchParams()
   const navigate = useNavigate()
   const { ownerId, isAdvisor, me, owner, verComoTrabajador } = useAuth()
   const [t, setT] = useState<Trabajador | null>(null)
@@ -239,6 +241,16 @@ export default function FichaTrabajador() {
           <Datos filas={filasContrato(t, centro?.nombre, categoria)} />
         </Card>
 
+        {/* Fijo discontinuo: la empresa pide el alta para los días que trabaja */}
+        {t.tipo_contrato === 'fijo_discontinuo' && (
+          <LlamamientosFijoDiscontinuo
+            trabajador={t}
+            provincia={centro?.provincia || owner?.provincia}
+            isAdvisor={isAdvisor}
+            abrirAlEntrar={params.get('alta') === '1'}
+          />
+        )}
+
         {/* Las peticiones de más retención las gestiona el asesor, no la empresa */}
         {isAdvisor && <SolicitudesIrpfGestor trabajador={t} onAplicada={cargar} />}
 
@@ -311,10 +323,10 @@ export function filasContrato(t: Trabajador, centro?: string | null, categoria?:
               [tx('Motivo'), t.motivo_temporal],
               [tx('Sustituye a'), t.sustituye_a],
               [tx('Centro'), centro ?? null],
-              [tx('Jornada'), t.jornada === 'completa' ? tx('Completa') : tx('Parcial · {v1} h/semana', { v1: Number(t.horas_semana) })],
+              [tx('Jornada'), t.jornada === 'completa' ? tx('Completa') : t.horas_semana ? tx('Parcial · {v1} h/semana', { v1: Number(t.horas_semana) }) : tx('Parcial')],
               [tx('Horario'), t.horario],
               [tx('Teletrabajo'), t.teletrabajo ? tx('Sí') : tx('No')],
-              [tx('Salario'), tx('{v1} brutos × {pagas} pagas = {v3}/año', { v1: eur(t.salario_bruto_mensual), pagas: t.pagas, v3: eur(Math.round(Number(t.salario_bruto_mensual) * t.pagas)) })],
+              [tx('Salario'), !Number(t.salario_bruto_mensual) ? tx('Según convenio') : tx('{v1} brutos × {pagas} pagas = {v3}/año', { v1: eur(t.salario_bruto_mensual), pagas: t.pagas, v3: eur(Math.round(Number(t.salario_bruto_mensual) * t.pagas)) })],
               [tx('Retención IRPF'), t.irpf_pct != null ? `${num(Number(t.irpf_pct))}%` : null],
               [tx('Convenio'), t.convenio],
               [tx('Clasificación'), t.clasificacion],

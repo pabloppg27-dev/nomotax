@@ -131,7 +131,18 @@ export default function Trabajadores() {
                       </td>
                       <td className="order-3 text-sm text-muted md:order-none md:px-4 md:py-3 md:text-[15px] md:text-ink">
                         {nombreContrato(w.tipo_contrato)}
-                        {w.jornada === 'parcial' && <span className="text-muted"> · {Number(w.horas_semana)} h</span>}
+                        {w.jornada === 'parcial' && w.horas_semana ? <span className="text-muted"> · {Number(w.horas_semana)} h</span> : null}
+                        {w.tipo_contrato === 'fijo_discontinuo' && w.estado !== 'baja' && (
+                          <button
+                            className="ml-2 inline-flex h-7 items-center rounded-full bg-lima px-2.5 text-xs font-medium text-ink hover:bg-lima-dark"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              navigate(`/laboral/trabajadores/${w.id}?alta=1`)
+                            }}
+                          >
+                            {t('Solicitar alta')}
+                          </button>
+                        )}
                       </td>
                       <td className="hidden md:table-cell md:px-4 md:py-3">{fecha(w.fecha_inicio)}</td>
                       <td className="order-2 justify-self-end md:order-none md:px-4 md:py-3">

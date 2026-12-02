@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowRight, Bell, CheckCircle2, FileWarning, Inbox, PhoneCall, Receipt, TrendingUp, UserPlus, Percent, Stethoscope } from 'lucide-react'
+import { ArrowRight, Bell, CalendarClock, CheckCircle2, FileWarning, Inbox, PhoneCall, Receipt, TrendingUp, UserPlus, Percent, Stethoscope } from 'lucide-react'
 import { useAuth } from '../../lib/auth'
 import { errorMessage, supabase } from '../../lib/supabase'
 import { eur, fecha, num } from '../../lib/format'
@@ -63,7 +63,7 @@ export default function BandejaAsesor() {
     { n: b.notificaciones.length, label: 'Plazos de Hacienda', id: 'plazos' },
     { n: b.peticiones.length, label: 'Peticiones', id: 'peticiones' },
     { n: b.llamadas.length, label: 'Llamadas', id: 'llamadas' },
-    { n: b.altas.length + b.irpf.length + b.bajas.length, label: 'Laboral', id: 'laboral' },
+    { n: b.altas.length + b.llamamientos.length + b.irpf.length + b.bajas.length, label: 'Laboral', id: 'laboral' },
     { n: b.gastos.length + b.amortizables.length, label: 'Gastos', id: 'gastos' },
   ]
 
@@ -152,7 +152,25 @@ export default function BandejaAsesor() {
             ))}
           </Seccion>
 
-          <Seccion id="laboral" icon={<UserPlus className="size-4" />} titulo="Laboral: altas, bajas médicas y cambios de IRPF" n={b.altas.length + b.irpf.length + b.bajas.length}>
+          <Seccion id="laboral" icon={<UserPlus className="size-4" />} titulo="Laboral: altas, bajas médicas y cambios de IRPF" n={b.altas.length + b.llamamientos.length + b.irpf.length + b.bajas.length}>
+            {b.llamamientos.map((x) => {
+              const dias = diasHabilesHasta(x.primer_dia)
+              return (
+                <Fila
+                  key={x.id}
+                  onClick={() => ir(x.owner_id, `/laboral/trabajadores/${x.trabajador_id}`)}
+                  titulo={`Alta por días de ${x.trabajador?.nombre ?? 'un fijo discontinuo'}`}
+                  detalle={`${nombre(x.owner_id)} · ${x.dias.map((d) => `${d.fecha.slice(8, 10)}/${d.fecha.slice(5, 7)} ${d.desde}–${d.hasta}`).join(', ')}${x.comentario ? ` · ${x.comentario}` : ''}`}
+                  icono={<CalendarClock className="size-4 text-muted" />}
+                >
+                  <span className={cx('text-sm', dias < 2 ? 'font-medium text-rojo' : 'text-muted')}>
+                    Empieza el {fecha(x.primer_dia)}
+                    {dias < 2 ? ` · ${dias <= 0 ? '¡ya!' : '1 día hábil'}` : ''}
+                  </span>
+                  {x.fuera_plazo && <Badge tono="ambar">Sin las 48 h</Badge>}
+                </Fila>
+              )
+            })}
             {b.altas.map((a) => {
               const dias = diasHabilesHasta(a.fecha_inicio)
               const est = ESTADOS_TRABAJADOR[a.estado]

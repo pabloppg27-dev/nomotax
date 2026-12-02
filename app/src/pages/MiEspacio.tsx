@@ -274,8 +274,8 @@ export function FichaContrato({ ficha }: { ficha: Trabajador }) {
           [t('Periodo de prueba'), textoPrueba(ficha.fecha_inicio, ficha.prueba_meses)],
           [t('Vacaciones'), textoVacaciones(ficha.vacaciones_dias, ficha.vacaciones_nota)],
           [t('Jornada'), ficha.jornada === 'completa' ? t('Completa') : t('Parcial{v1}', { v1: ficha.horas_semana ? t(' · {horas_semana} h/semana', { horas_semana: ficha.horas_semana }) : '' })],
-          [t('Salario bruto anual'), eur(Math.round(Number(ficha.salario_bruto_mensual) * Number(ficha.pagas || 12)))],
-          [t('Bruto por paga ({pagas} pagas)', { pagas: ficha.pagas }), eur(Number(ficha.salario_bruto_mensual))],
+          [t('Salario bruto anual'), Number(ficha.salario_bruto_mensual) ? eur(Math.round(Number(ficha.salario_bruto_mensual) * Number(ficha.pagas || 12))) : t('Según convenio')],
+          [t('Bruto por paga ({pagas} pagas)', { pagas: ficha.pagas }), Number(ficha.salario_bruto_mensual) ? eur(Number(ficha.salario_bruto_mensual)) : null],
           [t('Retención IRPF'), ficha.irpf_pct != null ? `${num(Number(ficha.irpf_pct))}%` : null],
         ]
           .filter(([, v]) => v)

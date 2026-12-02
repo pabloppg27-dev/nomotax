@@ -27,6 +27,7 @@ export type CambioIrpf = { id: string; owner_id: string; trabajador_id: string; 
 export type GastosPorRevisar = { owner_id: string; cuantos: number; desde: string }
 export type Amortizable = { id: string; owner_id: string; proveedor: string | null; concepto: string | null; base: number; fecha: string | null }
 export type BajaNueva = { id: string; owner_id: string; trabajador_id: string; subtipo: string | null; desde: string; hasta: string | null; trabajador: { nombre: string } | null }
+export type LlamamientoPendiente = { id: string; owner_id: string; trabajador_id: string; dias: { fecha: string; desde: string; hasta: string }[]; primer_dia: string; horas: number | null; fuera_plazo: boolean; comentario: string | null; trabajador: { nombre: string } | null }
 export type Notificacion = { id: string; owner_id: string; titulo: string; organismo: string | null; fecha_limite: string; tipo: string }
 
 export interface Bandeja {
@@ -39,6 +40,8 @@ export interface Bandeja {
   notificaciones: Notificacion[]
   /** Bajas comunicadas que el asesor aún no ha visto (supabase/ausencias.sql): afectan a la nómina */
   bajas: BajaNueva[]
+  /** Altas por días de fijos discontinuos por tramitar (supabase/llamamientos.sql) */
+  llamamientos: LlamamientoPendiente[]
   /** id → nombre de cada cuenta */
   nombres: Map<string, string>
 }
@@ -46,7 +49,7 @@ export interface Bandeja {
 const lista = <T,>(r: { data: unknown; error: unknown }): T[] => (r.error ? [] : ((r.data as T[]) ?? []))
 
 export async function cargarBandeja(): Promise<Bandeja> {
-  const [perfiles, pe, ll, al, ir, ga, am, no, bj] = await Promise.all([
+  const [perfiles, pe, ll, al, ir, ga, am, no, bj, fd] = await Promise.all([
     supabase.from('profiles').select('id, nombre, nombre_comercial, email'),
     supabase.from('peticiones').select('*').eq('estado', 'pendiente').order('created_at'),
     supabase.from('llamadas').select('*').eq('estado', 'pendiente').order('created_at'),
@@ -56,6 +59,7 @@ export async function cargarBandeja(): Promise<Bandeja> {
     supabase.from('expenses').select('id, owner_id, proveedor, concepto, base, fecha').eq('revision', 'pendiente').order('fecha'),
     supabase.from('archivo').select('id, owner_id, titulo, organismo, fecha_limite, tipo').eq('atendida', false).not('fecha_limite', 'is', null).order('fecha_limite'),
     supabase.from('ausencias').select('id, owner_id, trabajador_id, subtipo, desde, hasta, trabajador:trabajadores(nombre)').eq('tipo', 'baja').eq('estado', 'aprobada').eq('asesor_visto', false).order('desde'),
+    supabase.from('llamamientos').select('id, owner_id, trabajador_id, dias, primer_dia, horas, fuera_plazo, comentario, trabajador:trabajadores(nombre)').eq('estado', 'pendiente').order('primer_dia'),
   ])
   const nombres = new Map(
     lista<{ id: string; nombre: string | null; nombre_comercial: string | null; email: string | null }>(perfiles).map((p) => [
@@ -79,13 +83,14 @@ export async function cargarBandeja(): Promise<Bandeja> {
     amortizables: lista(am),
     notificaciones: lista(no),
     bajas: lista(bj),
+    llamamientos: lista(fd),
     nombres,
   }
 }
 
 /** Cuántas cosas hay pendientes (los gastos cuentan por cliente, no uno a uno) */
 export const totalBandeja = (b: Bandeja) =>
-  b.peticiones.length + b.llamadas.length + b.altas.length + b.irpf.length + b.bajas.length + b.gastos.length + b.amortizables.length + b.notificaciones.length
+  b.peticiones.length + b.llamadas.length + b.altas.length + b.llamamientos.length + b.irpf.length + b.bajas.length + b.gastos.length + b.amortizables.length + b.notificaciones.length
 
 /** Avisar al menú de que algo ha cambiado (para el número de la Bandeja) */
 export const avisarBandeja = () => window.dispatchEvent(new Event('nt-bandeja'))
