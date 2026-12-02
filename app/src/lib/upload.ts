@@ -1,6 +1,7 @@
 import { BUCKET, errorMessage, invocar, supabase } from './supabase'
 import { nuevoId } from './id'
 import type { OcrResult } from './types'
+import type { LecturaResumen } from './resumenVentas'
 import { aEuros } from './divisas'
 import { t } from './i18n.ts'
 
@@ -58,6 +59,16 @@ export async function leerFactura(path: string, tipo: 'gasto' | 'emitida', owner
   } catch (e) {
     return { ...ocr, notas: [ocr.notas, `Factura en ${ocr.moneda}: ${(e as Error).message}. Pon los importes en euros a mano.`].filter(Boolean).join(' ') }
   }
+}
+
+/** Cierre de caja, liquidación de ticketera o informe de Stripe (ocr-factura con tipo "resumen") */
+export async function leerResumen(path: string, ownerId: string): Promise<LecturaResumen> {
+  const data = await invocar<{ datos?: LecturaResumen }>('ocr-factura', { path, tipo: 'resumen', owner_id: ownerId })
+  if (!data?.datos) throw new Error(t('No se han podido leer los datos'))
+  const l = data.datos
+  // La versión anterior de ocr-factura no conoce el modo resumen y devuelve una factura
+  if (!('es_resumen' in l)) throw new Error(t('Falta publicar la nueva versión de ocr-factura en Supabase'))
+  return { ...l, desglose_iva: l.desglose_iva ?? [], partidas: (l.partidas ?? []).map((p) => ({ canal: p.canal ?? '', importe: p.importe })) }
 }
 
 const suma = (xs: number[]) => Math.round(xs.reduce((s, x) => s + x, 0) * 100) / 100

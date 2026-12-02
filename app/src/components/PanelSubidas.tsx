@@ -11,7 +11,7 @@ const enMarcha = (s: Subida) => s.estado === 'esperando' || s.estado === 'subien
 function queSon(subidas: Subida[]) {
   const tipos = new Set(subidas.map((s) => s.tipo))
   if (tipos.size > 1) return 'documentos'
-  return tipos.has('factura') ? 'facturas' : tipos.has('ticket') ? 'tickets' : 'gastos'
+  return tipos.has('factura') ? 'facturas' : tipos.has('resumen') ? 'resúmenes' : tipos.has('ticket') ? 'tickets' : 'gastos'
 }
 
 export default function PanelSubidas() {
@@ -27,7 +27,7 @@ export default function PanelSubidas() {
 
   const ir = (s: Subida) => {
     if (s.tipo === 'ticket') navigate('/mi-espacio/tickets')
-    else if (s.id) navigate(s.tipo === 'factura' ? `/facturas?ver=${s.id}` : `/gastos?revisar=${s.id}`)
+    else if (s.id) navigate(s.tipo === 'factura' || s.tipo === 'resumen' ? `/facturas?ver=${s.id}` : `/gastos?revisar=${s.id}`)
   }
 
   return (

@@ -201,6 +201,8 @@ export interface Invoice extends DocBase {
   /** Último envío por email al cliente (supabase/envio-facturas.sql) */
   enviada_at?: string | null
   enviada_a?: string | null
+  /** Resumen de ventas: cierre de caja, ticketera, Stripe (supabase/resumen-ventas.sql). null = factura normal */
+  resumen?: import('./resumenVentas.ts').ResumenGuardado | null
 }
 
 export type CausaRectificacion = 'R1' | 'R2' | 'R3' | 'R4'
@@ -261,7 +263,7 @@ export interface OcrLinea {
 /** Lo que devuelve la función ocr-factura */
 export interface OcrResult {
   es_factura: boolean
-  tipo_documento: 'factura' | 'factura_simplificada' | 'rectificativa' | 'otro'
+  tipo_documento: 'factura' | 'factura_simplificada' | 'rectificativa' | 'resumen_ventas' | 'otro'
   emisor: { nombre: string | null; nif: string | null; direccion: string | null }
   receptor: { nombre: string | null; nif: string | null; direccion: string | null }
   numero: string | null

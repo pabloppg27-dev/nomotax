@@ -1,6 +1,8 @@
 // Lee una factura (PDF o foto) con Claude y devuelve sus datos estructurados.
-// Entrada (POST JSON): { path: string, tipo: "gasto" | "emitida", owner_id?: string }
+// Entrada (POST JSON): { path: string, tipo: "gasto" | "emitida" | "resumen", owner_id?: string }
 //   path → ruta del archivo en el bucket "documentos" (ya subido por el cliente)
+//   tipo "resumen" → cierre de caja, liquidación de ticketera o informe de Stripe (src/lib/resumenVentas.ts):
+//     usa el tipo de IVA fijado en profiles.fiscal.ventas para repartir las ventas por canal
 // Secreto necesario: ANTHROPIC_API_KEY (Supabase → Edge Functions → Secrets)
 
 import Anthropic from "npm:@anthropic-ai/sdk@^1.8.0";
@@ -67,7 +69,7 @@ const SCHEMA = {
   ],
   properties: {
     es_factura: { type: "boolean" },
-    tipo_documento: { type: "string", enum: ["factura", "factura_simplificada", "rectificativa", "otro"] },
+    tipo_documento: { type: "string", enum: ["factura", "factura_simplificada", "rectificativa", "resumen_ventas", "otro"] },
     emisor: {
       type: "object",
       additionalProperties: false,
@@ -138,6 +140,7 @@ Reglas:
 - categoria: para gastos, la categoría contable que mejor encaje: compras (mercaderías y materias primas), suministros (luz, agua, gas, internet, teléfono), alquiler, software (software y suscripciones), material (material de oficina y equipos), profesionales (gestoría, abogados, consultores, freelance), publicidad (publicidad y marketing), viajes (transporte, alojamiento y dietas), vehiculo (combustible, reparaciones, parking, peajes), formacion, seguros, bancos (comisiones bancarias), tributos (impuestos y tasas), otros.
 - naturaleza: "inversion" si lo comprado es un bien duradero que la empresa usará más de un año (ordenadores, móviles, tablets, monitores, impresoras, muebles, maquinaria, herramientas, vehículos, instalaciones y reformas del local, licencias de software de compra única); "gasto" si se consume en el año (suministros, servicios, suscripciones mensuales o anuales, reparaciones, material fungible, comidas, viajes…). Si dudas, "gasto" y explícalo en "notas".
 - tipo_inmovilizado: si naturaleza es "inversion", el tipo de bien: equipos_informaticos (ordenadores, portátiles, móviles, tablets, monitores, impresoras), aplicaciones (software de compra única, web a medida), mobiliario, maquinaria, utillaje (herramientas), instalaciones (reformas, climatización, electricidad del local), transporte (vehículos), construcciones (edificios, locales), otro. Si es "gasto", "ninguno".
+- tipo_documento "resumen_ventas": si NO es una factura a un cliente sino un resumen de ventas agregadas sin cliente (cierre de caja o informe Z de un TPV, liquidación de una plataforma de venta de entradas, informe de pagos de Stripe, PayPal, SumUp…). En ese caso rellena lo que puedas y es_factura true.
 - es_factura: false si el documento no es una factura ni un ticket (por ejemplo, un presupuesto, un albarán o una foto sin relación). Explica el motivo en "notas".
 - lineas: SOLO en facturas recibidas de categoria "compras" y en facturas EMITIDAS; en cualquier otro caso, [] (lista vacía). Una entrada por cada línea de artículo de la factura, en el mismo orden:
   · referencia: el código del artículo tal como aparece (Ref., Código, Art., SKU, EAN…); "" si no tiene.
@@ -148,6 +151,76 @@ Reglas:
   · es_existencia: true si es un bien físico que la empresa compra para revender o para fabricar (mercaderías, materias primas, envases y embalajes) o que vende; false para portes, transporte, servicios, mano de obra, tasas, recargos, gastos de envío y descuentos sueltos.
   Una línea de portes o de descuento general también va, con es_existencia false.
 - notas: solo si hay algo que deba revisar una persona (datos ilegibles, sumas que no cuadran, factura que parece emitida y no recibida…). Una sola frase corta y directa, máximo 15 palabras, sin repetir importes ni NIF. Ej.: "Parece una factura emitida, no recibida." "" si no hay dudas.`;
+
+// ── Resumen de ventas (cierres de caja, ticketeras, Stripe) ──────────────
+const SCHEMA_RESUMEN = {
+  type: "object",
+  additionalProperties: false,
+  required: [
+    "es_resumen", "tipo_documento", "plataforma", "descripcion", "fecha", "periodo_desde", "periodo_hasta", "moneda",
+    "iva_incluido", "ventas_brutas", "devoluciones", "otros_ingresos", "comisiones", "neto_liquidado", "efectivo", "tarjeta",
+    "desglose_iva", "partidas", "notas",
+  ],
+  properties: {
+    es_resumen: { type: "boolean" },
+    tipo_documento: { type: "string", enum: ["cierre_caja", "liquidacion_ticketera", "informe_pasarela", "otro"] },
+    plataforma: texto,
+    descripcion: texto,
+    fecha: texto,
+    periodo_desde: texto,
+    periodo_hasta: texto,
+    moneda: texto,
+    iva_incluido: { type: "boolean" },
+    ventas_brutas: numOpcional,
+    devoluciones: numOpcional,
+    otros_ingresos: numOpcional,
+    comisiones: numOpcional,
+    neto_liquidado: numOpcional,
+    efectivo: numOpcional,
+    tarjeta: numOpcional,
+    desglose_iva: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["tipo", "base", "cuota"],
+        properties: { tipo: { type: "number" }, base: { type: "number" }, cuota: { type: "number" } },
+      },
+    },
+    partidas: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["canal", "importe"],
+        properties: { canal: texto, importe: { type: "number" } },
+      },
+    },
+    notas: texto,
+  },
+};
+
+const SYSTEM_RESUMEN = `Eres el asistente contable de NomoTax, una asesoría fiscal. Lees resúmenes de ventas de un cliente que vende sin factura a nombre de nadie: cierres de caja o informes Z de un TPV (restaurantes, tiendas), liquidaciones de plataformas de venta de entradas (eventos) e informes de pagos de Stripe, PayPal, SumUp y similares. Con ellos se registra un asiento resumen de ventas.
+
+Reglas:
+- Copia los datos tal como aparecen. No inventes nada: si un texto no aparece, ""; si un importe no aparece, null. Un importe que aparece como 0,00 es 0, no null.
+- Importes: números con punto decimal, sin símbolo (1.234,56 € → 1234.56). Moneda en código ISO (EUR, USD…).
+- Fechas en formato AAAA-MM-DD.
+- es_resumen: false si el documento no es un resumen de ventas (una factura a un cliente, un gasto, un extracto bancario…). Explica el motivo en "notas".
+- tipo_documento: cierre_caja (cierre, arqueo o Z de un TPV), liquidacion_ticketera (liquidación de una plataforma de entradas o reservas), informe_pasarela (Stripe, PayPal, SumUp, Square…), otro.
+- plataforma: quién emite el informe (Stripe, Fever, Dice, Entradium, Ticketea, el nombre del TPV…), si aparece; si no, "".
+- descripcion: el evento, el local o la tienda (máximo 6 palabras), sin repetir la plataforma ni la fecha. Ej.: "UNPARDE Edició Tardor".
+- fecha: la del evento o del cierre; si es un periodo, el último día del periodo. periodo_desde y periodo_hasta solo si el informe abarca varios días.
+- iva_incluido: true si los importes de venta llevan el IVA dentro (lo normal en entradas, tickets y cierres de caja, sobre todo si el documento dice "impuestos incluidos"); false solo si el documento muestra las ventas sin IVA y el IVA aparte.
+- ventas_brutas: lo vendido antes de devoluciones y comisiones (suma de todos los canales: entradas, reservas, barra, cashless, POS…).
+- devoluciones: reembolsos y devoluciones de ventas, en positivo. 0 si aparece y es cero.
+- otros_ingresos: otros cobros al comprador que se queda el vendedor (gastos de gestión, gastos de envío cobrados…). Las propinas no: dilo en "notas" si las hay.
+- comisiones: lo que cobra la plataforma o la pasarela al vendedor (comisiones, gastos de sistema, fees), en positivo.
+- neto_liquidado: lo que la plataforma ingresa o liquida al vendedor. null en un cierre de caja.
+- efectivo y tarjeta: solo en cierres de caja que separen el cobro en efectivo y con tarjeta.
+- desglose_iva: SOLO si el documento muestra el IVA desglosado (tipo, base y cuota). No lo calcules tú: si no aparece, [].
+- partidas: las ventas netas (brutas − devoluciones + otros ingresos del canal) agrupadas en los canales que se indican en el mensaje. Si no se indican canales o no se puede separar, una sola partida con canal "" y las ventas netas totales.
+- notas: solo si hay algo que deba revisar una persona (ilegible, sumas que no cuadran, propinas, moneda extranjera…). Una frase corta, máximo 15 palabras, sin repetir importes. "" si no hay dudas.`;
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -199,7 +272,7 @@ Deno.serve(async (req) => {
     return json({ error: "Petición no válida" }, 400);
   }
   const path = body.path;
-  const tipo = body.tipo === "emitida" ? "emitida" : "gasto";
+  const tipo = body.tipo === "emitida" ? "emitida" : body.tipo === "resumen" ? "resumen" : "gasto";
   if (!path) return json({ error: "Falta el archivo" }, 400);
 
   const { data: file, error: dlError } = await supabase.storage.from("documentos").download(path);
@@ -215,9 +288,18 @@ Deno.serve(async (req) => {
   const titular = owner?.nombre || owner?.nif
     ? `${owner?.nombre ?? "(sin nombre)"}${owner?.nif ? `, NIF ${owner.nif}` : ""}`
     : "(sin datos fiscales todavía)";
-  const contexto = tipo === "gasto"
+  let contexto = tipo === "gasto"
     ? `Esta es una factura RECIBIDA (un gasto). El titular de la cuenta, que normalmente aparece como receptor, es: ${titular}.`
     : `Esta es una factura EMITIDA (un ingreso). El titular de la cuenta, que normalmente aparece como emisor, es: ${titular}. En "categoria" pon "otros".`;
+  if (tipo === "resumen") {
+    // Canales con su propio tipo de IVA (Régimen fiscal → Ventas sin factura). Si falta la columna, sin canales
+    const { data: f } = await supabase.from("profiles").select("fiscal").eq("id", ownerId).single();
+    const canales: string[] = ((f?.fiscal?.ventas?.canales ?? []) as { nombre?: string }[])
+      .map((c) => (c.nombre ?? "").trim()).filter(Boolean);
+    contexto = `Este es un resumen de ventas del titular de la cuenta: ${titular}.\n` + (canales.length
+      ? `Canales para las partidas: ${canales.map((c) => `"${c}"`).join(", ")}. Lo que no encaje en ninguno, en una partida con canal "".`
+      : `No hay canales: una sola partida con canal "".`);
+  }
 
   const data = encodeBase64(new Uint8Array(await file.arrayBuffer()));
   const fileBlock = mediaType === "application/pdf"
@@ -237,9 +319,9 @@ Deno.serve(async (req) => {
       fallbacks: "default",
       output_config: {
         effort: "medium",
-        format: { type: "json_schema", schema: SCHEMA },
+        format: { type: "json_schema", schema: tipo === "resumen" ? SCHEMA_RESUMEN : SCHEMA },
       },
-      system: SYSTEM,
+      system: tipo === "resumen" ? SYSTEM_RESUMEN : SYSTEM,
       messages: [
         {
           role: "user",

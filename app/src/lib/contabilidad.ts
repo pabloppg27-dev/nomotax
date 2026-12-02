@@ -262,7 +262,7 @@ export function generarAsientos(d: DatosContables): ResultadoAsientos {
     if (iva) apuntes.push({ cuenta: subcuenta('477'), debe: 0, haber: iva })
     lista.push({
       fecha: f.fecha,
-      concepto: `${f.tipo === 'rectificativa' ? 'Rectificativa' : 'Factura'} ${f.numero ?? ''} · ${f.cliente?.nombre ?? ''}`.trim(),
+      concepto: `${f.resumen ? 'Resumen de ventas' : f.tipo === 'rectificativa' ? 'Rectificativa' : 'Factura'} ${f.numero ?? ''} · ${f.cliente?.nombre ?? ''}`.trim(),
       origen: 'factura',
       documento: f.numero ?? undefined,
       apuntes,

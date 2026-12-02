@@ -10,7 +10,9 @@ import { formaPorNif, type Fiscal, type Forma } from './regimenFiscal.ts'
 import { codigoPais } from './paises.ts'
 import { t as tr } from './i18n.ts'
 
-export type FacturaT = Pick<Invoice, 'fecha' | 'estado' | 'base' | 'cuota_iva' | 'cuota_irpf' | 'total' | 'cliente' | 'fecha_cobro'>
+export type FacturaT = Pick<Invoice, 'fecha' | 'estado' | 'base' | 'cuota_iva' | 'cuota_irpf' | 'total' | 'cliente' | 'fecha_cobro' | 'resumen'>
+/** Resumen de ventas (cierre de caja, ticketera, Stripe): ventas al público, sin un cliente que declarar en el 347 */
+const esResumen = (f: FacturaT) => Boolean(f.resumen) || (!f.cliente?.nif && /^Ventas al público/.test(f.cliente?.nombre ?? ''))
 export type GastoT = Pick<
   Expense,
   'fecha' | 'estado' | 'base' | 'cuota_iva' | 'cuota_irpf' | 'total' | 'categoria' | 'proveedor' | 'proveedor_nif' | 'revision' | 'pagado' | 'fecha_pago'
@@ -372,7 +374,7 @@ export function modelosDelTrimestre(d: DatosEmpresa, anio: number, t: Trimestre)
       terceros.set(k, x)
     }
     for (const f of fA) {
-      if (Number(f.cuota_irpf) > 0 || clienteExtranjero(f)) continue
+      if (Number(f.cuota_irpf) > 0 || clienteExtranjero(f) || esResumen(f)) continue
       const nombre = f.cliente?.nombre || 'Cliente'
       add((f.cliente?.nif || nombre).toUpperCase(), nombre, Number(f.total), 'cliente')
     }

@@ -22,6 +22,8 @@ export interface Fiscal {
   redeme?: boolean
   /** Suministro Inmediato de Información */
   sii?: boolean
+  /** Ventas sin factura (cierres de caja, ticketeras, Stripe): tipo de IVA que se aplica (src/lib/resumenVentas.ts) */
+  ventas?: import('./resumenVentas.ts').VentasConfig
 }
 
 export const FORMAS: Record<Forma, string> = {

@@ -9,6 +9,7 @@ import { analizarFacturas } from '../lib/estados'
 import type { Invoice } from '../lib/types'
 import { dinero } from '../lib/cuentasBancarias'
 import IngresoExterno from '../components/IngresoExterno'
+import ResumenVentas from '../components/ResumenVentas'
 import PeriodPicker from '../components/PeriodPicker'
 import UploadZone from '../components/UploadZone'
 import { Badge, Button, Card, Empty, Loading, Modal, PageHeader, cx } from '../components/ui'
@@ -33,6 +34,9 @@ export default function Facturas() {
   const [filtro, setFiltro] = useState<Filtro>('todas')
   const [subir, setSubir] = useState(false)
   const [externa, setExterna] = useState<Invoice | null>(null)
+  const [resumen, setResumen] = useState<Invoice | null>(null)
+  // Qué se sube: facturas hechas con otro programa o resúmenes de ventas (cierres de caja, ticketeras, Stripe)
+  const [queSube, setQueSube] = useState<'factura' | 'resumen'>('factura')
   const { encolar, subidas } = useSubidas()
   // Archivos añadidos desde que se abrió la ventana de subir (se queda abierta hasta pulsar OK)
   const [añadidas, setAñadidas] = useState<Subida[]>([])
@@ -53,7 +57,7 @@ export default function Facturas() {
     cargar().then((l) => {
       if (ver) {
         const f = l.find((x) => x.id === ver)
-        if (f) setExterna(f)
+        if (f) (f.resumen ? setResumen : setExterna)(f)
         setParams({}, { replace: true })
       }
     })
@@ -92,7 +96,7 @@ export default function Facturas() {
   // añadiendo más; se cierra al pulsar OK
   const subirExternas = (files: File[]) => {
     if (!ownerId || !files.length) return
-    const nuevas = encolar('factura', ownerId, files)
+    const nuevas = encolar(queSube, ownerId, files)
     setAñadidas((a) => [...a, ...nuevas])
   }
 
@@ -106,7 +110,7 @@ export default function Facturas() {
     setAñadidas([])
   }, [])
 
-  const abrir = (f: Invoice) => (f.origen === 'externa' ? setExterna(f) : navigate(`/facturas/${f.id}`))
+  const abrir = (f: Invoice) => (f.resumen ? setResumen(f) : f.origen === 'externa' ? setExterna(f) : navigate(`/facturas/${f.id}`))
 
   if (!ownerId) return <Loading />
 
@@ -120,12 +124,12 @@ export default function Facturas() {
     <>
       <PageHeader
         title={t('Facturas')}
-        subtitle={t('Tus facturas emitidas: créalas aquí o sube las que hagas con otro programa.')}
+        subtitle={t('Tus facturas emitidas: créalas aquí o sube las que hagas con otro programa y tus cierres de caja.')}
         actions={
           <>
             {rol !== 'comercial' && (
               <Button variant="secondary" icon={<FileUp className="size-4" />} onClick={() => setSubir(true)}>
-                {t('Subir factura')}
+                {t('Subir ventas')}
               </Button>
             )}
             {nueva}
@@ -198,7 +202,11 @@ export default function Facturas() {
                   >
                     <td className="font-medium sm:px-4 sm:py-3">
                       {f.numero || <span className="text-muted">{t('Borrador')}</span>}
-                      {f.origen === 'externa' && <span className="ml-2 text-xs font-normal text-muted">subida</span>}
+                      {f.resumen ? (
+                        <span className="ml-2 text-xs font-normal text-muted">{t('resumen')}</span>
+                      ) : (
+                        f.origen === 'externa' && <span className="ml-2 text-xs font-normal text-muted">{t('subida')}</span>
+                      )}
                       {f.tipo === 'rectificativa' && <span className="ml-2 text-xs font-normal text-muted">rectificativa</span>}
                       {f.enviada_at && (
                         <span title={t('Enviada el {v1} a {v2}', { v1: fecha(f.enviada_at), v2: f.enviada_a ?? '' })} className="ml-2 inline-flex align-[-2px] text-muted">
@@ -233,19 +241,46 @@ export default function Facturas() {
       <Modal
         open={subir}
         onClose={cerrarSubir}
-        title={t('Subir facturas emitidas')}
+        title={t('Subir ventas')}
         footer={<Button onClick={cerrarSubir}>OK</Button>}
       >
-        <UploadZone
-          compacto
-          onFiles={subirExternas}
-          titulo={t('Arrastra aquí las facturas')}
-          texto={t('Para facturas que hayas hecho con otro programa. Puedes ir añadiendo todas las que quieras y pulsar OK al acabar: se leen en segundo plano y puedes seguir trabajando.')}
-        />
+        <div className="mb-4 grid grid-cols-2 gap-1 rounded-full bg-ink/5 p-1" role="tablist">
+          {(
+            [
+              ['factura', t('Facturas')],
+              ['resumen', t('Resumen de ventas')],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              role="tab"
+              aria-selected={queSube === id}
+              onClick={() => setQueSube(id)}
+              className={cx('rounded-full px-3 py-1.5 text-sm transition-colors', queSube === id ? 'bg-white font-medium shadow-sm' : 'text-ink/70 hover:text-ink')}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        {queSube === 'factura' ? (
+          <UploadZone
+            compacto
+            onFiles={subirExternas}
+            titulo={t('Arrastra aquí las facturas')}
+            texto={t('Para facturas que hayas hecho con otro programa. Puedes ir añadiendo todas las que quieras y pulsar OK al acabar: se leen en segundo plano y puedes seguir trabajando.')}
+          />
+        ) : (
+          <UploadZone
+            compacto
+            onFiles={subirExternas}
+            titulo={t('Arrastra aquí los cierres o informes')}
+            texto={t('Para lo que vendes sin factura: cierres de caja o Z del TPV, liquidaciones de la plataforma de entradas o informes de Stripe. Uno por día, evento o mes.')}
+          />
+        )}
         {añadidas.length > 0 && (
           <div className="mt-4">
             <p className="mb-2 text-sm font-medium">
-              {añadidas.length === 1 ? t('1 factura añadida') : t('{length} facturas añadidas', { length: añadidas.length })}
+              {añadidas.length === 1 ? t('1 documento añadido') : t('{length} documentos añadidos', { length: añadidas.length })}
             </p>
             <ul className="divide-y divide-line rounded-xl border border-line">
               {añadidas.map((s) => (
@@ -273,6 +308,7 @@ export default function Facturas() {
       </Modal>
 
       <IngresoExterno factura={externa} onClose={() => setExterna(null)} onChanged={cargar} />
+      <ResumenVentas factura={resumen} onClose={() => setResumen(null)} onChanged={cargar} />
     </>
   )
 }

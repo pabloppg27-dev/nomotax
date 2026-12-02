@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Plus, X } from 'lucide-react'
 import { errorMessage, supabase } from '../lib/supabase'
 import type { Profile } from '../lib/types'
 import {
@@ -13,7 +14,8 @@ import {
   type RegimenIva,
   type TipoIs,
 } from '../lib/regimenFiscal'
-import { Button, Field, Modal, Select, cx, notify } from './ui'
+import { TIPOS_IVA_VENTAS, type VentasConfig } from '../lib/resumenVentas'
+import { Button, Field, Input, Modal, Select, cx, notify } from './ui'
 import { t } from '../lib/i18n'
 
 type PerfilFiscal = Pick<Profile, 'id' | 'nombre' | 'email' | 'nif' | 'fiscal'>
@@ -50,6 +52,9 @@ export function EditorFiscal({ perfil, onClose, onGuardado }: { perfil: PerfilFi
       roi: Boolean(f.roi),
       redeme: Boolean(f.redeme),
       sii: Boolean(f.sii),
+      ...(f.ventas
+        ? { ventas: { iva: f.ventas.iva, incluido: f.ventas.incluido, canales: (f.ventas.canales ?? []).map((c) => ({ ...c, nombre: c.nombre.trim() })).filter((c) => c.nombre) } }
+        : {}),
     }
     const { error } = await supabase.from('profiles').update({ fiscal }).eq('id', perfil.id)
     setGuardando(false)
@@ -61,6 +66,17 @@ export function EditorFiscal({ perfil, onClose, onGuardado }: { perfil: PerfilFi
     await onGuardado()
     onClose()
   }
+
+  // Ventas sin factura: tipo de IVA por defecto y, si vende a tipos distintos, uno por canal
+  const ventas = f.ventas
+  const setVentas = (c: Partial<VentasConfig>) => ventas && cambiar({ ventas: { ...ventas, ...c } })
+  const canales = ventas?.canales ?? []
+  const setCanal = (i: number, c: Partial<{ nombre: string; iva: number }>) => setVentas({ canales: canales.map((x, j) => (j === i ? { ...x, ...c } : x)) })
+  const opcionesIva = TIPOS_IVA_VENTAS.map((n) => (
+    <option key={n} value={n}>
+      {n === 0 ? t('Exento (0%)') : `${n}%`}
+    </option>
+  ))
 
   const casilla = (checked: boolean, onChange: (v: boolean) => void, titulo: string, detalle?: string) => (
     <label key={titulo} className={cx('flex cursor-pointer items-start gap-2.5 rounded-xl border px-3 py-2.5', checked ? 'border-ink bg-lima/20' : 'border-line hover:bg-paper')}>
@@ -146,6 +162,46 @@ export function EditorFiscal({ perfil, onClose, onGuardado }: { perfil: PerfilFi
             {casilla(Boolean(f.redeme), (v) => cambiar({ redeme: v }), 'REDEME', 'Devolución mensual de IVA')}
             {casilla(Boolean(f.sii), (v) => cambiar({ sii: v }), 'SII', 'Libros de IVA al día')}
           </div>
+        </div>
+
+        <div>
+          <p className="mb-2 text-[13px] font-medium text-ink/80">{t('Ventas sin factura')}</p>
+          {casilla(
+            Boolean(ventas),
+            (v) => cambiar({ ventas: v ? { iva: 10, incluido: true, canales: [] } : undefined }),
+            t('Sube cierres de caja, liquidaciones o informes de Stripe'),
+            t('Restaurantes, eventos, tiendas online… Se contabilizan con el tipo de IVA que pongas aquí.'),
+          )}
+          {ventas && (
+            <div className="mt-2 space-y-3 rounded-xl border border-line p-3">
+              <div className="grid gap-3 sm:grid-cols-2 sm:items-end">
+                <Field label={t('Tipo de IVA')}>
+                  <Select value={ventas.iva} onChange={(e) => setVentas({ iva: Number(e.target.value) })}>
+                    {opcionesIva}
+                  </Select>
+                </Field>
+                <label className="flex items-center gap-2 pb-2.5 text-sm">
+                  <input type="checkbox" className="size-4 accent-ink" checked={ventas.incluido} onChange={(e) => setVentas({ incluido: e.target.checked })} />
+                  {t('Los importes llevan el IVA incluido')}
+                </label>
+              </div>
+              <div>
+                <p className="text-xs text-muted">{t('Solo si vende a tipos distintos: cada canal con el nombre que sale en el cierre (Entradas, Barra…). Lo demás va al tipo de arriba.')}</p>
+                {canales.map((c, i) => (
+                  <div key={i} className="mt-2 flex gap-2">
+                    <Input className="min-w-0 flex-1" placeholder={t('Canal')} aria-label={t('Canal')} value={c.nombre} onChange={(e) => setCanal(i, { nombre: e.target.value })} />
+                    <Select className="w-28 shrink-0" aria-label={t('Tipo de IVA')} value={c.iva} onChange={(e) => setCanal(i, { iva: Number(e.target.value) })}>
+                      {opcionesIva}
+                    </Select>
+                    <Button variant="ghost" aria-label={t('Quitar')} icon={<X className="size-4" />} onClick={() => setVentas({ canales: canales.filter((_, j) => j !== i) })} />
+                  </div>
+                ))}
+                <Button variant="ghost" className="mt-1" icon={<Plus className="size-4" />} onClick={() => setVentas({ canales: [...canales, { nombre: '', iva: ventas.iva }] })}>
+                  {t('Añadir canal')}
+                </Button>
+              </div>
+            </div>
+          )}
         </div>
 
         <p className="rounded-xl bg-paper px-3 py-2.5 text-sm text-muted">
