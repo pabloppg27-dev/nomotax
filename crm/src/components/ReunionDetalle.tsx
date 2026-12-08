@@ -84,7 +84,7 @@ export default function ReunionDetalle({ reunion, onClose, onGuardada }: { reuni
           <Campo etiqueta="Hora"><input type="time" className={entrada} value={r.hora ?? ''} onChange={(e) => set({ hora: e.target.value })} /></Campo>
           <Campo etiqueta="Min."><input type="number" min={5} step={5} className={`${entrada} w-20`} value={r.duracion ?? 60} onChange={(e) => set({ duracion: +e.target.value || 60 })} /></Campo>
         </div>
-        <Campo etiqueta="Cliente"><SelCliente value={r.cliente_id} onChange={(v) => set({ cliente_id: v, email: r.email || cliente(v)?.email || '' })} /></Campo>
+        <Campo etiqueta="Cliente"><SelCliente value={r.cliente_id} onChange={(v, c) => set({ cliente_id: v, email: r.email || c?.email || '' })} /></Campo>
         <Campo etiqueta="Proyecto"><SelProyecto value={r.proyecto_id} onChange={(v) => set({ proyecto_id: v })} /></Campo>
         <Campo etiqueta="Email del invitado (le llega la invitación de Google)">
           <input type="email" className={entrada} value={r.email ?? ''} onChange={(e) => set({ email: e.target.value })} placeholder="Vacío = solo en tu calendario" />

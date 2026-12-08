@@ -9,7 +9,7 @@ import { Boton, entrada, Vacio } from '../components/ui'
 import * as db from '../lib/datos'
 import { useStore } from '../lib/store'
 import type { Tarea } from '../lib/tipos'
-import { FormCliente } from './Clientes'
+import FormCliente from '../components/FormCliente'
 
 export default function ClienteFicha() {
   const { id } = useParams(); const ir = useNavigate()

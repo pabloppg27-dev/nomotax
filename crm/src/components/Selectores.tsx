@@ -2,15 +2,8 @@ import { useStore } from '../lib/store'
 import { PRIORIDADES, type Prioridad } from '../lib/tipos'
 import { entrada, NOMBRE_PRIORIDAD } from './ui'
 
-export function SelCliente({ value, onChange }: { value?: string | null; onChange: (v: string | null) => void }) {
-  const { clientes } = useStore()
-  return (
-    <select className={entrada} value={value ?? ''} onChange={(e) => onChange(e.target.value || null)}>
-      <option value="">— Sin cliente —</option>
-      {clientes.map((c) => <option key={c.id} value={c.id}>{c.nombre}{c.origen === 'externo' ? ' · externo' : ''}</option>)}
-    </select>
-  )
-}
+export { default as SelCliente } from './SelCliente'
+
 export function SelProyecto({ value, onChange }: { value?: string | null; onChange: (v: string | null) => void }) {
   const { proyectos } = useStore()
   return (

@@ -1,8 +1,11 @@
 import { useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Link, useNavigate } from 'react-router-dom'
 import { Plus } from 'lucide-react'
 import { Boton, Campo, entrada, Modal, Vacio } from '../components/ui'
+import FormCliente from '../components/FormCliente'
 import { SelCliente } from '../components/Selectores'
+import { buscarClientes } from '../lib/buscar'
 import * as db from '../lib/datos'
 import { useStore } from '../lib/store'
 import type { Proyecto } from '../lib/tipos'
@@ -44,6 +47,8 @@ export function NuevoProyecto({ onClose, base }: { onClose: () => void; base?: P
   const { recargar, clientes } = useStore(); const ir = useNavigate()
   const [p, setP] = useState<Partial<Proyecto>>(base ? { nombre: base.nombre + ' (copia)', tipo: base.tipo, modelos: base.modelos } : { tipo: 'normal', modelos: ['303', '111'] })
   const [otro, setOtro] = useState('')
+  const [q, setQ] = useState('')
+  const [alta, setAlta] = useState(false)
   const [elegidos, setElegidos] = useState<Set<string>>(new Set(base ? [] : clientes.filter((c) => c.origen === 'nomotax').map((c) => c.id)))
   const set = (x: Partial<Proyecto>) => setP((v) => ({ ...v, ...x }))
   const alternar = (m: string) => set({ modelos: p.modelos!.includes(m) ? p.modelos!.filter((x) => x !== m) : [...p.modelos!, m] })
@@ -85,8 +90,12 @@ export function NuevoProyecto({ onClose, base }: { onClose: () => void; base?: P
           <div>
             <span className="mb-1 flex text-xs font-medium text-muted">Clientes ({elegidos.size})
               <button className="ml-auto underline" onClick={() => setElegidos(new Set(elegidos.size ? [] : clientes.map((c) => c.id)))}>{elegidos.size ? 'Ninguno' : 'Todos'}</button></span>
+            <div className="mb-2 flex gap-2">
+              <input className={entrada} placeholder="Buscar cliente" value={q} onChange={(e) => setQ(e.target.value)} />
+              <Boton variante="suave" className="shrink-0" onClick={() => setAlta(true)}><Plus size={16} /> Nuevo</Boton>
+            </div>
             <ul className="max-h-56 overflow-y-auto rounded-lg border border-line">
-              {clientes.map((c) => (
+              {buscarClientes(clientes, q).map((c) => (
                 <li key={c.id}><label className="flex items-center gap-2 px-3 py-2 text-sm">
                   <input type="checkbox" checked={elegidos.has(c.id)} onChange={() => { const s = new Set(elegidos); if (s.has(c.id)) s.delete(c.id); else s.add(c.id); setElegidos(s) }} />
                   {c.nombre}{c.origen === 'externo' && <span className="text-xs text-muted">externo</span>}
@@ -98,6 +107,7 @@ export function NuevoProyecto({ onClose, base }: { onClose: () => void; base?: P
         {base && <p className="text-sm text-muted">Se copian los mismos clientes y modelos, todo en pendiente.</p>}
         <div className="flex justify-end border-t border-line pt-4"><Boton onClick={guardar} disabled={!p.nombre?.trim()}>Crear</Boton></div>
       </div>
+      {alta && createPortal(<FormCliente nombre={q.trim()} onClose={() => setAlta(false)} onCreado={(c) => { setElegidos((s) => new Set(s).add(c.id)); setQ('') }} />, document.body)}
     </Modal>
   )
 }

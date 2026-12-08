@@ -5,6 +5,7 @@ import Documentos, { rutaBase } from '../components/Documentos'
 import FilaTarea, { ordenar } from '../components/FilaTarea'
 import TareaDetalle from '../components/TareaDetalle'
 import SeccionReuniones from '../components/SeccionReuniones'
+import { SelCliente } from '../components/Selectores'
 import { Boton, entrada, Vacio } from '../components/ui'
 import * as db from '../lib/datos'
 import { useStore } from '../lib/store'
@@ -64,7 +65,6 @@ function TablaImpuestos({ p }: { p: Proyecto }) {
   const { cliente, clientes, recargar } = useStore()
   const [filas, setFilas] = useState<FilaImpuestos[]>([])
   const [soloPend, setSoloPend] = useState(false)
-  const [anadir, setAnadir] = useState('')
   const [modelo, setModelo] = useState('')
   const cargar = useCallback(async () => setFilas(await db.filasImpuestos(p.id)), [p.id])
   useEffect(() => { void cargar() }, [cargar])
@@ -124,13 +124,10 @@ function TablaImpuestos({ p }: { p: Proyecto }) {
       </div>
       <p className="mt-2 text-xs text-muted">Clic en una casilla: vacío = pendiente → ✓ hecho → – no aplica. Clic en el nombre = todo hecho.</p>
       <div className="mt-3 flex flex-wrap gap-2">
-        <select className={entrada + ' max-w-xs'} value={anadir} onChange={async (e) => {
-          const id = e.target.value; setAnadir(''); if (!id) return
+        <SelCliente className="w-full max-w-xs" vacio="+ Añadir cliente" opciones={fuera} onChange={async (id) => {
+          if (!id) return
           await db.crearFila({ proyecto_id: p.id, cliente_id: id, estados: Object.fromEntries(p.modelos.map((m) => [m, 'pendiente'])) }); await cargar()
-        }}>
-          <option value="">+ Añadir cliente</option>
-          {fuera.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
-        </select>
+        }} />
         <input className={entrada + ' w-36'} placeholder="+ Modelo" value={modelo} onChange={(e) => setModelo(e.target.value)}
           onKeyDown={async (e) => { if (e.key === 'Enter' && modelo.trim() && !p.modelos.includes(modelo.trim())) { await db.cambiarProyecto(p.id, { modelos: [...p.modelos, modelo.trim()] }); setModelo(''); await recargar() } }} />
       </div>
