@@ -90,7 +90,16 @@ export interface DatosIngreso {
   referencia?: string
 }
 
-export const esDemo = TARJETAS_MODO === 'demo'
+/**
+ * Simulado (sin Stripe): en local según TARJETAS_MODO y, siempre, en la cuenta demo «NomoTax Demo, S.L.» (es_demo),
+ * también en la web publicada. Lo fija useTarjetasDisponibles con la empresa que se está viendo.
+ */
+export let esDemo = TARJETAS_MODO === 'demo'
+let cuentaDemo = false
+export function usarCuentaDemo(es: boolean) {
+  cuentaDemo = es
+  esDemo = TARJETAS_MODO === 'demo' || es
+}
 
 /* ------------------------------------------------------------------ real */
 
@@ -113,7 +122,74 @@ function leerDemo(ownerId: string): Demo {
   } catch {
     /* sin almacenamiento */
   }
+  if (cuentaDemo) {
+    const d = inicialCuentaDemo(ownerId)
+    guardarDemo(ownerId, d)
+    return d
+  }
   return { cuenta: null, saldo: null, tarjetas: [], movimientos: [], iban: ibanDemo() }
+}
+
+/** La cuenta demo empieza ya dada de alta, con saldo, 4 tarjetas (de la empresa y de Marta, Pau y Javier) y movimientos recientes */
+function inicialCuentaDemo(ownerId: string): Demo {
+  const ahora = new Date()
+  const usuario = (n: number) => `de300000-0000-4000-8000-0000000001${String(n).padStart(2, '0')}`
+  const tarjeta = (id: string, alias: string, tipo: 'virtual' | 'fisica', ultimos4: string, asignada_a: string | null, user_id: string | null, limite_mensual: number | null, limite_compra: number | null, mesesAtras: number): Tarjeta => ({
+    id, alias, tipo, ultimos4, asignada_a, user_id, limite_mensual, limite_compra, trabajador_id: null,
+    titular_nombre: (asignada_a || 'NomoTax Demo, S.L.').slice(0, 26), marca: 'Visa', estado: 'activa',
+    exp_mes: ahora.getMonth() + 1, exp_anio: ahora.getFullYear() + 3,
+    created_at: new Date(ahora.getFullYear(), ahora.getMonth() - mesesAtras, 3, 10).toISOString(),
+  })
+  const tarjetas = [
+    tarjeta('demo-empresa', tr('Marketing y software'), 'virtual', '4821', null, null, 8000, 3000, 6),
+    tarjeta('demo-marta', tr('Viajes y clientes'), 'fisica', '3307', 'Marta Soler Vidal', usuario(1), 3000, 1000, 5),
+    tarjeta('demo-pau', tr('Comercial'), 'fisica', '9164', 'Pau Ribas Comas', usuario(4), 1500, 300, 4),
+    tarjeta('demo-javier', tr('Herramientas de desarrollo'), 'virtual', '5572', 'Javier Ortega Prats', usuario(2), 800, 400, 3),
+  ]
+  // [días atrás, tarjeta, importe (negativo = ingreso), comercio, rechazo]
+  const M: [number, string | null, number, string, string?][] = [
+    [0, 'demo-pau', 42.8, 'Restaurant El Racó del Port'],
+    [1, 'demo-empresa', 1240, 'Google Ads'],
+    [1, 'demo-javier', 54.45, 'GitHub, Inc.'],
+    [2, 'demo-marta', 186.2, 'Renfe Viajeros'],
+    [3, 'demo-pau', 18.6, 'Uber BV'],
+    [4, 'demo-empresa', 690, 'LinkedIn Ads'],
+    [5, 'demo-javier', 412, 'Figma, Inc.', 'Supera el límite por compra'],
+    [5, 'demo-javier', 145, 'Figma, Inc.'],
+    [6, 'demo-marta', 312, 'Hotel Born Palma'],
+    [7, 'demo-marta', 248.6, 'Vueling Airlines'],
+    [8, null, -15000, 'Ingreso por transferencia'],
+    [9, 'demo-empresa', 168, 'Google Workspace'],
+    [10, 'demo-pau', 11.9, 'Parking Centre Gràcia'],
+    [11, 'demo-empresa', 96, 'Notion Labs'],
+    [13, 'demo-javier', 39, 'JetBrains s.r.o.'],
+    [15, 'demo-marta', 128.5, 'Restaurant Can Culleretes'],
+    [18, 'demo-empresa', 1580, 'Google Ads'],
+    [21, 'demo-pau', 32.4, 'Renfe Rodalies'],
+    [24, 'demo-empresa', 720, 'LinkedIn Ads'],
+    [27, 'demo-marta', 465, 'Hotel Mitte Berlin'],
+    [30, null, -20000, 'Ingreso por transferencia'],
+    [33, 'demo-empresa', 1390, 'Google Ads'],
+    [38, 'demo-javier', 54.45, 'GitHub, Inc.'],
+    [41, 'demo-pau', 64.3, 'Restaurant Jardí Eixample'],
+  ]
+  let saldo = 0
+  const movimientos: Movimiento[] = M.map(([dias, tarjeta_id, importe, comercio, motivo], i) => {
+    const estado: EstadoMov = motivo ? 'rechazada' : 'aprobada'
+    if (estado === 'aprobada') saldo -= importe
+    const fecha = new Date(ahora.getTime() - dias * 864e5 - (i % 5) * 37 * 6e4)
+    return {
+      id: `demo-mov-${i + 1}`, tarjeta_id, importe, moneda: 'EUR', estado, motivo: motivo ? tr(motivo) : null,
+      comercio: importe < 0 ? tr(comercio) : comercio, categoria: importe < 0 ? 'ingreso' : null, fecha: fecha.toISOString(),
+    }
+  })
+  return {
+    cuenta: { owner_id: ownerId, stripe_account_id: 'acct_demo_nomotax', estado: 'activa', emision_activa: true, requisitos: [] },
+    saldo: Math.round(saldo * 100) / 100,
+    tarjetas,
+    movimientos,
+    iban: 'ES91 2100 0418 4502 0005 1332',
+  }
 }
 
 function guardarDemo(ownerId: string, d: Demo) {

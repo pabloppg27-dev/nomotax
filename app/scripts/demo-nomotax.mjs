@@ -82,6 +82,8 @@ const CLIENTES = [
   { k: 'berlin', nombre: 'Berliner Datenwerk GmbH', nif: 'DE298765431', email: 'accounting@datenwerk.example', direccion: 'Torstraße 140', cp: '10119', ciudad: 'Berlin', provincia: null, pais: 'Alemania', dias: [14, 21], intra: true },
   { k: 'coast', nombre: 'Coastline Ventures LLC', nif: '87-1234567', email: 'ap@coastlineventures.example', direccion: '500 Brickell Ave, Suite 1200', cp: 'FL 33131', ciudad: 'Miami', provincia: null, pais: 'Estados Unidos', dias: [20, 30], fuera: true },
   { k: 'academia', nombre: 'Academia Formación Digital, S.L.', nif: cif('B', 41, 70288), email: 'admin@formaciondigital.example', direccion: 'Avenida de la Constitución 14', cp: '41001', ciudad: 'Sevilla', provincia: 'Sevilla', pais: 'España', dias: [20, 35] },
+  { k: 'retail', nombre: 'Cadena Retail Levante, S.A.', nif: cif('A', 3, 48127), email: 'proveedores@retaillevante.example', direccion: 'Avenida de Elche 160', cp: '03008', ciudad: 'Alicante', provincia: 'Alicante', pais: 'España', dias: [30, 45] },
+  { k: 'seguros', nombre: 'Horizonte Mutual Seguros, S.A.', nif: cif('A', 28, 70954), email: 'cuentasapagar@horizontemutual.example', direccion: 'Paseo de la Castellana 141', cp: '28046', ciudad: 'Madrid', provincia: 'Madrid', pais: 'España', dias: [20, 40] },
 ]
 const C = Object.fromEntries(CLIENTES.map((c, i) => [c.k, { ...c, v: `c${i + 1}` }]))
 
@@ -109,11 +111,12 @@ const factura = (k, fecha, lineas, extra = {}) => {
 // Cuotas mensuales (se facturan el primer día laborable del mes)
 for (let m = 1; m <= 11; m++) {
   const f = laborable(fechaDe(2026, m, 1 + (m === 1 ? 1 : 0)))
-  factura('hotel', f, [[`Mantenimiento evolutivo de la plataforma de reservas · ${MESES[m - 1]} 2026\nSoporte 24/7, mejoras y hosting gestionado`, 9500]])
-  factura('logistica', f, [[`Soporte y desarrollo de la app de gestión de flotas · ${MESES[m - 1]} 2026`, 7200]])
-  factura('agora', f, [[`Equipo dedicado de desarrollo · ${MESES[m - 1]} 2026\n2 perfiles senior a tiempo completo`, 6500]])
-  factura('clinicas', f, [[`Mantenimiento web, CRM de pacientes y cita online · ${MESES[m - 1]} 2026`, 2400]])
-  if (m >= 4) factura('berlin', f, [[`Software development services · ${MONTHS[m - 1]} 2026\nDedicated backend team (data pipelines)`, 5000]])
+  factura('hotel', f, [[`Mantenimiento evolutivo de la plataforma de reservas · ${MESES[m - 1]} 2026\nSoporte 24/7, mejoras y hosting gestionado`, 14500]])
+  factura('logistica', f, [[`Soporte y desarrollo de la app de gestión de flotas · ${MESES[m - 1]} 2026`, 11800]])
+  factura('agora', f, [[`Equipo dedicado de desarrollo · ${MESES[m - 1]} 2026\n4 perfiles senior a tiempo completo`, 13000]])
+  factura('clinicas', f, [[`Mantenimiento web, CRM de pacientes y cita online · ${MESES[m - 1]} 2026`, 3900]])
+  if (m >= 4) factura('berlin', f, [[`Software development services · ${MONTHS[m - 1]} 2026\nDedicated backend team (data pipelines)`, 9800]])
+  if (m >= 9) factura('retail', f, [[`Mantenimiento y soporte de la app de pedidos · ${MESES[m - 1]} 2026`, 4800]])
 }
 // Proyectos
 const P = [
@@ -137,6 +140,12 @@ const P = [
   ['moda', '2026-10-05', [['App móvil de fidelización · anticipo 40%\nSegún presupuesto aceptado', 19600]]],
   ['hotel', '2026-10-19', [['Auditoría de seguridad y rendimiento\nPentest externo y plan de mejoras', 5400]]],
   ['moda', '2026-11-16', [['App móvil de fidelización · entrega intermedia 30%', 14700]]],
+  ['retail', '2026-04-27', [['App de pedidos online y click & collect · Fase 1\nDiseño, app iOS/Android y backoffice de tiendas', 38000]]],
+  ['seguros', '2026-06-22', [['Portal del mediador\nCotizador, emisión de pólizas y gestión de siniestros', 42000]]],
+  ['retail', '2026-08-24', [['App de pedidos online y click & collect · Fase 2\nProgramas de fidelidad y pagos en tienda', 29500]]],
+  ['seguros', '2026-10-12', [['Migración de los sistemas a la nube (AWS)\nArquitectura, migración y plan de continuidad', 26500]]],
+  ['agora', '2026-11-23', [['Integración de Bizum y pagos instantáneos\nAPI, conciliación y pruebas con el banco', 18500]]],
+  ['hotel', '2026-11-09', [['Motor de precios dinámicos\nModelo de previsión de demanda e integración con el PMS', 24000]]],
 ]
 for (const [k, f, l] of P) factura(k, f, l)
 // Una vencida y sin cobrar (para enseñar el aviso)
@@ -167,6 +176,7 @@ const PROV = {
   diseno: { proveedor: 'Laura Méndez Ruiz (diseño UX freelance)', nif: dni(47120583) },
   abogados: { proveedor: 'Serra & Associats Advocats, S.L.P.', nif: cif('B', 8, 80344) },
   kodigo: { proveedor: 'Kódigo Studio, S.L.', nif: cif('B', 46, 33190) },
+  backend: { proveedor: 'Marc Puig Serra (desarrollo backend freelance)', nif: dni(39284716) },
   limpieza: { proveedor: 'Netejes Eixample, S.L.', nif: cif('B', 8, 25576) },
 }
 for (let m = 1; m <= 11; m++) {
@@ -176,19 +186,23 @@ for (let m = 1; m <= 11; m++) {
   gasto({ ...PROV.luz, fecha: laborable(fechaDe(2026, m, 6)), concepto: `Electricidad oficina · ${mes}`, categoria: 'suministros', base: 260 + entre(0, 140) + entre(0, 99) / 100 })
   gasto({ ...PROV.tel, fecha: laborable(fechaDe(2026, m, 9)), concepto: `Fibra 1 Gb y 6 líneas móviles · ${mes}`, categoria: 'suministros', base: 189.5 })
   gasto({ ...PROV.limpieza, fecha: ultimoLaborable(2026, m), concepto: `Limpieza de la oficina · ${mes}`, categoria: 'otros', base: 420 })
-  gasto({ proveedor: 'Amazon Web Services EMEA SARL', fecha: laborable(fechaDe(2026, m, 3)), concepto: `Servidores y bases de datos (AWS) · ${mes}`, categoria: 'software', base: 1650 + m * 70 + entre(0, 180), iva: 0, serie: 'EUINES26' })
+  gasto({ proveedor: 'Amazon Web Services EMEA SARL', fecha: laborable(fechaDe(2026, m, 3)), concepto: `Servidores y bases de datos (AWS) · ${mes}`, categoria: 'software', base: 3200 + m * 150 + entre(0, 400), iva: 0, serie: 'EUINES26' })
   gasto({ proveedor: 'Google Cloud EMEA Ltd', fecha: laborable(fechaDe(2026, m, 2)), concepto: `Google Workspace (12 usuarios) · ${mes}`, categoria: 'software', base: 168, iva: 0, serie: 'GWS' })
   gasto({ proveedor: 'Figma, Inc. · GitHub, Inc. · Slack Technologies', fecha: laborable(fechaDe(2026, m, 5)), concepto: `Licencias de diseño y desarrollo · ${mes}`, categoria: 'software', base: 412, iva: 0, serie: 'SAAS' })
-  gasto({ proveedor: 'Google Ireland Ltd (Google Ads)', fecha: ultimoLaborable(2026, m), concepto: `Campañas de Google Ads · ${mes}`, categoria: 'publicidad', base: 1200 + entre(0, 900), iva: 0, serie: 'ADS' })
+  gasto({ proveedor: 'Google Ireland Ltd (Google Ads)', fecha: ultimoLaborable(2026, m), concepto: `Campañas de Google Ads · ${mes}`, categoria: 'publicidad', base: 2400 + entre(0, 1500), iva: 0, serie: 'ADS' })
   gasto({ proveedor: 'LinkedIn Ireland Unlimited Company', fecha: ultimoLaborable(2026, m), concepto: `Publicidad en LinkedIn · ${mes}`, categoria: 'publicidad', base: 600 + entre(0, 400), iva: 0, serie: 'LI' })
   gasto({ proveedor: 'CaixaBank, S.A.', fecha: ultimoLaborable(2026, m), concepto: `Comisiones de mantenimiento y transferencias · ${mes}`, categoria: 'bancos', base: 38 + entre(0, 20), iva: 0, serie: 'COM' })
   if (m <= 10) gasto({ ...PROV.diseno, fecha: ultimoLaborable(2026, m), concepto: `Diseño de interfaces · ${mes}`, categoria: 'profesionales', base: 2500, irpf: 15, numero: `LM-${pad(m)}/26`, pago: laborable(sumarDias(ultimoLaborable(2026, m), 5)) })
+  gasto({ ...PROV.backend, fecha: ultimoLaborable(2026, m), concepto: `Desarrollo backend (integraciones y APIs) · ${mes}`, categoria: 'profesionales', base: 4200, irpf: 15, numero: `MP-${pad(m)}/26`, pago: laborable(sumarDias(ultimoLaborable(2026, m), 5)) })
+  if (m >= 4) gasto({ ...PROV.kodigo, fecha: ultimoLaborable(2026, m), concepto: `Equipo móvil externo (bolsa mensual de horas) · ${mes}`, categoria: 'profesionales', base: 6500 })
   if (m % 3 === 0) gasto({ ...PROV.abogados, fecha: ultimoLaborable(2026, m), concepto: `Asesoramiento jurídico (contratos y protección de datos) · ${trimestre(fechaDe(2026, m, 1))}T`, categoria: 'profesionales', base: 1450, irpf: 15 })
 }
 // Subcontratación y puntuales
 gasto({ ...PROV.kodigo, fecha: '2026-03-27', concepto: 'Subcontratación desarrollo móvil · MVP Coastline (hito 1)', categoria: 'profesionales', base: 8500 })
 gasto({ ...PROV.kodigo, fecha: '2026-06-26', concepto: 'Subcontratación desarrollo móvil · MVP Coastline (hito 2)', categoria: 'profesionales', base: 8500 })
 gasto({ ...PROV.kodigo, fecha: '2026-10-23', concepto: 'Subcontratación desarrollo app de fidelización', categoria: 'profesionales', base: 9800 })
+gasto({ proveedor: 'Estudio de Diseño Nord, S.L.', nif: cif('B', 8, 52617), fecha: '2026-05-15', concepto: 'Diseño UX/UI de la app de pedidos · Cadena Retail Levante', categoria: 'profesionales', base: 12500 })
+gasto({ proveedor: 'CiberAudit Consultores, S.L.', nif: cif('B', 28, 64408), fecha: '2026-10-28', concepto: 'Pentest y auditoría de seguridad del portal del mediador', categoria: 'profesionales', base: 9800 })
 gasto({ proveedor: 'Mutua de Seguros Profesionales', nif: cif('G', 28, 11873), fecha: '2026-01-12', concepto: 'Seguro de responsabilidad civil profesional 2026', categoria: 'seguros', base: 1850, iva: 0 })
 gasto({ proveedor: 'Mutua de Seguros Profesionales', nif: cif('G', 28, 11873), fecha: '2026-03-02', concepto: 'Seguro multirriesgo de la oficina 2026', categoria: 'seguros', base: 640, iva: 0 })
 gasto({ proveedor: 'Fira de Barcelona', nif: cif('Q', 8, 73004), fecha: '2026-05-04', concepto: 'Stand en feria tecnológica (4YFN)', categoria: 'publicidad', base: 4500 })
@@ -404,7 +418,7 @@ const TICKETS = [
   return { id: `ticket-${i + 1}`, w: TRAB.find((x) => x.v === v), fecha, hora, proveedor, nif, direccion, categoria, concepto, iva, lineas, total, base, cuota: r2(total - base), numero: `T${pad(1000 + i * 1371, 4)}` }
 })
 // Cartera de Pau (comercial): las facturas y presupuestos de estos clientes los ha hecho él
-const CARTERA_PAU = ['costa', 'bodegas', 'moda', 'academia']
+const CARTERA_PAU = ['costa', 'bodegas', 'moda', 'academia', 'retail']
 const autor = (k) => (CARTERA_PAU.includes(k) ? `'${TRAB[3].user}'` : 'null')
 const pdfs = generarPdfs({ APP, EMPRESA, CCC, TRAB, nominas, tickets: TICKETS, certificados })
 
