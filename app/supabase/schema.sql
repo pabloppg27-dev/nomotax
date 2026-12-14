@@ -332,7 +332,7 @@ create policy "gastos: todo" on public.expenses
 --   {usuario}/gastos/…  {usuario}/facturas/…  {usuario}/logo/…
 -- ---------------------------------------------------------------------
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('documentos', 'documentos', false, 15728640,
+values ('documentos', 'documentos', false, 52428800,
         array['application/pdf', 'image/jpeg', 'image/png', 'image/webp'])
 on conflict (id) do nothing;
 

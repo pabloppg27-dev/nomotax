@@ -17,7 +17,8 @@ export async function prepararArchivo(file: File): Promise<File> {
     throw new Error(t('«{name}» no es un PDF ni una imagen', { name: file.name }))
   }
   if (tipo === 'application/pdf') {
-    if (file.size > 15 * 1024 * 1024) throw new Error(t('«{name}» supera los 15 MB', { name: file.name }))
+    // Mismo tope que el almacén «documentos» (supabase/subidas-50mb.sql): las notas simples no se pueden reducir
+    if (file.size > 50 * 1024 * 1024) throw new Error(t('«{name}» supera los 50 MB', { name: file.name }))
     return file
   }
   const esHeic = /heic|heif/i.test(tipo) || /\.(heic|heif)$/i.test(file.name)

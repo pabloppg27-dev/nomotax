@@ -2048,6 +2048,7 @@ export const EN: Record<string, string> = {
   "Ese día ya está como festivo": "That day is already a holiday",
   "«{name}» no es un PDF, CSV ni Excel": "“{name}” isn't a PDF, CSV or Excel file",
   "«{name}» supera los 15 MB": "“{name}” is larger than 15 MB",
+  "«{name}» supera los 50 MB": "“{name}” is larger than 50 MB",
   "«{name}» está vacío": "“{name}” is empty",
   "No se pudo cargar Google Maps": "Could not load Google Maps",
   "Sin respuesta del buscador de direcciones": "No response from the address search",
