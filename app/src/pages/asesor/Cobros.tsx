@@ -91,7 +91,7 @@ export default function CobrosAsesor() {
                     {c.laboral && c.totalMes !== null && <span className="block text-xs text-muted">{importe(c.totalMes)}/mes en total</span>}
                   </td>
                   <td className={cx('row-start-2 justify-self-end text-sm md:px-4 md:py-3', dias !== null && dias <= 7 ? 'font-medium text-ink' : 'text-muted')}>
-                    {cobro ? `${fecha(cobro)}${dias === 0 ? ' · hoy' : dias !== null && dias <= 7 ? ` · en ${dias} día${dias === 1 ? '' : 's'}` : ''}` : 'Sin fecha'}
+                    {cobro ? `${fecha(cobro)}${dias === 0 ? ' - hoy' : dias !== null && dias <= 7 ? ` - en ${dias} día${dias === 1 ? '' : 's'}` : ''}` : 'Sin fecha'}
                   </td>
                   <td className="col-span-2 flex justify-end gap-2 pt-2 md:table-cell md:px-4 md:py-3 md:text-right">
                     <Button
@@ -146,7 +146,7 @@ export default function CobrosAsesor() {
       )}
 
       <EditorPlan perfil={editar} onClose={() => setEditar(null)} onGuardado={cargar} />
-      <Modal open={Boolean(historial)} onClose={() => setHistorial(null)} title={historial ? `Facturas de NomoTax · ${nombreDe(historial)}` : ''} wide>
+      <Modal open={Boolean(historial)} onClose={() => setHistorial(null)} title={historial ? `Facturas de NomoTax - ${nombreDe(historial)}` : ''} wide>
         {historial && <HistorialFacturacion perfil={historial} />}
       </Modal>
     </>

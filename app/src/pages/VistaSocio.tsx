@@ -88,10 +88,10 @@ export default function VistaSocio({ embebido = false }: { embebido?: boolean })
           </p>
         ) : (
           <div>
-            <p className="text-sm text-muted">{t('Vista de socio')}{rol && rol !== 'socio' ? t(' · así lo ven tus socios') : ''}</p>
+            <p className="text-sm text-muted">{t('Vista de socio')}{rol && rol !== 'socio' ? t(' - así lo ven tus socios') : ''}</p>
             <h1 className="text-2xl font-semibold tracking-tight sm:text-[28px]">{empresa}</h1>
             <p className="mt-1 text-[15px] text-muted">
-              {t('Del')} {fecha(desde)} al {fecha(hasta)} {t('· comparado con el mismo periodo del año anterior. Importes sin IVA.')}
+              {t('Del')} {fecha(desde)} al {fecha(hasta)} {t('- comparado con el mismo periodo del año anterior. Importes sin IVA.')}
             </p>
           </div>
         )}
@@ -119,7 +119,7 @@ export default function VistaSocio({ embebido = false }: { embebido?: boolean })
               <p className={cx('num mt-2 text-5xl font-semibold tracking-tight', c.resultado < 0 && 'text-red-300')}>{eur(c.resultado)}</p>
               <p className="mt-3 text-sm text-white/60">
                 {c.margen === null ? t('Sin ventas en el periodo') : t('Margen {v1}% sobre ventas', { v1: (c.margen * 100).toLocaleString('es-ES', { maximumFractionDigits: 1 }) })}
-                {' · '}
+                {' - '}
                 {anioAnt}: {eur(c.resultadoAnt)}
               </p>
               <div className="pointer-events-none absolute -bottom-16 -right-16 size-48 rounded-full bg-lima/15 blur-2xl" />
@@ -134,7 +134,7 @@ export default function VistaSocio({ embebido = false }: { embebido?: boolean })
 
           <Card className="p-5 sm:p-6">
             <h2 className="font-semibold">{t('Ventas y gastos por mes')}</h2>
-            <p className="mb-4 text-sm text-muted">{hasta.slice(0, 4)} {t('· según la contabilidad (gastos incluye personal y amortizaciones)')}</p>
+            <p className="mb-4 text-sm text-muted">{hasta.slice(0, 4)} {t('- según la contabilidad (gastos incluye personal y amortizaciones)')}</p>
             <MonthlyChart meses={meses} anio={Number(hasta.slice(0, 4))} series={[{ key: 'ingresos', label: t('Ventas'), color: '#111110' }, { key: 'gastos', label: t('Gastos'), color: '#b3e04d' }]} />
           </Card>
 

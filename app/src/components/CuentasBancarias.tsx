@@ -164,7 +164,7 @@ export default function CuentasBancarias() {
                           c.swift ? `SWIFT ${c.swift}` : null,
                         ]
                           .filter(Boolean)
-                          .join(' · ')}
+                          .join(' - ')}
                       </p>
                       {c.banco && <p className="truncate text-xs text-muted">{c.banco}</p>}
                     </div>
@@ -247,7 +247,7 @@ function FormCuenta({
           <Select value={c.moneda} onChange={set('moneda')}>
             {MONEDAS.map((x) => (
               <option key={x.codigo} value={x.codigo}>
-                {x.codigo} · {x.nombre}
+                {x.codigo} - {x.nombre}
               </option>
             ))}
           </Select>

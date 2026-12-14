@@ -49,15 +49,15 @@ export function facturaDelDia(p: PerfilFacturable, hoy: string): { lineas: Linea
     let titulo: string
     if (cuota.periodo === 'anual') {
       const fin = new Date(y, m - 1 + 11, 1)
-      titulo = `${cuota.plan.nombre} · anualidad ${MESES_CORTOS[m - 1]} ${String(y).slice(2)} – ${MESES_CORTOS[fin.getMonth()]} ${String(fin.getFullYear()).slice(2)}`
+      titulo = `${cuota.plan.nombre} - anualidad ${MESES_CORTOS[m - 1]} ${String(y).slice(2)} – ${MESES_CORTOS[fin.getMonth()]} ${String(fin.getFullYear()).slice(2)}`
     } else {
-      titulo = `${cuota.plan.nombre} · ${mesCorto(y, m)}`
+      titulo = `${cuota.plan.nombre} - ${mesCorto(y, m)}`
     }
     lineas.push({ concepto: `Plan ${titulo}\nAsesoría fiscal y contable`, cantidad: 1, precio: cuota.cantidad, iva: IVA_NOMOTAX })
   }
   if (cuota.laboral) {
     lineas.push({
-      concepto: `Gestión laboral · ${mesCorto(y, m)}\nNóminas y seguros sociales`,
+      concepto: `Gestión laboral - ${mesCorto(y, m)}\nNóminas y seguros sociales`,
       cantidad: cuota.laboral.nominas,
       precio: cuota.laboral.precio,
       iva: IVA_NOMOTAX,
@@ -65,5 +65,5 @@ export function facturaDelDia(p: PerfilFacturable, hoy: string): { lineas: Linea
   }
   if (!lineas.length) return null
   const resumen = [tocaPlan ? 'Asesoría fiscal y contable' : null, cuota.laboral ? 'gestión laboral' : null].filter(Boolean).join(' y ')
-  return { lineas, resumen: `${resumen.charAt(0).toUpperCase()}${resumen.slice(1)} · ${mesCorto(y, m)}` }
+  return { lineas, resumen: `${resumen.charAt(0).toUpperCase()}${resumen.slice(1)} - ${mesCorto(y, m)}` }
 }

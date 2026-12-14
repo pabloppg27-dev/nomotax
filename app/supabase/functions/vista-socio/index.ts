@@ -21,7 +21,7 @@ const CUENTA_CATEGORIA = {
 	otros: "629"
 };
 const LARGO = 8;
-/** 430 + 3 → 43000003 · 4751 → 47510000 */
+/** 430 + 3 → 43000003 - 4751 → 47510000 */
 function subcuenta(base, n = 0) {
 	const s = base.padEnd(LARGO, "0");
 	if (!n) return s;
@@ -92,14 +92,14 @@ function generarAsientos(d) {
 		});
 		lista.push({
 			fecha: f.fecha,
-			concepto: `${f.tipo === "rectificativa" ? "Rectificativa" : "Factura"} ${f.numero ?? ""} · ${f.cliente?.nombre ?? ""}`.trim(),
+			concepto: `${f.tipo === "rectificativa" ? "Rectificativa" : "Factura"} ${f.numero ?? ""} - ${f.cliente?.nombre ?? ""}`.trim(),
 			origen: "factura",
 			documento: f.numero ?? void 0,
 			apuntes
 		});
 		if (f.estado === "cobrada" && total) lista.push({
 			fecha: f.fecha_cobro ?? f.fecha,
-			concepto: `${total < 0 ? "Abono" : "Cobro"} ${f.numero ?? ""} · ${f.cliente?.nombre ?? ""}`.trim(),
+			concepto: `${total < 0 ? "Abono" : "Cobro"} ${f.numero ?? ""} - ${f.cliente?.nombre ?? ""}`.trim(),
 			origen: "cobro",
 			documento: f.numero ?? void 0,
 			apuntes: [{
@@ -144,14 +144,14 @@ function generarAsientos(d) {
 		});
 		lista.push({
 			fecha: g.fecha,
-			concepto: `Factura recibida ${g.numero ?? ""} · ${g.proveedor ?? ""}`.replace(/\s+/g, " ").trim(),
+			concepto: `Factura recibida ${g.numero ?? ""} - ${g.proveedor ?? ""}`.replace(/\s+/g, " ").trim(),
 			origen: "gasto",
 			documento: g.numero ?? void 0,
 			apuntes
 		});
 		if (g.pagado !== false && aPagar) lista.push({
 			fecha: g.fecha_pago ?? g.fecha,
-			concepto: `Pago ${g.numero ?? ""} · ${g.proveedor ?? ""}`.replace(/\s+/g, " ").trim(),
+			concepto: `Pago ${g.numero ?? ""} - ${g.proveedor ?? ""}`.replace(/\s+/g, " ").trim(),
 			origen: "pago",
 			documento: g.numero ?? void 0,
 			apuntes: [{
@@ -196,13 +196,13 @@ function generarAsientos(d) {
 		});
 		lista.push({
 			fecha,
-			concepto: `Nómina ${String(n.mes).padStart(2, "0")}/${n.anio} · ${quien}`,
+			concepto: `Nómina ${String(n.mes).padStart(2, "0")}/${n.anio} - ${quien}`,
 			origen: "nomina",
 			apuntes
 		});
 		if (Number(n.neto)) lista.push({
 			fecha,
-			concepto: `Pago nómina ${String(n.mes).padStart(2, "0")}/${n.anio} · ${quien}`,
+			concepto: `Pago nómina ${String(n.mes).padStart(2, "0")}/${n.anio} - ${quien}`,
 			origen: "pago",
 			apuntes: [{
 				cuenta: subcuenta("465"),
@@ -273,7 +273,7 @@ function amortizaciones(inmovilizados, hasta) {
 			acumulado = r2$1(acumulado + cuota);
 			out.push({
 				fecha: fin,
-				concepto: `Amortización ${String(mes).padStart(2, "0")}/${anio} · ${i.nombre}`,
+				concepto: `Amortización ${String(mes).padStart(2, "0")}/${anio} - ${i.nombre}`,
 				origen: "amortizacion",
 				apuntes: [{
 					cuenta: subcuenta(i.cuenta.startsWith("20") ? "680" : "681"),

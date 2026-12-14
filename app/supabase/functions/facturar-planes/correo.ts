@@ -38,13 +38,13 @@ export function textoFactura(d: DatosCorreoFactura) {
     "",
     `Te adjuntamos la factura ${d.numero} del ${fechaLarga(d.fecha)}.`,
     "",
-    ...d.lineas.map((l) => `· ${l.concepto.split("\n")[0]}: ${eur(l.cantidad * l.precio)}`),
+    ...d.lineas.map((l) => `- ${l.concepto.split("\n")[0]}: ${eur(l.cantidad * l.precio)}`),
     `Total: ${eur(d.total)} (IVA incluido, retención descontada)`,
     "",
     d.iban ? `Pago por transferencia a ${d.iban}, indicando ${d.numero}.` : "",
     `También la tienes en NomoTax Business Hub, en Gastos: ${APP_URL}/gastos`,
     "",
-    `¿Dudas? WhatsApp ${WHATSAPP} · ${TELEFONO} · info@nomotax.io`,
+    `¿Dudas? WhatsApp ${WHATSAPP} - ${TELEFONO} - info@nomotax.io`,
     "",
     "Un saludo,",
     "El equipo de NomoTax",
@@ -117,12 +117,12 @@ export function htmlFactura(d: DatosCorreoFactura) {
   </td></tr>
   <tr><td style="padding:8px 32px 30px 32px;font:14px/1.6 Helvetica,Arial,sans-serif;color:#111110;border-top:1px solid #efefea">
     <p style="margin:18px 0 4px 0">¿Dudas con la factura? Estamos a un mensaje:</p>
-    <a href="${WHATSAPP}" style="color:#111110;font-weight:600">WhatsApp</a> &nbsp;·&nbsp;
-    <a href="tel:+34642757633" style="color:#111110;font-weight:600">${TELEFONO}</a> &nbsp;·&nbsp;
+    <a href="${WHATSAPP}" style="color:#111110;font-weight:600">WhatsApp</a> &nbsp;-&nbsp;
+    <a href="tel:+34642757633" style="color:#111110;font-weight:600">${TELEFONO}</a> &nbsp;-&nbsp;
     <a href="mailto:info@nomotax.io" style="color:#111110;font-weight:600">info@nomotax.io</a>
     <p style="margin:18px 0 0 0">Un saludo,<br><strong>El equipo de NomoTax</strong></p>
   </td></tr>
 </table>
-<p style="font:12px Helvetica,Arial,sans-serif;color:#9a9a94;margin:16px 0 0 0">NomoTax · <a href="https://nomotax.io" style="color:#9a9a94">nomotax.io</a></p>
+<p style="font:12px Helvetica,Arial,sans-serif;color:#9a9a94;margin:16px 0 0 0">NomoTax - <a href="https://nomotax.io" style="color:#9a9a94">nomotax.io</a></p>
 </td></tr></table></body></html>`;
 }

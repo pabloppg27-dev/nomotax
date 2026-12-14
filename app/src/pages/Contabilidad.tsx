@@ -242,7 +242,7 @@ export default function Contabilidad() {
           {vista === 'diario' && <Diario calc={calc} />}
           {vista === 'mayor' && <Mayor calc={calc} />}
           {vista === 'sumas' && <Sumas calc={calc} />}
-          {vista === 'pyg' && <Informe lineas={perdidasYGanancias(calc.delPeriodo).lineas} titulo={tx('Cuenta de pérdidas y ganancias')} sub={tx('Del {v1} al {v2} · modelo PYMES', { v1: fecha(desde), v2: fecha(hasta) })} />}
+          {vista === 'pyg' && <Informe lineas={perdidasYGanancias(calc.delPeriodo).lineas} titulo={tx('Cuenta de pérdidas y ganancias')} sub={tx('Del {v1} al {v2} - modelo PYMES', { v1: fecha(desde), v2: fecha(hasta) })} />}
           {vista === 'balance' && <Balance calc={calc} hasta={hasta} />}
           {vista === 'inmovilizado' && <InmovilizadoVista datos={datos} hasta={hasta} />}
           {vista === 'inventario' && <InventarioVista datos={datos} ownerId={ownerId} isAdvisor={isAdvisor} hasta={hasta} onChanged={cargar} />}
@@ -404,7 +404,7 @@ function Mayor({ calc }: { calc: Calc }) {
         <SelectBuscable
           value={cuenta}
           onChange={setCuenta}
-          opciones={cuentas.map((c) => ({ value: c.cuenta, label: `${c.cuenta} · ${tx(c.nombre)}` }))}
+          opciones={cuentas.map((c) => ({ value: c.cuenta, label: `${c.cuenta} - ${tx(c.nombre)}` }))}
           buscarPlaceholder={tx('Buscar por número o nombre de cuenta…')}
         />
       </Field>
@@ -460,7 +460,7 @@ function Sumas({ calc }: { calc: Calc }) {
   const fila = (l: (typeof ss.lineas)[number], grupo = false) => (
     <tr key={(grupo ? 'g' : '') + l.cuenta} className={cx('border-b border-line', grupo && 'bg-paper font-semibold')}>
       <td className="px-3 py-2">{l.cuenta}</td>
-      <td className="px-3 py-2">{grupo ? tx('Grupo {cuenta} · {nombre}', { cuenta: l.cuenta, nombre: tx(l.nombre) }) : tx(l.nombre)}</td>
+      <td className="px-3 py-2">{grupo ? tx('Grupo {cuenta} - {nombre}', { cuenta: l.cuenta, nombre: tx(l.nombre) }) : tx(l.nombre)}</td>
       <td className="px-3 py-2 text-right">{eur(l.debe)}</td>
       <td className="px-3 py-2 text-right">{eur(l.haber)}</td>
       <td className="px-3 py-2 text-right">{l.saldoDeudor ? eur(l.saldoDeudor) : ''}</td>
@@ -755,7 +755,7 @@ function EditorAsiento({ inicial, ownerId, onClose, onSaved }: { inicial: Partia
       footer={
         <>
           <span className={cx('mr-auto text-sm', cuadra ? 'text-verde' : 'text-ambar')}>
-            {tx('Debe')} {eur(td)} {tx('· Haber')} {eur(th)} {cuadra ? tx('· cuadra') : tx('· no cuadra')}
+            {tx('Debe')} {eur(td)} {tx('- Haber')} {eur(th)} {cuadra ? tx('- cuadra') : tx('- no cuadra')}
           </span>
           <Button variant="secondary" onClick={onClose}>
             {tx('Cancelar')}

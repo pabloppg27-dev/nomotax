@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Deja la copia automática funcionando siempre en este Mac (se arranca sola al iniciar sesión).
-# Uso: npm run sincronizar:instalar      ·  Para quitarla: npm run sincronizar:quitar
+# Uso: npm run sincronizar:instalar      -  Para quitarla: npm run sincronizar:quitar
 set -e
 APP="$(cd "$(dirname "$0")/.." && pwd)"
 PLIST="$HOME/Library/LaunchAgents/io.nomotax.copia-clientes.plist"

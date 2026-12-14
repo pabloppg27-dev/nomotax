@@ -85,7 +85,7 @@ export default function CobroFactura({
         <h2 className="mb-3 font-semibold">{t('Cobro')}</h2>
         <p className="mb-3 text-sm text-muted">
           {t('Factura en')} <strong className="text-ink">{moneda}</strong>
-          {otra && ` · ${infoMoneda(moneda).nombre}`}
+          {otra && ` - ${infoMoneda(moneda).nombre}`}
         </p>
         {lineaCambio}
         <ul className="mt-3 space-y-1.5 text-sm">
@@ -158,7 +158,7 @@ export default function CobroFactura({
               </Select>
             ) : (
               <button type="button" onClick={() => abrir('bancos')} className="h-10 w-full rounded-lg border border-dashed border-line px-3 text-left text-sm text-muted hover:border-ink/30">
-                {t('No tienes cuenta en')} {moneda} {t('· Añadir')}
+                {t('No tienes cuenta en')} {moneda} {t('- Añadir')}
               </button>
             )}
           </Field>
@@ -176,7 +176,7 @@ export default function CobroFactura({
             </Select>
           ) : (
             <button type="button" onClick={() => abrir('bancos')} className="h-10 w-full rounded-lg border border-dashed border-line px-3 text-left text-sm text-muted hover:border-ink/30">
-              {t('No tienes cuenta en euros · Añadir')}
+              {t('No tienes cuenta en euros - Añadir')}
             </button>
           )}
         </Field>
@@ -195,7 +195,7 @@ function MonedaSelect({ valor, onChange, opciones }: { valor: EleccionCobro; onC
       <Select value={valor.moneda} onChange={(e) => onChange({ ...valor, moneda: e.target.value, cuentaLocal: null })}>
         {lista.map((m) => (
           <option key={m} value={m}>
-            {m} · {infoMoneda(m).nombre}
+            {m} - {infoMoneda(m).nombre}
           </option>
         ))}
       </Select>

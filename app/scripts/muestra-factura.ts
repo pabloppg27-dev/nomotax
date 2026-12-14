@@ -59,7 +59,7 @@ const salida = 'test-data/Muestra factura automatica NomoTax - Nova Hiring.pdf'
 writeFileSync(salida, Buffer.from(doc.output('arraybuffer')))
 console.log(`✓ ${salida}`)
 console.log(f.lineas.map((l) => `  ${l.concepto.replace('\n', ' — ')}: ${l.cantidad} × ${l.precio}€`).join('\n'))
-console.log(`  Base ${t.base} · IVA ${t.cuota_iva} · IRPF −${t.cuota_irpf} · Total ${t.total}`)
+console.log(`  Base ${t.base} - IVA ${t.cuota_iva} - IRPF −${t.cuota_irpf} - Total ${t.total}`)
 
 // Correo de la factura (mismo diseño que el de bienvenida)
 const { htmlFactura } = await import('../supabase/functions/facturar-planes/correo')

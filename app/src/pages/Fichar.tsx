@@ -84,7 +84,7 @@ export default function Fichar() {
         ...x,
         { id: `guia-${Date.now()}`, owner_id: ownerId ?? 'guia', trabajador_id: trabajadorId ?? 'guia', tipo, momento: ahora, origen: 'app', estado: 'valido', motivo: null, anula_id: null, registrado_por: null, revisado_por: null, revisado_at: null, created_at: ahora, zona },
       ])
-      notify(t('{v1} a las {v2} · era una prueba, no se ha guardado', { v1: NOMBRE_TIPO[tipo], v2: hora(ahora) }))
+      notify(t('{v1} a las {v2} - era una prueba, no se ha guardado', { v1: NOMBRE_TIPO[tipo], v2: hora(ahora) }))
       return avisarGuia('fichado')
     }
     if (demo) {
@@ -118,7 +118,7 @@ export default function Fichar() {
             {estado === 'dentro' ? t('Trabajando') : estado === 'pausa' ? t('En pausa') : t('Fuera')}
           </Badge>
           <p className="num mt-3 text-4xl font-semibold">{duracion(hoy?.trabajadoMin ?? 0)}</p>
-          <p className="text-sm text-muted">{t('trabajado hoy')}{hoy?.entrada ? t(' · entrada {v1}', { v1: hora(hoy.entrada) }) : ''}</p>
+          <p className="text-sm text-muted">{t('trabajado hoy')}{hoy?.entrada ? t(' - entrada {v1}', { v1: hora(hoy.entrada) }) : ''}</p>
 
           <div className="mt-6 grid gap-2" data-guia="fichar-boton">
             {estado === 'fuera' && (
@@ -167,7 +167,7 @@ export default function Fichar() {
                   <p className="num text-sm text-muted">
                     {d.entrada ? hora(d.entrada, d.zona) : '—'} – {d.salida ? hora(d.salida, d.zona) : d.abierto ? 'abierto' : '—'}
                     {notaZona(d.zona)}
-                    {d.pausaMin >= 1 ? t(' · pausa {v1}', { v1: duracion(d.pausaMin) }) : ''}
+                    {d.pausaMin >= 1 ? t(' - pausa {v1}', { v1: duracion(d.pausaMin) }) : ''}
                   </p>
                 </div>
                 <p className="num font-medium">{duracion(d.trabajadoMin)}</p>

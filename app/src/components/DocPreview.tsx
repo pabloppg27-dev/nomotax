@@ -49,7 +49,7 @@ export default function DocPreview({ path }: { path: string | null }) {
         </span>
         <span className="min-w-0 flex-1">
           <span className="block font-medium">{t('Ver la factura')}</span>
-          <span className="block text-sm text-muted">{t('PDF · se abre a pantalla completa')}</span>
+          <span className="block text-sm text-muted">{t('PDF - se abre a pantalla completa')}</span>
         </span>
         <Maximize2 className="size-4 text-muted" />
       </button>

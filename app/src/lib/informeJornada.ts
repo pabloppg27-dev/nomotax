@@ -83,7 +83,7 @@ export interface InformeTrabajador {
   sinFichar: number
   sinSalida: number
   correcciones: number
-  /** completo · incompleto (faltan fichajes) · de_menos (todo fichado pero bastante por debajo de su jornada) */
+  /** completo - incompleto (faltan fichajes) - de_menos (todo fichado pero bastante por debajo de su jornada) */
   estado: 'completo' | 'incompleto' | 'de_menos'
   /** Días de vacaciones, permiso y baja de la semana */
   diasAusencia: Partial<Record<TipoAusencia, number>>

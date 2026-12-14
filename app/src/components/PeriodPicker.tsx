@@ -64,7 +64,7 @@ export default function PeriodPicker({ value, onChange }: { value: Periodo; onCh
             </option>
             {([1, 2, 3, 4] as const).map((t) => (
               <option key={t} value={t}>
-                {ORDINAL[t - 1]} {tr('trimestre ·')} {MESES_TRIM[t - 1]} {value.anio}
+                {ORDINAL[t - 1]} {tr('trimestre -')} {MESES_TRIM[t - 1]} {value.anio}
               </option>
             ))}
           </select>

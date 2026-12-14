@@ -192,7 +192,7 @@ export default function Resumen() {
             <Aviso
               icon={<CalendarClock className="size-4" />}
               titulo={t('Próximo plazo: {v1}', { v1: plazo.fecha.toLocaleDateString(localeApp(), { day: 'numeric', month: 'long' }) })}
-              texto={t('Declaraciones del {trimestre} · {v2}', { trimestre: plazo.trimestre, v2: diasPlazo === 1 ? t('queda 1 día') : t('quedan {diasPlazo} días', { diasPlazo }) })}
+              texto={t('Declaraciones del {trimestre} - {v2}', { trimestre: plazo.trimestre, v2: diasPlazo === 1 ? t('queda 1 día') : t('quedan {diasPlazo} días', { diasPlazo }) })}
               destacado={diasPlazo <= 15}
             />
             )}
@@ -231,7 +231,7 @@ export default function Resumen() {
           {/* Gráfico mensual */}
           <Card className="p-5 sm:p-6">
             <h2 className="font-semibold">{verGastos ? t('Ingresos y gastos por mes') : t('Ventas por mes')}</h2>
-            <p className="mb-4 text-sm text-muted">{periodo.anio} {t('· base imponible')}</p>
+            <p className="mb-4 text-sm text-muted">{periodo.anio} {t('- base imponible')}</p>
             {verGastos ? (
               <MonthlyChart meses={calc.meses} anio={periodo.anio} />
             ) : (

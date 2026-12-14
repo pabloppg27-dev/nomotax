@@ -67,7 +67,7 @@ const EMPRESA = {
   pais: 'España',
   telefono: '930 000 555',
   iban: 'ES9121000418450200051332', // IBAN de ejemplo de la documentación bancaria
-  pie_factura: 'NomoTax Demo, S.L. · Inscrita en el Registro Mercantil de Barcelona · Empresa de demostración: datos ficticios.',
+  pie_factura: 'NomoTax Demo, S.L. - Inscrita en el Registro Mercantil de Barcelona - Empresa de demostración: datos ficticios.',
 }
 
 // ------------------------------------------------------------------ clientes
@@ -111,38 +111,38 @@ const factura = (k, fecha, lineas, extra = {}) => {
 // Cuotas mensuales (se facturan el primer día laborable del mes)
 for (let m = 1; m <= 11; m++) {
   const f = laborable(fechaDe(2026, m, 1 + (m === 1 ? 1 : 0)))
-  factura('hotel', f, [[`Mantenimiento evolutivo de la plataforma de reservas · ${MESES[m - 1]} 2026\nSoporte 24/7, mejoras y hosting gestionado`, 14500]])
-  factura('logistica', f, [[`Soporte y desarrollo de la app de gestión de flotas · ${MESES[m - 1]} 2026`, 11800]])
-  factura('agora', f, [[`Equipo dedicado de desarrollo · ${MESES[m - 1]} 2026\n4 perfiles senior a tiempo completo`, 13000]])
-  factura('clinicas', f, [[`Mantenimiento web, CRM de pacientes y cita online · ${MESES[m - 1]} 2026`, 3900]])
-  if (m >= 4) factura('berlin', f, [[`Software development services · ${MONTHS[m - 1]} 2026\nDedicated backend team (data pipelines)`, 9800]])
-  if (m >= 9) factura('retail', f, [[`Mantenimiento y soporte de la app de pedidos · ${MESES[m - 1]} 2026`, 4800]])
+  factura('hotel', f, [[`Mantenimiento evolutivo de la plataforma de reservas - ${MESES[m - 1]} 2026\nSoporte 24/7, mejoras y hosting gestionado`, 14500]])
+  factura('logistica', f, [[`Soporte y desarrollo de la app de gestión de flotas - ${MESES[m - 1]} 2026`, 11800]])
+  factura('agora', f, [[`Equipo dedicado de desarrollo - ${MESES[m - 1]} 2026\n4 perfiles senior a tiempo completo`, 13000]])
+  factura('clinicas', f, [[`Mantenimiento web, CRM de pacientes y cita online - ${MESES[m - 1]} 2026`, 3900]])
+  if (m >= 4) factura('berlin', f, [[`Software development services - ${MONTHS[m - 1]} 2026\nDedicated backend team (data pipelines)`, 9800]])
+  if (m >= 9) factura('retail', f, [[`Mantenimiento y soporte de la app de pedidos - ${MESES[m - 1]} 2026`, 4800]])
 }
 // Proyectos
 const P = [
   ['moda', '2026-01-19', [['Auditoría UX del ecommerce\nAnálisis heurístico, test con 8 usuarios e informe de mejoras', 6200]]],
-  ['bodegas', '2026-02-09', [['Tienda online y club de vinos · Fase 1: diseño\nUX, identidad digital y prototipo navegable', 14500]]],
+  ['bodegas', '2026-02-09', [['Tienda online y club de vinos - Fase 1: diseño\nUX, identidad digital y prototipo navegable', 14500]]],
   ['academia', '2026-02-16', [['Plataforma e-learning (LMS)\nLicencia anual y personalización de la marca', 11500]]],
   ['costa', '2026-03-04', [['Portal inmobiliario con buscador por mapa\nDesarrollo y puesta en producción', 18900]]],
-  ['coast', '2026-03-16', [['MVP development · Milestone 1\nDiscovery, architecture and first release', 24000]]],
+  ['coast', '2026-03-16', [['MVP development - Milestone 1\nDiscovery, architecture and first release', 24000]]],
   ['academia', '2026-03-23', [['Formación al equipo docente', 150, 12]]],
-  ['bodegas', '2026-04-13', [['Tienda online y club de vinos · Fase 2: desarrollo\nCatálogo, suscripciones y pasarela de pago', 22000]]],
+  ['bodegas', '2026-04-13', [['Tienda online y club de vinos - Fase 2: desarrollo\nCatálogo, suscripciones y pasarela de pago', 22000]]],
   ['clinicas', '2026-04-20', [['Nueva web corporativa multiclínica\nDiseño, desarrollo y migración de contenidos', 8900]]],
   ['hotel', '2026-05-11', [['Integración de pasarela de pago y channel manager', 16800]]],
   ['costa', '2026-05-18', [['Integración con portales inmobiliarios\nPublicación automática y sincronización de leads', 7400]]],
-  ['bodegas', '2026-06-08', [['Tienda online y club de vinos · Fase 3: lanzamiento\nSEO, analítica y formación', 9800]]],
-  ['coast', '2026-06-15', [['MVP development · Milestone 2\nPayments, onboarding and admin panel', 24000]]],
+  ['bodegas', '2026-06-08', [['Tienda online y club de vinos - Fase 3: lanzamiento\nSEO, analítica y formación', 9800]]],
+  ['coast', '2026-06-15', [['MVP development - Milestone 2\nPayments, onboarding and admin panel', 24000]]],
   ['moda', '2026-07-06', [['Rediseño del proceso de compra (checkout)', 15800]]],
   ['logistica', '2026-07-20', [['Cuadro de mando BI de flotas\nModelo de datos, KPI e informes automáticos', 12600]]],
   ['agora', '2026-08-03', [['Desarrollo del módulo KYC/AML\nVerificación de identidad y alertas de blanqueo', 21500]]],
-  ['coast', '2026-09-07', [['MVP development · Milestone 3\nPublic launch and hand-over', 18000]]],
+  ['coast', '2026-09-07', [['MVP development - Milestone 3\nPublic launch and hand-over', 18000]]],
   ['costa', '2026-09-14', [['Campaña de SEO técnico (3 meses)', 1200, 3]]],
-  ['moda', '2026-10-05', [['App móvil de fidelización · anticipo 40%\nSegún presupuesto aceptado', 19600]]],
+  ['moda', '2026-10-05', [['App móvil de fidelización - anticipo 40%\nSegún presupuesto aceptado', 19600]]],
   ['hotel', '2026-10-19', [['Auditoría de seguridad y rendimiento\nPentest externo y plan de mejoras', 5400]]],
-  ['moda', '2026-11-16', [['App móvil de fidelización · entrega intermedia 30%', 14700]]],
-  ['retail', '2026-04-27', [['App de pedidos online y click & collect · Fase 1\nDiseño, app iOS/Android y backoffice de tiendas', 38000]]],
+  ['moda', '2026-11-16', [['App móvil de fidelización - entrega intermedia 30%', 14700]]],
+  ['retail', '2026-04-27', [['App de pedidos online y click & collect - Fase 1\nDiseño, app iOS/Android y backoffice de tiendas', 38000]]],
   ['seguros', '2026-06-22', [['Portal del mediador\nCotizador, emisión de pólizas y gestión de siniestros', 42000]]],
-  ['retail', '2026-08-24', [['App de pedidos online y click & collect · Fase 2\nProgramas de fidelidad y pagos en tienda', 29500]]],
+  ['retail', '2026-08-24', [['App de pedidos online y click & collect - Fase 2\nProgramas de fidelidad y pagos en tienda', 29500]]],
   ['seguros', '2026-10-12', [['Migración de los sistemas a la nube (AWS)\nArquitectura, migración y plan de continuidad', 26500]]],
   ['agora', '2026-11-23', [['Integración de Bizum y pagos instantáneos\nAPI, conciliación y pruebas con el banco', 18500]]],
   ['hotel', '2026-11-09', [['Motor de precios dinámicos\nModelo de previsión de demanda e integración con el PMS', 24000]]],
@@ -182,26 +182,26 @@ const PROV = {
 for (let m = 1; m <= 11; m++) {
   const mes = MESES[m - 1]
   const d1 = laborable(fechaDe(2026, m, 1))
-  gasto({ ...PROV.alquiler, fecha: d1, concepto: `Alquiler de la oficina · ${mes}`, categoria: 'alquiler', base: 3200, irpf: 19, numero: `ALQ-2026-${pad(m)}` })
-  gasto({ ...PROV.luz, fecha: laborable(fechaDe(2026, m, 6)), concepto: `Electricidad oficina · ${mes}`, categoria: 'suministros', base: 260 + entre(0, 140) + entre(0, 99) / 100 })
-  gasto({ ...PROV.tel, fecha: laborable(fechaDe(2026, m, 9)), concepto: `Fibra 1 Gb y 6 líneas móviles · ${mes}`, categoria: 'suministros', base: 189.5 })
-  gasto({ ...PROV.limpieza, fecha: ultimoLaborable(2026, m), concepto: `Limpieza de la oficina · ${mes}`, categoria: 'otros', base: 420 })
-  gasto({ proveedor: 'Amazon Web Services EMEA SARL', fecha: laborable(fechaDe(2026, m, 3)), concepto: `Servidores y bases de datos (AWS) · ${mes}`, categoria: 'software', base: 3200 + m * 150 + entre(0, 400), iva: 0, serie: 'EUINES26' })
-  gasto({ proveedor: 'Google Cloud EMEA Ltd', fecha: laborable(fechaDe(2026, m, 2)), concepto: `Google Workspace (12 usuarios) · ${mes}`, categoria: 'software', base: 168, iva: 0, serie: 'GWS' })
-  gasto({ proveedor: 'Figma, Inc. · GitHub, Inc. · Slack Technologies', fecha: laborable(fechaDe(2026, m, 5)), concepto: `Licencias de diseño y desarrollo · ${mes}`, categoria: 'software', base: 412, iva: 0, serie: 'SAAS' })
-  gasto({ proveedor: 'Google Ireland Ltd (Google Ads)', fecha: ultimoLaborable(2026, m), concepto: `Campañas de Google Ads · ${mes}`, categoria: 'publicidad', base: 2400 + entre(0, 1500), iva: 0, serie: 'ADS' })
-  gasto({ proveedor: 'LinkedIn Ireland Unlimited Company', fecha: ultimoLaborable(2026, m), concepto: `Publicidad en LinkedIn · ${mes}`, categoria: 'publicidad', base: 600 + entre(0, 400), iva: 0, serie: 'LI' })
-  gasto({ proveedor: 'CaixaBank, S.A.', fecha: ultimoLaborable(2026, m), concepto: `Comisiones de mantenimiento y transferencias · ${mes}`, categoria: 'bancos', base: 38 + entre(0, 20), iva: 0, serie: 'COM' })
-  if (m <= 10) gasto({ ...PROV.diseno, fecha: ultimoLaborable(2026, m), concepto: `Diseño de interfaces · ${mes}`, categoria: 'profesionales', base: 2500, irpf: 15, numero: `LM-${pad(m)}/26`, pago: laborable(sumarDias(ultimoLaborable(2026, m), 5)) })
-  gasto({ ...PROV.backend, fecha: ultimoLaborable(2026, m), concepto: `Desarrollo backend (integraciones y APIs) · ${mes}`, categoria: 'profesionales', base: 4200, irpf: 15, numero: `MP-${pad(m)}/26`, pago: laborable(sumarDias(ultimoLaborable(2026, m), 5)) })
-  if (m >= 4) gasto({ ...PROV.kodigo, fecha: ultimoLaborable(2026, m), concepto: `Equipo móvil externo (bolsa mensual de horas) · ${mes}`, categoria: 'profesionales', base: 6500 })
-  if (m % 3 === 0) gasto({ ...PROV.abogados, fecha: ultimoLaborable(2026, m), concepto: `Asesoramiento jurídico (contratos y protección de datos) · ${trimestre(fechaDe(2026, m, 1))}T`, categoria: 'profesionales', base: 1450, irpf: 15 })
+  gasto({ ...PROV.alquiler, fecha: d1, concepto: `Alquiler de la oficina - ${mes}`, categoria: 'alquiler', base: 3200, irpf: 19, numero: `ALQ-2026-${pad(m)}` })
+  gasto({ ...PROV.luz, fecha: laborable(fechaDe(2026, m, 6)), concepto: `Electricidad oficina - ${mes}`, categoria: 'suministros', base: 260 + entre(0, 140) + entre(0, 99) / 100 })
+  gasto({ ...PROV.tel, fecha: laborable(fechaDe(2026, m, 9)), concepto: `Fibra 1 Gb y 6 líneas móviles - ${mes}`, categoria: 'suministros', base: 189.5 })
+  gasto({ ...PROV.limpieza, fecha: ultimoLaborable(2026, m), concepto: `Limpieza de la oficina - ${mes}`, categoria: 'otros', base: 420 })
+  gasto({ proveedor: 'Amazon Web Services EMEA SARL', fecha: laborable(fechaDe(2026, m, 3)), concepto: `Servidores y bases de datos (AWS) - ${mes}`, categoria: 'software', base: 3200 + m * 150 + entre(0, 400), iva: 0, serie: 'EUINES26' })
+  gasto({ proveedor: 'Google Cloud EMEA Ltd', fecha: laborable(fechaDe(2026, m, 2)), concepto: `Google Workspace (12 usuarios) - ${mes}`, categoria: 'software', base: 168, iva: 0, serie: 'GWS' })
+  gasto({ proveedor: 'Figma, Inc. - GitHub, Inc. - Slack Technologies', fecha: laborable(fechaDe(2026, m, 5)), concepto: `Licencias de diseño y desarrollo - ${mes}`, categoria: 'software', base: 412, iva: 0, serie: 'SAAS' })
+  gasto({ proveedor: 'Google Ireland Ltd (Google Ads)', fecha: ultimoLaborable(2026, m), concepto: `Campañas de Google Ads - ${mes}`, categoria: 'publicidad', base: 2400 + entre(0, 1500), iva: 0, serie: 'ADS' })
+  gasto({ proveedor: 'LinkedIn Ireland Unlimited Company', fecha: ultimoLaborable(2026, m), concepto: `Publicidad en LinkedIn - ${mes}`, categoria: 'publicidad', base: 600 + entre(0, 400), iva: 0, serie: 'LI' })
+  gasto({ proveedor: 'CaixaBank, S.A.', fecha: ultimoLaborable(2026, m), concepto: `Comisiones de mantenimiento y transferencias - ${mes}`, categoria: 'bancos', base: 38 + entre(0, 20), iva: 0, serie: 'COM' })
+  if (m <= 10) gasto({ ...PROV.diseno, fecha: ultimoLaborable(2026, m), concepto: `Diseño de interfaces - ${mes}`, categoria: 'profesionales', base: 2500, irpf: 15, numero: `LM-${pad(m)}/26`, pago: laborable(sumarDias(ultimoLaborable(2026, m), 5)) })
+  gasto({ ...PROV.backend, fecha: ultimoLaborable(2026, m), concepto: `Desarrollo backend (integraciones y APIs) - ${mes}`, categoria: 'profesionales', base: 4200, irpf: 15, numero: `MP-${pad(m)}/26`, pago: laborable(sumarDias(ultimoLaborable(2026, m), 5)) })
+  if (m >= 4) gasto({ ...PROV.kodigo, fecha: ultimoLaborable(2026, m), concepto: `Equipo móvil externo (bolsa mensual de horas) - ${mes}`, categoria: 'profesionales', base: 6500 })
+  if (m % 3 === 0) gasto({ ...PROV.abogados, fecha: ultimoLaborable(2026, m), concepto: `Asesoramiento jurídico (contratos y protección de datos) - ${trimestre(fechaDe(2026, m, 1))}T`, categoria: 'profesionales', base: 1450, irpf: 15 })
 }
 // Subcontratación y puntuales
-gasto({ ...PROV.kodigo, fecha: '2026-03-27', concepto: 'Subcontratación desarrollo móvil · MVP Coastline (hito 1)', categoria: 'profesionales', base: 8500 })
-gasto({ ...PROV.kodigo, fecha: '2026-06-26', concepto: 'Subcontratación desarrollo móvil · MVP Coastline (hito 2)', categoria: 'profesionales', base: 8500 })
+gasto({ ...PROV.kodigo, fecha: '2026-03-27', concepto: 'Subcontratación desarrollo móvil - MVP Coastline (hito 1)', categoria: 'profesionales', base: 8500 })
+gasto({ ...PROV.kodigo, fecha: '2026-06-26', concepto: 'Subcontratación desarrollo móvil - MVP Coastline (hito 2)', categoria: 'profesionales', base: 8500 })
 gasto({ ...PROV.kodigo, fecha: '2026-10-23', concepto: 'Subcontratación desarrollo app de fidelización', categoria: 'profesionales', base: 9800 })
-gasto({ proveedor: 'Estudio de Diseño Nord, S.L.', nif: cif('B', 8, 52617), fecha: '2026-05-15', concepto: 'Diseño UX/UI de la app de pedidos · Cadena Retail Levante', categoria: 'profesionales', base: 12500 })
+gasto({ proveedor: 'Estudio de Diseño Nord, S.L.', nif: cif('B', 8, 52617), fecha: '2026-05-15', concepto: 'Diseño UX/UI de la app de pedidos - Cadena Retail Levante', categoria: 'profesionales', base: 12500 })
 gasto({ proveedor: 'CiberAudit Consultores, S.L.', nif: cif('B', 28, 64408), fecha: '2026-10-28', concepto: 'Pentest y auditoría de seguridad del portal del mediador', categoria: 'profesionales', base: 9800 })
 gasto({ proveedor: 'Mutua de Seguros Profesionales', nif: cif('G', 28, 11873), fecha: '2026-01-12', concepto: 'Seguro de responsabilidad civil profesional 2026', categoria: 'seguros', base: 1850, iva: 0 })
 gasto({ proveedor: 'Mutua de Seguros Profesionales', nif: cif('G', 28, 11873), fecha: '2026-03-02', concepto: 'Seguro multirriesgo de la oficina 2026', categoria: 'seguros', base: 640, iva: 0 })
@@ -212,18 +212,18 @@ gasto({ proveedor: 'Ajuntament de Barcelona', nif: 'P0801900B', fecha: '2026-06-
 gasto({ proveedor: 'Tienda de informática PcBox Gràcia', nif: cif('B', 8, 70415), fecha: '2026-02-04', concepto: '2 monitores 27" para puestos nuevos', categoria: 'material', base: 578 })
 gasto({ proveedor: 'Notaría Rius i Planas', nif: dni(38411927), fecha: '2026-03-18', concepto: 'Elevación a público de acuerdos sociales', categoria: 'profesionales', base: 310 })
 const VIAJES = [
-  ['2026-01-27', 'Renfe Viajeros, S.M.E., S.A.', 'Tren Barcelona–Zaragoza ida y vuelta (2 personas) · reunión Ebro Norte', 186.2, 10],
-  ['2026-02-18', 'Vueling Airlines, S.A.', 'Vuelos Barcelona–Palma · kick-off Grupo Hotelero', 248.6, 10],
+  ['2026-01-27', 'Renfe Viajeros, S.M.E., S.A.', 'Tren Barcelona–Zaragoza ida y vuelta (2 personas) - reunión Ebro Norte', 186.2, 10],
+  ['2026-02-18', 'Vueling Airlines, S.A.', 'Vuelos Barcelona–Palma - kick-off Grupo Hotelero', 248.6, 10],
   ['2026-02-18', 'Hotel Born Palma', 'Alojamiento 2 noches (2 personas)', 312, 10],
-  ['2026-03-11', 'Renfe Viajeros, S.M.E., S.A.', 'Tren Barcelona–Madrid · reunión Ágora Pagos', 174.4, 10],
+  ['2026-03-11', 'Renfe Viajeros, S.M.E., S.A.', 'Tren Barcelona–Madrid - reunión Ágora Pagos', 174.4, 10],
   ['2026-04-22', 'Restaurant Can Culleretes', 'Comida con cliente (Bodegas Alt Penedès)', 128.5, 10],
-  ['2026-05-06', 'Lufthansa', 'Vuelos Barcelona–Berlín · onboarding Datenwerk', 386.9, 0],
+  ['2026-05-06', 'Lufthansa', 'Vuelos Barcelona–Berlín - onboarding Datenwerk', 386.9, 0],
   ['2026-05-06', 'Hotel Mitte Berlin', 'Alojamiento 3 noches', 465, 0],
-  ['2026-06-17', 'Iberia L.A.E., S.A.', 'Vuelo Barcelona–Miami · entrega hito 2 Coastline', 1240, 0],
-  ['2026-07-09', 'Renfe Viajeros, S.M.E., S.A.', 'Tren Barcelona–Bilbao · revisión checkout Moda Verde', 212.8, 10],
+  ['2026-06-17', 'Iberia L.A.E., S.A.', 'Vuelo Barcelona–Miami - entrega hito 2 Coastline', 1240, 0],
+  ['2026-07-09', 'Renfe Viajeros, S.M.E., S.A.', 'Tren Barcelona–Bilbao - revisión checkout Moda Verde', 212.8, 10],
   ['2026-09-24', 'Restaurant 7 Portes', 'Comida de equipo (cierre de trimestre)', 342, 10],
-  ['2026-10-14', 'Vueling Airlines, S.A.', 'Vuelos Barcelona–Sevilla · Academia Formación Digital', 156.3, 10],
-  ['2026-11-12', 'Taxi y VTC (varios)', 'Desplazamientos a clientes · noviembre', 96.4, 10],
+  ['2026-10-14', 'Vueling Airlines, S.A.', 'Vuelos Barcelona–Sevilla - Academia Formación Digital', 156.3, 10],
+  ['2026-11-12', 'Taxi y VTC (varios)', 'Desplazamientos a clientes - noviembre', 96.4, 10],
 ]
 for (const [fecha, proveedor, concepto, base, iva] of VIAJES) gasto({ proveedor, fecha, concepto, categoria: 'viajes', base, iva, serie: 'T' })
 
@@ -232,7 +232,7 @@ const INVERSIONES = [
   { fecha: '2026-01-15', proveedor: 'Apple Distribution International', concepto: '6 portátiles MacBook Pro 14"', base: 17394, tipo: 'equipos_informaticos', cuenta: '217', amort: '2817', coef: 25 },
   { fecha: '2026-02-10', proveedor: 'Mobiliario de Oficina Actiu Barcelona, S.L.', nif: cif('B', 8, 44120), concepto: 'Mesas, sillas ergonómicas y armarios para 12 puestos', base: 8640, tipo: 'mobiliario', cuenta: '216', amort: '2816', coef: 10 },
   { fecha: '2026-03-03', proveedor: 'Reformas Integrals Eixample, S.L.', nif: cif('B', 8, 57836), concepto: 'Reforma de la oficina: tabiquería, iluminación y climatización', base: 24500, tipo: 'instalaciones', cuenta: '215', amort: '2815', coef: 10 },
-  { fecha: '2026-04-01', proveedor: 'Software ERP a medida · Kódigo Studio, S.L.', nif: cif('B', 46, 33190), concepto: 'Licencia perpetua del ERP interno (gestión de proyectos y horas)', base: 12000, tipo: 'aplicaciones', cuenta: '206', amort: '2806', coef: 33 },
+  { fecha: '2026-04-01', proveedor: 'Software ERP a medida - Kódigo Studio, S.L.', nif: cif('B', 46, 33190), concepto: 'Licencia perpetua del ERP interno (gestión de proyectos y horas)', base: 12000, tipo: 'aplicaciones', cuenta: '206', amort: '2806', coef: 33 },
   { fecha: '2026-05-12', proveedor: 'Sistemas y Redes Mediterráneo, S.L.', nif: cif('B', 8, 66702), concepto: 'Servidor local, cortafuegos y red wifi de la oficina', base: 7800, tipo: 'equipos_informaticos', cuenta: '217', amort: '2817', coef: 25 },
   { fecha: '2026-09-08', proveedor: 'Audiovisuales Pro BCN, S.L.', nif: cif('B', 8, 19055), concepto: 'Sala de reuniones: pantalla 85", cámara y sistema de videoconferencia', base: 5400, tipo: 'otro', cuenta: '219', amort: '2819', coef: 10 },
 ]
@@ -241,11 +241,11 @@ gastos.sort((a, b) => a.fecha.localeCompare(b.fecha))
 
 // ------------------------------------------------------------------ trabajadores y nóminas
 const TRAB = [
-  { v: 't1', nombre: 'Marta Soler Vidal', dni: dni(46812937), nss: nss(8, 51239876), nac: '1986-05-14', domicilio: 'Carrer de Provença 214, 3.º 1.ª, 08036 Barcelona', telefono: '600 100 201', estudios: 'Máster universitario', inicio: '2021-09-01', puesto: 'Directora de proyectos', bruto: 4200, irpf: 22, clas: 'Área 2 · Grupo A · Nivel 1 (Jefa de proyecto)', iban: iban('21000813610123456789') },
-  { v: 't2', nombre: 'Javier Ortega Prats', dni: dni(38955120), nss: nss(8, 44718203), nac: '1990-11-02', domicilio: 'Carrer de Verdi 31, 2.º, 08012 Barcelona', telefono: '600 100 202', estudios: 'Grado universitario', inicio: '2022-09-15', puesto: 'Desarrollador sénior', bruto: 3600, irpf: 19, clas: 'Área 3 · Grupo B · Nivel 1 (Analista programador)', iban: iban('00810200250001234567') },
-  { v: 't3', nombre: 'Lucía Fernández Gil', dni: dni(53318764), nss: nss(28, 60224417), nac: '1995-03-27', domicilio: 'Avinguda de Mistral 18, 5.º 3.ª, 08015 Barcelona', telefono: '600 100 203', estudios: 'Grado universitario', inicio: '2024-02-01', puesto: 'Desarrolladora full stack', bruto: 2900, irpf: 16, clas: 'Área 3 · Grupo C · Nivel 1 (Programadora)', iban: iban('01825322110201502220') },
-  { v: 't4', nombre: 'Pau Ribas Comas', dni: dni(47790311), nss: nss(17, 30958162), nac: '1997-08-09', domicilio: 'Carrer del Torrent de l’Olla 77, 08012 Barcelona', telefono: '600 100 204', estudios: 'Grado universitario', inicio: '2025-01-13', puesto: 'Comercial · cuentas clave', bruto: 2700, irpf: 15, clas: 'Área 3 · Grupo B · Nivel 2 (Técnico comercial)', comision: true, iban: iban('21000418450200051398') },
-  { v: 't5', nombre: 'Sara El Amrani Torres', dni: dni(49127705), nss: nss(8, 72510334), nac: '1999-12-03', domicilio: 'Carrer de Sants 120, 1.º 4.ª, 08014 Barcelona', telefono: '600 100 205', estudios: 'Grado universitario', inicio: '2026-04-06', puesto: 'Administración y RR. HH.', bruto: 2200, irpf: 12, clas: 'Área 4 · Grupo C · Nivel 1 (Técnica administrativa)', iban: iban('00490001502110001234') },
+  { v: 't1', nombre: 'Marta Soler Vidal', dni: dni(46812937), nss: nss(8, 51239876), nac: '1986-05-14', domicilio: 'Carrer de Provença 214, 3.º 1.ª, 08036 Barcelona', telefono: '600 100 201', estudios: 'Máster universitario', inicio: '2021-09-01', puesto: 'Directora de proyectos', bruto: 4200, irpf: 22, clas: 'Área 2 - Grupo A - Nivel 1 (Jefa de proyecto)', iban: iban('21000813610123456789') },
+  { v: 't2', nombre: 'Javier Ortega Prats', dni: dni(38955120), nss: nss(8, 44718203), nac: '1990-11-02', domicilio: 'Carrer de Verdi 31, 2.º, 08012 Barcelona', telefono: '600 100 202', estudios: 'Grado universitario', inicio: '2022-09-15', puesto: 'Desarrollador sénior', bruto: 3600, irpf: 19, clas: 'Área 3 - Grupo B - Nivel 1 (Analista programador)', iban: iban('00810200250001234567') },
+  { v: 't3', nombre: 'Lucía Fernández Gil', dni: dni(53318764), nss: nss(28, 60224417), nac: '1995-03-27', domicilio: 'Avinguda de Mistral 18, 5.º 3.ª, 08015 Barcelona', telefono: '600 100 203', estudios: 'Grado universitario', inicio: '2024-02-01', puesto: 'Desarrolladora full stack', bruto: 2900, irpf: 16, clas: 'Área 3 - Grupo C - Nivel 1 (Programadora)', iban: iban('01825322110201502220') },
+  { v: 't4', nombre: 'Pau Ribas Comas', dni: dni(47790311), nss: nss(17, 30958162), nac: '1997-08-09', domicilio: 'Carrer del Torrent de l’Olla 77, 08012 Barcelona', telefono: '600 100 204', estudios: 'Grado universitario', inicio: '2025-01-13', puesto: 'Comercial - cuentas clave', bruto: 2700, irpf: 15, clas: 'Área 3 - Grupo B - Nivel 2 (Técnico comercial)', comision: true, iban: iban('21000418450200051398') },
+  { v: 't5', nombre: 'Sara El Amrani Torres', dni: dni(49127705), nss: nss(8, 72510334), nac: '1999-12-03', domicilio: 'Carrer de Sants 120, 1.º 4.ª, 08014 Barcelona', telefono: '600 100 205', estudios: 'Grado universitario', inicio: '2026-04-06', puesto: 'Administración y RR. HH.', bruto: 2200, irpf: 12, clas: 'Área 4 - Grupo C - Nivel 1 (Técnica administrativa)', iban: iban('00490001502110001234') },
 ]
 const SS_TRAB = 6.5 // contingencias comunes 4,70 + desempleo 1,55 + FP 0,10 + MEI 0,15
 const SS_EMP = 32.15 // contingencias comunes 23,60 + desempleo 5,50 + FOGASA 0,20 + FP 0,60 + AT/EP 1,50 + MEI 0,75
@@ -298,7 +298,7 @@ const ANTERIOR = { iva4T: 18400, ret4T: 9850, ret115_4T: 1824, ss12: 6930, is202
 const PAGO_202 = r2(ANTERIOR.is2025 * 0.18)
 const impuestos = []
 for (const tr of [1, 2, 3]) {
-  impuestos.push({ modelo: '303', anio: 2026, periodo: `${tr}T`, resultado: 'ingresar', importe: r2(repercutido[tr - 1] - soportado[tr - 1]), fecha: PRES[tr], notas: `IVA repercutido ${repercutido[tr - 1]}€ · soportado deducible ${soportado[tr - 1]}€` })
+  impuestos.push({ modelo: '303', anio: 2026, periodo: `${tr}T`, resultado: 'ingresar', importe: r2(repercutido[tr - 1] - soportado[tr - 1]), fecha: PRES[tr], notas: `IVA repercutido ${repercutido[tr - 1]}€ - soportado deducible ${soportado[tr - 1]}€` })
   impuestos.push({ modelo: '111', anio: 2026, periodo: `${tr}T`, resultado: 'ingresar', importe: ret111[tr - 1], fecha: PRES[tr], notas: 'Retenciones de nóminas y de profesionales' })
   impuestos.push({ modelo: '115', anio: 2026, periodo: `${tr}T`, resultado: 'ingresar', importe: ret115[tr - 1], fecha: PRES[tr], notas: 'Retención del alquiler de la oficina (19%)' })
 }
@@ -324,11 +324,11 @@ const mov = [] // { fecha, concepto, importe }
 const asientos = [] // asientos manuales: pagos de impuestos y Seguridad Social
 const SALDO_INICIAL = 168000
 const pagosApertura = [
-  ['2026-01-20', 'AEAT · Modelo 303 4T 2025', [['4750', ANTERIOR.iva4T]]],
-  ['2026-01-20', 'AEAT · Modelo 111 4T 2025', [['4751', ANTERIOR.ret4T]]],
-  ['2026-01-20', 'AEAT · Modelo 115 4T 2025', [['4751', ANTERIOR.ret115_4T]]],
-  ['2026-01-30', 'TGSS · Seguros sociales diciembre 2025', [['476', ANTERIOR.ss12]]],
-  ['2026-07-20', 'AEAT · Modelo 200 Impuesto de Sociedades 2025', [['4752', ANTERIOR.is2025]]],
+  ['2026-01-20', 'AEAT - Modelo 303 4T 2025', [['4750', ANTERIOR.iva4T]]],
+  ['2026-01-20', 'AEAT - Modelo 111 4T 2025', [['4751', ANTERIOR.ret4T]]],
+  ['2026-01-20', 'AEAT - Modelo 115 4T 2025', [['4751', ANTERIOR.ret115_4T]]],
+  ['2026-01-30', 'TGSS - Seguros sociales diciembre 2025', [['476', ANTERIOR.ss12]]],
+  ['2026-07-20', 'AEAT - Modelo 200 Impuesto de Sociedades 2025', [['4752', ANTERIOR.is2025]]],
 ]
 const pago = (fecha, concepto, debe) => {
   const total = r2(debe.reduce((s, [, x]) => s + x, 0))
@@ -345,22 +345,22 @@ for (const tr of [1, 2, 3]) {
     { cuenta: '472', debe: 0, haber: soportado[tr - 1] },
     { cuenta: '572', debe: 0, haber: res },
   ] })
-  mov.push({ fecha: f, concepto: `AEAT · Modelo 303 ${tr}T 2026`, importe: -res })
-  pago(f, `AEAT · Modelo 111 ${tr}T 2026`, [['4751', ret111[tr - 1]]])
-  pago(f, `AEAT · Modelo 115 ${tr}T 2026`, [['4751', ret115[tr - 1]]])
+  mov.push({ fecha: f, concepto: `AEAT - Modelo 303 ${tr}T 2026`, importe: -res })
+  pago(f, `AEAT - Modelo 111 ${tr}T 2026`, [['4751', ret111[tr - 1]]])
+  pago(f, `AEAT - Modelo 115 ${tr}T 2026`, [['4751', ret115[tr - 1]]])
 }
-pago('2026-04-17', 'AEAT · Modelo 202 1.er pago fraccionado 2026', [['473', PAGO_202]])
-pago('2026-10-16', 'AEAT · Modelo 202 2.º pago fraccionado 2026', [['473', PAGO_202]])
+pago('2026-04-17', 'AEAT - Modelo 202 1.er pago fraccionado 2026', [['473', PAGO_202]])
+pago('2026-10-16', 'AEAT - Modelo 202 2.º pago fraccionado 2026', [['473', PAGO_202]])
 // Seguros sociales: los de cada mes se pagan el último día laborable del mes siguiente
 for (let m = 1; m <= 9; m++) {
   const ss = r2(nominas.filter((n) => n.mes === m).reduce((s, n) => s + n.ss_trabajador + n.ss_empresa, 0))
-  pago(ultimoLaborable(2026, m + 1), `TGSS · Seguros sociales ${MESES[m - 1]} 2026`, [['476', ss]])
+  pago(ultimoLaborable(2026, m + 1), `TGSS - Seguros sociales ${MESES[m - 1]} 2026`, [['476', ss]])
 }
-for (const f of facturas) if (f.fecha_cobro) mov.push({ fecha: f.fecha_cobro, concepto: `Transferencia recibida · ${C[f.k].nombre}`, importe: f.total })
+for (const f of facturas) if (f.fecha_cobro) mov.push({ fecha: f.fecha_cobro, concepto: `Transferencia recibida - ${C[f.k].nombre}`, importe: f.total })
 for (const g of gastos) {
   const t = r2(g.base + g.cuota_iva - g.cuota_irpf)
   const tipo = ['software', 'publicidad', 'bancos'].includes(g.categoria) ? 'Cargo tarjeta' : g.categoria === 'viajes' ? 'Compra tarjeta' : 'Transferencia emitida'
-  mov.push({ fecha: g.fecha_pago, concepto: `${tipo} · ${g.proveedor}`, importe: -t })
+  mov.push({ fecha: g.fecha_pago, concepto: `${tipo} - ${g.proveedor}`, importe: -t })
 }
 for (let m = 1; m <= 10; m++) {
   const ns = nominas.filter((n) => n.mes === m)
@@ -375,12 +375,12 @@ const minSaldo = Math.min(...mov.map((x) => x.saldo))
 const ventas = r2(facturas.reduce((s, f) => s + f.base, 0))
 const gastosCorr = r2(gastos.filter((g) => !g.inmo).reduce((s, g) => s + g.base, 0))
 const personal = r2(nominas.reduce((s, n) => s + n.coste_total, 0))
-console.log(`Facturas: ${facturas.length} · ventas ${ventas}€ (sin IVA)`)
-console.log(`Gastos: ${gastos.length} · ${gastosCorr}€ corrientes + ${r2(INVERSIONES.reduce((s, i) => s + i.base, 0))}€ en inmovilizado`)
-console.log(`Nóminas: ${nominas.length} · coste empresa ${personal}€`)
+console.log(`Facturas: ${facturas.length} - ventas ${ventas}€ (sin IVA)`)
+console.log(`Gastos: ${gastos.length} - ${gastosCorr}€ corrientes + ${r2(INVERSIONES.reduce((s, i) => s + i.base, 0))}€ en inmovilizado`)
+console.log(`Nóminas: ${nominas.length} - coste empresa ${personal}€`)
 console.log(`Resultado aprox. (sin amortizaciones): ${r2(ventas - gastosCorr - personal)}€`)
-console.log(`Banco: saldo final ${saldo}€ · mínimo ${minSaldo}€ · ${mov.length} movimientos`)
-console.log('303:', repercutido.map((x, i) => r2(x - soportado[i])), '· 111:', ret111, '· 115:', ret115)
+console.log(`Banco: saldo final ${saldo}€ - mínimo ${minSaldo}€ - ${mov.length} movimientos`)
+console.log('303:', repercutido.map((x, i) => r2(x - soportado[i])), '- 111:', ret111, '- 115:', ret115)
 
 // ------------------------------------------------------------------ fichas de los trabajadores
 const CCC = '08123456789'
@@ -581,12 +581,12 @@ for (const w of TRAB) {
 }
 out('\n  -- ---------------------------------------------------------- Presupuestos')
 const PRESUP = [
-  ['bodegas', '2026-01-20', 'aceptado', [['Tienda online y club de vinos · Fase 1: diseño', 14500], ['Fase 2: desarrollo', 22000], ['Fase 3: lanzamiento', 9800]]],
+  ['bodegas', '2026-01-20', 'aceptado', [['Tienda online y club de vinos - Fase 1: diseño', 14500], ['Fase 2: desarrollo', 22000], ['Fase 3: lanzamiento', 9800]]],
   ['academia', '2026-06-02', 'rechazado', [['Integración del LMS con Moodle y SSO', 7800]]],
   ['moda', '2026-09-15', 'aceptado', [['App móvil de fidelización (iOS y Android)\nPagos: 40% al inicio, 30% entrega intermedia, 30% final', 49000]]],
   ['costa', '2026-11-10', 'enviado', [['Mantenimiento y evolutivos 2027 (cuota mensual)', 2100, 12]]],
   ['hotel', '2026-11-18', 'enviado', [['App de check-in online para huéspedes\nDiseño, desarrollo e integración con el PMS', 32000]]],
-  ['logistica', '2026-11-21', 'borrador', [['BI de flotas · Fase 2: predicción de rutas con IA', 28500]]],
+  ['logistica', '2026-11-21', 'borrador', [['BI de flotas - Fase 2: predicción de rutas con IA', 28500]]],
 ]
 for (const [k, fecha, estado, ls] of PRESUP) {
   const c = C[k]
@@ -632,7 +632,7 @@ for (const t of TRAB) {
   out(`  insert into public.trabajadores (owner_id, estado, nombre, dni, nss, fecha_nacimiento, domicilio, telefono, iban, nivel_estudios, fecha_inicio, centro_id, puesto,
       tipo_contrato, jornada, horas_semana, horario, teletrabajo, salario_bruto_mensual, pagas, irpf_pct, convenio, clasificacion, prueba_meses, vacaciones_dias, vacaciones_nota)
     values (o, 'alta', ${q(t.nombre)}, '${t.dni}', '${t.nss}', '${t.nac}', ${q(t.domicilio)}, '${t.telefono}', '${t.iban}', ${q(t.estudios)}, '${t.inicio}', centro, ${q(t.puesto)},
-      'indefinido', 'completa', 40, 'L-J 9:00-18:00 · V 8:00-15:00', true, ${t.bruto}, 14, ${t.irpf}, 'Convenio TIC', ${q(t.clas)}, 6, 23, '23 días laborables + 24 y 31 de diciembre')
+      'indefinido', 'completa', 40, 'L-J 9:00-18:00 - V 8:00-15:00', true, ${t.bruto}, 14, ${t.irpf}, 'Convenio TIC', ${q(t.clas)}, 6, 23, '23 días laborables + 24 y 31 de diciembre')
     returning id into ${t.v};`)
 }
 out('\n  -- Nóminas (con PDF de ejemplo en clientes.nomotax.io/demo-docs/)')
@@ -643,11 +643,11 @@ for (const n of nominas) {
 
 // ------------------------------------------------------------------ SQL: fichas completas de los trabajadores
 const CATS = [
-  ['t1', 'Jefe/a de proyecto (Área 2 · Grupo A · Nivel 1)', 1, 2650],
-  ['t2', 'Analista programador/a (Área 3 · Grupo B · Nivel 1)', 2, 2050],
-  ['t3', 'Programador/a (Área 3 · Grupo C · Nivel 1)', 2, 1650],
-  ['t4', 'Técnico/a comercial (Área 3 · Grupo B · Nivel 2)', 2, 1850],
-  ['t5', 'Técnico/a administrativo/a (Área 4 · Grupo C · Nivel 1)', 5, 1400],
+  ['t1', 'Jefe/a de proyecto (Área 2 - Grupo A - Nivel 1)', 1, 2650],
+  ['t2', 'Analista programador/a (Área 3 - Grupo B - Nivel 1)', 2, 2050],
+  ['t3', 'Programador/a (Área 3 - Grupo C - Nivel 1)', 2, 1650],
+  ['t4', 'Técnico/a comercial (Área 3 - Grupo B - Nivel 2)', 2, 1850],
+  ['t5', 'Técnico/a administrativo/a (Área 4 - Grupo C - Nivel 1)', 5, 1400],
 ]
 const NOTAS = {
   t1: 'Revisión salarial anual en septiembre. Pide reducción de jornada a partir de 2027 (cuidado de menor): preparar anexo.',

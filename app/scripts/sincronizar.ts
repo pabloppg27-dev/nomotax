@@ -1,5 +1,5 @@
 /**
- * NomoTax · Copia automática del Área de clientes a las carpetas del asesor.
+ * NomoTax - Copia automática del Área de clientes a las carpetas del asesor.
  *
  * Para cada cliente escribe en ~/Documents/NomoTax Clientes/<Cliente>/:
  *   02 Contabilidad/<año>/Libros contables/Área de clientes/

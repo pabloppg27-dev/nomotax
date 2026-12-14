@@ -101,7 +101,7 @@ export default function MisNominas({ nominas, ejemplo }: { nominas: Nomina[]; ej
           <div className="rounded-2xl bg-ink p-4 text-white">
             <p className="text-sm capitalize text-white/60">
               {MESES[n.mes - 1]} {n.anio}
-              {n.tipo !== 'mensual' && ` · ${n.tipo === 'extra' ? 'paga extra' : n.tipo}`}
+              {n.tipo !== 'mensual' && ` - ${n.tipo === 'extra' ? 'paga extra' : n.tipo}`}
             </p>
             <p className="num mt-1 text-3xl font-semibold text-lima">{eur(Number(n.neto))}</p>
             <p className="text-sm text-white/60">{t('Líquido a cobrar')}</p>
@@ -110,7 +110,7 @@ export default function MisNominas({ nominas, ejemplo }: { nominas: Nomina[]; ej
           <dl className="mt-3 divide-y divide-line text-[15px]">
             <Fila k="Salario bruto" v={Number(n.bruto)} fuerte />
             {n.conceptos?.map((c) => (
-              <Fila key={c.concepto} k={`· ${c.concepto}`} v={Number(c.importe)} />
+              <Fila key={c.concepto} k={`- ${c.concepto}`} v={Number(c.importe)} />
             ))}
             <Fila k="Seguridad Social" v={Number(n.ss_trabajador)} resta nota={Number(n.bruto) ? `${num((Number(n.ss_trabajador) / Number(n.bruto)) * 100)}%` : undefined} />
             <Fila k={t('Retención de IRPF')} v={Number(n.irpf)} resta nota={n.irpf_pct ? `${num(Number(n.irpf_pct))}%` : undefined} />

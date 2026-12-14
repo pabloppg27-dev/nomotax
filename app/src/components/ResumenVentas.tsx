@@ -71,7 +71,7 @@ export default function ResumenVentas({ factura, onClose, onChanged }: { factura
         estado: f.estado,
         fecha_cobro: f.estado === 'cobrada' ? (f.fecha_cobro ?? f.fecha) : null,
         contabilizado: f.contabilizado,
-        lineas: r.partidas.map((p) => ({ concepto: r.partidas.length > 1 ? `${concepto} · ${p.concepto}` : concepto, cantidad: 1, precio: p.base, iva: p.iva })),
+        lineas: r.partidas.map((p) => ({ concepto: r.partidas.length > 1 ? `${concepto} - ${p.concepto}` : concepto, cantidad: 1, precio: p.base, iva: p.iva })),
         // Revisado: los avisos de la lectura ya no hacen falta (las comprobaciones se ven al vuelo)
         resumen: { ...r, avisos: [] },
       })
@@ -115,7 +115,7 @@ export default function ResumenVentas({ factura, onClose, onChanged }: { factura
       open
       wide
       onClose={onClose}
-      title={[f.numero, t(TIPOS_DOC[r.tipo_documento] ?? 'Resumen de ventas')].filter(Boolean).join(' · ')}
+      title={[f.numero, t(TIPOS_DOC[r.tipo_documento] ?? 'Resumen de ventas')].filter(Boolean).join(' - ')}
       footer={
         <>
           <Button variant="ghost" className="mr-auto text-rojo" icon={<Trash2 className="size-4" />} onClick={borrar}>

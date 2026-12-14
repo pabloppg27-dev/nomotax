@@ -208,7 +208,7 @@ export default function SelectBuscable({
           {elegida ? (
             <>
               {elegida.label}
-              {elegida.detalle && <span className="text-muted"> · {elegida.detalle}</span>}
+              {elegida.detalle && <span className="text-muted"> - {elegida.detalle}</span>}
             </>
           ) : (
             placeholder

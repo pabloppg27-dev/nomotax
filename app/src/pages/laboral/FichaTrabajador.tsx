@@ -139,7 +139,7 @@ export default function FichaTrabajador() {
             <Badge tono={est.tono}>{est.label}</Badge>
           </div>
           <p className="mt-1 text-[15px] text-muted">
-            {t.puesto ? t.puesto.split('.')[0] : tx('Sin puesto')} · {nombreContrato(t.tipo_contrato)} {tx('· desde')} {fecha(t.fecha_inicio)}
+            {t.puesto ? t.puesto.split('.')[0] : tx('Sin puesto')} - {nombreContrato(t.tipo_contrato)} {tx('- desde')} {fecha(t.fecha_inicio)}
           </p>
         </div>
         {(owner?.es_demo || isAdvisor) && (
@@ -196,10 +196,10 @@ export default function FichaTrabajador() {
       {cifras && (
         <div className="mb-6 space-y-4">
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <Cifra label={tx('Coste total · {etiqueta}', { etiqueta: cifras.etiqueta })} valor={eur(cifras.mes.coste)} destacada />
+            <Cifra label={tx('Coste total - {etiqueta}', { etiqueta: cifras.etiqueta })} valor={eur(cifras.mes.coste)} destacada />
             <Cifra label={tx('Seguridad Social a cargo de la empresa')} valor={eur(cifras.mes.ss_empresa)} />
             <Cifra label={tx('Salario bruto')} valor={eur(cifras.mes.bruto)} nota={cifras.mes.variables ? tx('incluye {v1} de variables', { v1: eur(cifras.mes.variables) }) : tx('sin variables')} />
-            <Cifra label={tx('Neto cobrado')} valor={eur(cifras.mes.neto)} nota={tx('IRPF {v1} · SS {v2}', { v1: eur(cifras.mes.irpf), v2: eur(cifras.mes.ss_trabajador) })} />
+            <Cifra label={tx('Neto cobrado')} valor={eur(cifras.mes.neto)} nota={tx('IRPF {v1} - SS {v2}', { v1: eur(cifras.mes.irpf), v2: eur(cifras.mes.ss_trabajador) })} />
           </div>
           <Card className="p-5 sm:p-6">
             <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
@@ -213,9 +213,9 @@ export default function FichaTrabajador() {
               )}
             </div>
             <p className="mb-4 text-sm text-muted">
-              {anio}{tx(': coste total')} <strong className="num text-ink">{eur(cifras.anio.coste)}</strong> {tx('· bruto')} {eur(cifras.anio.bruto)} {tx('· Seguridad Social empresa')}{' '}
+              {anio}{tx(': coste total')} <strong className="num text-ink">{eur(cifras.anio.coste)}</strong> {tx('- bruto')} {eur(cifras.anio.bruto)} {tx('- Seguridad Social empresa')}{' '}
               {eur(cifras.anio.ss_empresa)}
-              {cifras.anio.variables ? tx(' · variables {v1}', { v1: eur(cifras.anio.variables) }) : ''}
+              {cifras.anio.variables ? tx(' - variables {v1}', { v1: eur(cifras.anio.variables) }) : ''}
             </p>
             <MonthlyChart
               meses={cifras.meses}
@@ -268,7 +268,7 @@ export default function FichaTrabajador() {
                     <FileText className="size-4 shrink-0 text-muted" />
                     <span className="flex-1 capitalize">
                       {MESES[n.mes - 1]} {n.anio}
-                      {n.tipo !== 'mensual' && <span className="ml-1 text-sm normal-case text-muted">· {n.tipo}</span>}
+                      {n.tipo !== 'mensual' && <span className="ml-1 text-sm normal-case text-muted">- {n.tipo}</span>}
                       {n.estado === 'borrador' && <span className="ml-2 text-xs normal-case text-ambar">{tx('sin publicar')}</span>}
                     </span>
                     <span className="num text-sm text-muted">neto {eur(n.neto)}</span>
@@ -323,7 +323,7 @@ export function filasContrato(t: Trabajador, centro?: string | null, categoria?:
               [tx('Motivo'), t.motivo_temporal],
               [tx('Sustituye a'), t.sustituye_a],
               [tx('Centro'), centro ?? null],
-              [tx('Jornada'), t.jornada === 'completa' ? tx('Completa') : t.horas_semana ? tx('Parcial · {v1} h/semana', { v1: Number(t.horas_semana) }) : tx('Parcial')],
+              [tx('Jornada'), t.jornada === 'completa' ? tx('Completa') : t.horas_semana ? tx('Parcial - {v1} h/semana', { v1: Number(t.horas_semana) }) : tx('Parcial')],
               [tx('Horario'), t.horario],
               [tx('Teletrabajo'), t.teletrabajo ? tx('Sí') : tx('No')],
               [tx('Salario'), !Number(t.salario_bruto_mensual) ? tx('Según convenio') : tx('{v1} brutos × {pagas} pagas = {v3}/año', { v1: eur(t.salario_bruto_mensual), pagas: t.pagas, v3: eur(Math.round(Number(t.salario_bruto_mensual) * t.pagas)) })],
@@ -518,7 +518,7 @@ function Documentos({
               <button onClick={() => abrirDocumento(d.path)} className="min-w-0 flex-1 text-left hover:underline">
                 <span className="block truncate">{nombreDoc(d.tipo, d.anio)}</span>
                 <span className="block truncate text-xs text-muted">
-                  {d.nombre} · {fecha(d.created_at)}
+                  {d.nombre} - {fecha(d.created_at)}
                 </span>
               </button>
               {(isAdvisor || d.subido_por === miId) && (

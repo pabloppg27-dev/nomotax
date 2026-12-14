@@ -28,7 +28,7 @@ for (const f of archivos) {
 }
 const faltan = [...usadas].filter(([k]) => !(k in EN))
 const sobran = Object.keys(EN).filter((k) => !usadas.has(k))
-console.log(`${usadas.size} frases · ${faltan.length} sin traducir · ${sobran.length} en el diccionario sin usar`)
+console.log(`${usadas.size} frases - ${faltan.length} sin traducir - ${sobran.length} en el diccionario sin usar`)
 for (const [k, f] of faltan) console.log(`  falta  ${JSON.stringify(k)}  (${f})`)
 // Ojo: algunas se usan con una variable (t(NOMBRE_ROL[rol]), t(g.titulo)…) y aquí salen como «sin usar»
 if (process.argv.includes('--sobran')) for (const k of sobran) console.log(`  sobra  ${JSON.stringify(k)}`)

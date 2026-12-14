@@ -99,7 +99,7 @@ export function PedirCambioIrpf({ trabajador: t, demo = false, soloMirar = false
     if (simulando) {
       setSim([{ ...fila, id: crypto.randomUUID(), estado: 'pendiente', respuesta: null, resuelta_at: null, created_at: new Date().toISOString() }])
       setAbierto(false)
-      notify(tr('Solicitud enviada · era una prueba, no le ha llegado a nadie'))
+      notify(tr('Solicitud enviada - era una prueba, no le ha llegado a nadie'))
       return avisarGuia('irpf-enviada')
     }
     setEnviando(true)
@@ -142,7 +142,7 @@ export function PedirCambioIrpf({ trabajador: t, demo = false, soloMirar = false
             <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
               <span>
                 <span className="num font-medium">{num(Number(s.pct_solicitado))}%</span>
-                <span className="text-muted"> desde {mesTexto(s.desde)} {tr('· pedida el')} {fecha(s.created_at)}</span>
+                <span className="text-muted"> desde {mesTexto(s.desde)} {tr('- pedida el')} {fecha(s.created_at)}</span>
                 {s.respuesta && <span className="block text-sm text-muted">{s.respuesta}</span>}
               </span>
               {ESTADO[s.estado]}
@@ -225,7 +225,7 @@ export function SolicitudesIrpfGestor({ trabajador: t, demo = false, onAplicada 
                 <span className="num font-semibold">{num(Number(s.pct_solicitado))}%</span>
                 <span className="text-muted"> {tr('desde la nómina de')} {mesTexto(s.desde)}</span>
               </p>
-              <p className="text-sm text-muted">{tr('Pedida el')} {fecha(s.created_at)}{s.comentario ? ` · «${s.comentario}»` : ''}</p>
+              <p className="text-sm text-muted">{tr('Pedida el')} {fecha(s.created_at)}{s.comentario ? ` - «${s.comentario}»` : ''}</p>
             </div>
             {s.estado === 'pendiente' ? (
               <div className="flex gap-2">

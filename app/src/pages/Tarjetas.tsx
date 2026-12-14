@@ -206,7 +206,7 @@ export default function Tarjetas() {
             {canceladas.length > 0 && (
               <p className="mt-4 text-sm text-muted">
                 {canceladas.length} tarjeta{canceladas.length > 1 ? 's' : ''} cancelada{canceladas.length > 1 ? 's' : ''}:{' '}
-                {canceladas.map((t) => `${t.alias} ···${t.ultimos4}`).join(', ')}
+                {canceladas.map((t) => `${t.alias} ---${t.ultimos4}`).join(', ')}
               </p>
             )}
           </section>
@@ -425,7 +425,7 @@ function TarjetaItem({
           <div className="min-w-0">
             <div className="truncate font-medium">{t.alias}</div>
             <div className="text-xs text-muted">
-              {t.tipo === 'fisica' ? tr('Física') : tr('Virtual')} {tr('· creada el')} {fecha(t.created_at)}
+              {t.tipo === 'fisica' ? tr('Física') : tr('Virtual')} {tr('- creada el')} {fecha(t.created_at)}
             </div>
             <div className="mt-0.5 flex items-center gap-1 text-xs text-ink/80">
               <UserRound className="size-3.5" />
@@ -483,7 +483,7 @@ function TarjetaItem({
 /* -------------------------------------------------------- Movimientos */
 
 function Movimientos({ movimientos, tarjetas }: { movimientos: Movimiento[]; tarjetas: Tarjeta[] }) {
-  const nombre = useMemo(() => new Map(tarjetas.map((t) => [t.id, `${t.alias} ···${t.ultimos4}`])), [tarjetas])
+  const nombre = useMemo(() => new Map(tarjetas.map((t) => [t.id, `${t.alias} ---${t.ultimos4}`])), [tarjetas])
   return (
     <section>
       <h2 className="mb-3 text-lg font-semibold">{tr('Movimientos')}</h2>
@@ -503,8 +503,8 @@ function Movimientos({ movimientos, tarjetas }: { movimientos: Movimiento[]; tar
                     <div className="truncate text-[15px] font-medium">{m.comercio ?? tr('Compra')}</div>
                     <div className="truncate text-xs text-muted">
                       {fecha(m.fecha)}
-                      {m.tarjeta_id && nombre.get(m.tarjeta_id) ? ` · ${nombre.get(m.tarjeta_id)}` : ''}
-                      {m.motivo ? ` · ${m.motivo}` : ''}
+                      {m.tarjeta_id && nombre.get(m.tarjeta_id) ? ` - ${nombre.get(m.tarjeta_id)}` : ''}
+                      {m.motivo ? ` - ${m.motivo}` : ''}
                     </div>
                   </div>
                   <div className="text-right">

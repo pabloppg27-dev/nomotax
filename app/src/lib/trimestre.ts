@@ -301,7 +301,7 @@ export function modelosDelTrimestre(d: DatosEmpresa, anio: number, t: Trimestre)
     modelos.push(
       nuevo('115', periodo, {
         ...conResultado(suma(conRetAlq, (g) => g.cuota_irpf)),
-        desglose: conRetAlq.map((g) => ({ texto: `${g.proveedor ?? 'Arrendador'} · ${g.fecha ?? ''}`, importe: Number(g.cuota_irpf) })),
+        desglose: conRetAlq.map((g) => ({ texto: `${g.proveedor ?? 'Arrendador'} - ${g.fecha ?? ''}`, importe: Number(g.cuota_irpf) })),
       }),
     )
   } else if (alquileres.length) {

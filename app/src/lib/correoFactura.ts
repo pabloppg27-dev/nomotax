@@ -321,7 +321,7 @@ export function textoCorreoFactura(mensaje: string, d: DatosFacturaCorreo, disen
     mensaje.trim(),
     '',
     `${diseno.rectificativa ? F.etiquetaRect : F.etiqueta} ${d.numero} | ${fmtFecha(d.fecha)}`,
-    ...lineas.map((l) => `· ${String(l.concepto).split('\n')[0]}: ${dinero(importeLinea(l), d.moneda)}`),
+    ...lineas.map((l) => `- ${String(l.concepto).split('\n')[0]}: ${dinero(importeLinea(l), d.moneda)}`),
     `${T.total}: ${dinero(d.total, d.moneda)}`,
     iban ? F.pago(iban, d.numero).replace(/<[^>]+>/g, '') : '',
     '',

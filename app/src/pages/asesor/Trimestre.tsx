@@ -178,7 +178,7 @@ export default function TrimestreAsesor() {
         subtitle={
           <>
             Plazo: hasta el {plazoGeneral}
-            {diasPlazo >= 0 ? ` · faltan ${diasPlazo} día${diasPlazo === 1 ? '' : 's'}` : ' · ya pasó'}
+            {diasPlazo >= 0 ? ` - faltan ${diasPlazo} día${diasPlazo === 1 ? '' : 's'}` : ' - ya pasó'}
           </>
         }
         actions={
@@ -271,7 +271,7 @@ export default function TrimestreAsesor() {
           </Card>
 
           <p className="mt-3 text-xs text-muted">
-            Ámbar: pendiente · verde: presentado · gris: a calcular a mano · tachado: probablemente no le toca · discontinuo: recordatorio. Importes estimados con los datos de la app.
+            Ámbar: pendiente - verde: presentado - gris: a calcular a mano - tachado: probablemente no le toca - discontinuo: recordatorio. Importes estimados con los datos de la app.
           </p>
         </>
       )}
@@ -312,7 +312,7 @@ function Detalle({ fila, m, onClose, onPresentar, onEntrar }: { fila: Fila; m: M
     <Modal
       open
       onClose={onClose}
-      title={`${m.modelo} · ${m.nombre}`}
+      title={`${m.modelo} - ${m.nombre}`}
       footer={
         <>
           <Button variant="secondary" icon={<ArrowRight className="size-4" />} onClick={onEntrar}>
@@ -328,8 +328,8 @@ function Detalle({ fila, m, onClose, onPresentar, onEntrar }: { fila: Fila; m: M
     >
       <p className="font-medium">{nombreDe(fila.perfil)}</p>
       <p className="mb-4 text-sm text-muted">
-        {nombrePeriodo(m.periodo)} {m.anio} · plazo {fecha(m.plazo)}
-        {m.estado !== 'presentado' && (dias >= 0 ? ` · faltan ${dias} días` : ' · plazo pasado')} · {TEXTO_ESTADO[m.estado]}
+        {nombrePeriodo(m.periodo)} {m.anio} - plazo {fecha(m.plazo)}
+        {m.estado !== 'presentado' && (dias >= 0 ? ` - faltan ${dias} días` : ' - plazo pasado')} - {TEXTO_ESTADO[m.estado]}
       </p>
 
       {m.presentado && (

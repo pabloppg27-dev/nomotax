@@ -90,7 +90,7 @@ export function cuotaLaboral(d: DatosPlan) {
   }
 }
 
-/** 149 → "149€" · 1788.5 → "1.788,50€" */
+/** 149 → "149€" - 1788.5 → "1.788,50€" */
 export function importe(n: number): string {
   const entero = Number.isInteger(n)
   return `${n.toLocaleString('es-ES', { minimumFractionDigits: entero ? 0 : 2, maximumFractionDigits: 2, useGrouping: 'always' as unknown as boolean })}€`

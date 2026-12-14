@@ -18,7 +18,7 @@ const f = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
 const larga = (iso) => `${Number(iso.slice(8, 10))} de ${MESES[Number(iso.slice(5, 7)) - 1]} de ${iso.slice(0, 4)}`
 // Las fuentes estándar del PDF no tienen algunos signos tipográficos
-const t = (s) => String(s).replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/·/g, '-').replace(/…/g, '...')
+const t = (s) => String(s).replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/-/g, '-').replace(/…/g, '...')
 
 class Doc {
   constructor(titulo, sub) {

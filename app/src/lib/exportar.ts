@@ -65,7 +65,7 @@ export interface DatosLibro {
 export async function libroExcel(d: DatosLibro): Promise<ArrayBuffer> {
   const wb = new ExcelJS.Workbook()
   wb.creator = 'NomoTax Business Hub'
-  const periodo = tr('Del {v1} al {v2} · generado el {v3}', { v1: fmtFecha(d.desde), v2: fmtFecha(d.hasta), v3: fmtFecha(new Date().toISOString()) })
+  const periodo = tr('Del {v1} al {v2} - generado el {v3}', { v1: fmtFecha(d.desde), v2: fmtFecha(d.hasta), v3: fmtFecha(new Date().toISOString()) })
   const delPeriodo = entre(d.asientos, d.desde, d.hasta)
   const delEjercicio = entre(d.asientos, `${d.ejercicio}-01-01`, d.hasta)
   const pyg = perdidasYGanancias(delPeriodo)
@@ -74,7 +74,7 @@ export async function libroExcel(d: DatosLibro): Promise<ArrayBuffer> {
 
   // Resumen
   const res = wb.addWorksheet('Resumen')
-  cabecera(res, `${d.cliente} · Contabilidad ${d.ejercicio}`, periodo, [
+  cabecera(res, `${d.cliente} - Contabilidad ${d.ejercicio}`, periodo, [
     { h: 'Concepto', w: 46 },
     { h: 'Importe', w: 18, eur: true },
   ])
@@ -148,7 +148,7 @@ export async function libroExcel(d: DatosLibro): Promise<ArrayBuffer> {
   ])
   const grupos = sumasYSaldos(delPeriodo, d.nombres, 1).lineas
   for (const g of grupos) {
-    destacar(sys.addRow([g.cuenta, `Grupo ${g.cuenta} · ${g.nombre}`, g.debe, g.haber, g.saldoDeudor || null, g.saldoAcreedor || null]))
+    destacar(sys.addRow([g.cuenta, `Grupo ${g.cuenta} - ${g.nombre}`, g.debe, g.haber, g.saldoDeudor || null, g.saldoAcreedor || null]))
     for (const l of ss.lineas.filter((x) => x.cuenta.startsWith(g.cuenta)))
       sys.addRow([l.cuenta, l.nombre, l.debe, l.haber, l.saldoDeudor || null, l.saldoAcreedor || null])
   }

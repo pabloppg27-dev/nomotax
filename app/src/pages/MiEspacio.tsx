@@ -130,7 +130,7 @@ export default function MiEspacio() {
             <h2 className="mb-4 flex items-center gap-2 font-semibold">
               <Receipt className="size-4" /> {t('Subir un ticket')}
             </h2>
-            <UploadZone onFiles={subir} titulo={t('Subir tickets')} texto={t('Foto o PDF · puedes subir varios y seguir usando la app mientras se leen')} compacto fotoPrimero />
+            <UploadZone onFiles={subir} titulo={t('Subir tickets')} texto={t('Foto o PDF - puedes subir varios y seguir usando la app mientras se leen')} compacto fotoPrimero />
           </Card>
 
           <Card className="divide-y divide-line">
@@ -143,7 +143,7 @@ export default function MiEspacio() {
                     <p className="truncate font-medium">{g.proveedor || g.concepto || t('Ticket')}</p>
                     <p className="text-sm text-muted">
                       {g.fecha ? fecha(g.fecha) : t('Subido el {v1}', { v1: fecha(g.created_at) })}
-                      {g.concepto && g.proveedor ? ` · ${g.concepto}` : ''}
+                      {g.concepto && g.proveedor ? ` - ${g.concepto}` : ''}
                     </p>
                   </button>
                   <div className="text-right">
@@ -273,7 +273,7 @@ export function FichaContrato({ ficha }: { ficha: Trabajador }) {
           [t('Categoría'), ficha.clasificacion],
           [t('Periodo de prueba'), textoPrueba(ficha.fecha_inicio, ficha.prueba_meses)],
           [t('Vacaciones'), textoVacaciones(ficha.vacaciones_dias, ficha.vacaciones_nota)],
-          [t('Jornada'), ficha.jornada === 'completa' ? t('Completa') : t('Parcial{v1}', { v1: ficha.horas_semana ? t(' · {horas_semana} h/semana', { horas_semana: ficha.horas_semana }) : '' })],
+          [t('Jornada'), ficha.jornada === 'completa' ? t('Completa') : t('Parcial{v1}', { v1: ficha.horas_semana ? t(' - {horas_semana} h/semana', { horas_semana: ficha.horas_semana }) : '' })],
           [t('Salario bruto anual'), Number(ficha.salario_bruto_mensual) ? eur(Math.round(Number(ficha.salario_bruto_mensual) * Number(ficha.pagas || 12))) : t('Según convenio')],
           [t('Bruto por paga ({pagas} pagas)', { pagas: ficha.pagas }), Number(ficha.salario_bruto_mensual) ? eur(Number(ficha.salario_bruto_mensual)) : null],
           [t('Retención IRPF'), ficha.irpf_pct != null ? `${num(Number(ficha.irpf_pct))}%` : null],

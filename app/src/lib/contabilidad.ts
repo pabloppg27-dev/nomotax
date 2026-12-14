@@ -185,7 +185,7 @@ export function necesitaRevision(naturaleza: string | null | undefined, base: nu
 
 const LARGO = 8
 
-/** 430 + 3 → 43000003 · 4751 → 47510000 */
+/** 430 + 3 → 43000003 - 4751 → 47510000 */
 export function subcuenta(base: string, n = 0): string {
   const s = base.padEnd(LARGO, '0')
   if (!n) return s
@@ -262,7 +262,7 @@ export function generarAsientos(d: DatosContables): ResultadoAsientos {
     if (iva) apuntes.push({ cuenta: subcuenta('477'), debe: 0, haber: iva })
     lista.push({
       fecha: f.fecha,
-      concepto: `${f.resumen ? 'Resumen de ventas' : f.tipo === 'rectificativa' ? 'Rectificativa' : 'Factura'} ${f.numero ?? ''} · ${f.cliente?.nombre ?? ''}`.trim(),
+      concepto: `${f.resumen ? 'Resumen de ventas' : f.tipo === 'rectificativa' ? 'Rectificativa' : 'Factura'} ${f.numero ?? ''} - ${f.cliente?.nombre ?? ''}`.trim(),
       origen: 'factura',
       documento: f.numero ?? undefined,
       apuntes,
@@ -270,7 +270,7 @@ export function generarAsientos(d: DatosContables): ResultadoAsientos {
     if (f.estado === 'cobrada' && total) {
       lista.push({
         fecha: f.fecha_cobro ?? f.fecha,
-        concepto: `${total < 0 ? 'Abono' : 'Cobro'} ${f.numero ?? ''} · ${f.cliente?.nombre ?? ''}`.trim(),
+        concepto: `${total < 0 ? 'Abono' : 'Cobro'} ${f.numero ?? ''} - ${f.cliente?.nombre ?? ''}`.trim(),
         origen: 'cobro',
         documento: f.numero ?? undefined,
         apuntes: [
@@ -297,7 +297,7 @@ export function generarAsientos(d: DatosContables): ResultadoAsientos {
     if (irpf) apuntes.push({ cuenta: subcuenta('4751'), debe: 0, haber: irpf })
     lista.push({
       fecha: g.fecha!,
-      concepto: `Factura recibida ${g.numero ?? ''} · ${g.proveedor ?? ''}`.replace(/\s+/g, ' ').trim(),
+      concepto: `Factura recibida ${g.numero ?? ''} - ${g.proveedor ?? ''}`.replace(/\s+/g, ' ').trim(),
       origen: 'gasto',
       documento: g.numero ?? undefined,
       apuntes,
@@ -305,7 +305,7 @@ export function generarAsientos(d: DatosContables): ResultadoAsientos {
     if (g.pagado !== false && aPagar) {
       lista.push({
         fecha: g.fecha_pago ?? g.fecha!,
-        concepto: `Pago ${g.numero ?? ''} · ${g.proveedor ?? ''}`.replace(/\s+/g, ' ').trim(),
+        concepto: `Pago ${g.numero ?? ''} - ${g.proveedor ?? ''}`.replace(/\s+/g, ' ').trim(),
         origen: 'pago',
         documento: g.numero ?? undefined,
         apuntes: [
@@ -325,11 +325,11 @@ export function generarAsientos(d: DatosContables): ResultadoAsientos {
     if (ssTotal) apuntes.push({ cuenta: subcuenta('476'), debe: 0, haber: ssTotal })
     if (Number(n.irpf)) apuntes.push({ cuenta: subcuenta('4751'), debe: 0, haber: Number(n.irpf) })
     apuntes.push({ cuenta: subcuenta('465'), debe: 0, haber: Number(n.neto) })
-    lista.push({ fecha, concepto: `Nómina ${String(n.mes).padStart(2, '0')}/${n.anio} · ${quien}`, origen: 'nomina', apuntes })
+    lista.push({ fecha, concepto: `Nómina ${String(n.mes).padStart(2, '0')}/${n.anio} - ${quien}`, origen: 'nomina', apuntes })
     if (Number(n.neto)) {
       lista.push({
         fecha,
-        concepto: `Pago nómina ${String(n.mes).padStart(2, '0')}/${n.anio} · ${quien}`,
+        concepto: `Pago nómina ${String(n.mes).padStart(2, '0')}/${n.anio} - ${quien}`,
         origen: 'pago',
         apuntes: [
           { cuenta: subcuenta('465'), debe: Number(n.neto), haber: 0 },
@@ -426,7 +426,7 @@ function variacionesAlMomento(d: DatosContables, hasta: string, previos: Omit<As
     const entra = grupo.reduce((x, m) => x + m.cantidad, 0) > 0
     const que =
       origen === 'venta' ? (entra ? 'Devolución al almacén' : 'Coste de ventas') : origen === 'compra' ? (entra ? 'Entrada en almacén' : 'Devolución a proveedor') : 'Existencias'
-    out.push({ fecha, concepto: `${que} · ${documento}`, origen: 'existencias', documento: origen === 'ajuste' ? undefined : documento.split(' · ')[0], apuntes })
+    out.push({ fecha, concepto: `${que} - ${documento}`, origen: 'existencias', documento: origen === 'ajuste' ? undefined : documento.split(' - ')[0], apuntes })
   }
   return out
 }
@@ -474,7 +474,7 @@ function variacionesExistencias(d: DatosContables, hasta: string, previos: Omit<
       acumulado.set(t.id, r2((acumulado.get(t.id) ?? 0) + nuevo - anterior))
     }
     if (apuntes.length)
-      out.push({ fecha: cierre, concepto: `Variación de existencias · ${nombreCierre(inv.periodo, cierre)}`, origen: 'existencias', apuntes })
+      out.push({ fecha: cierre, concepto: `Variación de existencias - ${nombreCierre(inv.periodo, cierre)}`, origen: 'existencias', apuntes })
   }
   return out
 }
@@ -502,7 +502,7 @@ export function amortizaciones(inmovilizados: Inmovilizado[], hasta: string): Om
       acumulado = r2(acumulado + cuota)
       out.push({
         fecha: fin,
-        concepto: `Amortización ${String(mes).padStart(2, '0')}/${anio} · ${i.nombre}`,
+        concepto: `Amortización ${String(mes).padStart(2, '0')}/${anio} - ${i.nombre}`,
         origen: 'amortizacion',
         apuntes: [
           { cuenta: subcuenta(i.cuenta.startsWith('20') ? '680' : '681'), debe: cuota, haber: 0 },

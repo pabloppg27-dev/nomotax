@@ -221,12 +221,12 @@ const SUBTIPOS_BAJA = [
 		nombre: "Otra"
 	}
 ];
-/** «Vacaciones», «Permiso · Traslado de domicilio», «Baja · Enfermedad común…» */
+/** «Vacaciones», «Permiso - Traslado de domicilio», «Baja - Enfermedad común…» */
 function nombreAusencia(a, corto = false) {
 	const base = NOMBRE_TIPO_AUSENCIA[a.tipo];
 	if (corto || !a.subtipo || a.subtipo === "otro") return base;
 	const sub = (a.tipo === "permiso" ? SUBTIPOS_PERMISO : a.tipo === "baja" ? SUBTIPOS_BAJA : []).find((s) => s.id === a.subtipo);
-	return sub ? `${base} · ${sub.nombre}` : base;
+	return sub ? `${base} - ${sub.nombre}` : base;
 }
 /** Cuenta en el saldo, el calendario y el informe: pendiente o aprobada */
 const vigente = (a) => a.estado === "pendiente" || a.estado === "aprobada";
@@ -1185,8 +1185,8 @@ ${filas}
 const contacto = `
   <tr><td style="padding:14px 28px 26px 28px;font:13px/1.6 ${F};color:#111110;border-top:1px solid #efefea">
     <p style="margin:12px 0 4px 0">¿Dudas con el registro o con algún trabajador? Escríbenos:</p>
-    <a href="https://wa.me/34642757633" style="color:#111110;font-weight:600">WhatsApp</a> &nbsp;·&nbsp;
-    <a href="tel:+34642757633" style="color:#111110;font-weight:600">+34 642 75 76 33</a> &nbsp;·&nbsp;
+    <a href="https://wa.me/34642757633" style="color:#111110;font-weight:600">WhatsApp</a> &nbsp;-&nbsp;
+    <a href="tel:+34642757633" style="color:#111110;font-weight:600">+34 642 75 76 33</a> &nbsp;-&nbsp;
     <a href="mailto:info@nomotax.io" style="color:#111110;font-weight:600">info@nomotax.io</a>
   </td></tr>`;
 const NOMBRE_AUS = {
@@ -1220,7 +1220,7 @@ function chipDia(d) {
 		case "salida": return chip("salida", "Falta la salida");
 		case "correccion": return chip("pend", "Corrección enviada");
 		case "festivo": return chip("gris", "Festivo");
-		case "ausencia": return chip("aus", `${d.texto}${d.ausenciaPendiente ? " · por aprobar" : ""}`);
+		case "ausencia": return chip("aus", `${d.texto}${d.ausenciaPendiente ? " - por aprobar" : ""}`);
 		case "finde": return chip("gris", "Fin de semana");
 		default: return "";
 	}
@@ -1283,7 +1283,7 @@ function htmlInformeTrabajador({ empresa, inf, prueba }) {
 function textoInformeTrabajador({ empresa, inf }) {
 	const lineas = inf.dias.map((d) => {
 		const extra = chipDia(d) ? ` [${chipDia(d).replace(/<[^>]+>/g, "")}]` : "";
-		return `· ${d.etiqueta}: ${horario(d).replace(/<[^>]+>/g, "")} — ${d.estado === "festivo" || d.estado === "ausencia" ? "no se ficha" : duracionCorta(d.fichadoMin)}${extra}`;
+		return `- ${d.etiqueta}: ${horario(d).replace(/<[^>]+>/g, "")} — ${d.estado === "festivo" || d.estado === "ausencia" ? "no se ficha" : duracionCorta(d.fichadoMin)}${extra}`;
 	});
 	return [
 		`Hola ${pila(inf.nombre)},`,
@@ -1301,7 +1301,7 @@ function textoInformeTrabajador({ empresa, inf }) {
 }
 function asuntoInformeEquipo(d) {
 	const mal = d.informes.filter((i) => i.estado === "incompleto").length;
-	return `${d.prueba ? "[PRUEBA] " : ""}Registro de jornada de ${d.empresa}: semana del ${Number(d.lunes.slice(8))}${mal ? ` · ${mal} con días sin completar` : " · todo en orden"}`;
+	return `${d.prueba ? "[PRUEBA] " : ""}Registro de jornada de ${d.empresa}: semana del ${Number(d.lunes.slice(8))}${mal ? ` - ${mal} con días sin completar` : " - todo en orden"}`;
 }
 function filaEquipo(i) {
 	const chips = [];
@@ -1324,7 +1324,7 @@ function filaEquipo(i) {
 }
 const cajaPendiente = (p) => `
     <tr><td style="padding:0 0 8px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid ${LINEA};border-radius:12px"><tr><td style="padding:12px 16px;font:14px/1.5 ${F};color:#111110">
-      <strong>${esc(p.nombre)}</strong> · ${esc(p.texto)}${p.motivo ? `<br><span style="color:${GRIS}">«${esc(p.motivo)}»</span>` : ""}
+      <strong>${esc(p.nombre)}</strong> - ${esc(p.texto)}${p.motivo ? `<br><span style="color:${GRIS}">«${esc(p.motivo)}»</span>` : ""}
     </td></tr></table></td></tr>`;
 function htmlInformeEquipo(d) {
 	const totF = d.informes.reduce((s, i) => s + i.fichadoMin, 0);
@@ -1362,17 +1362,17 @@ function htmlInformeEquipo(d) {
 
     ${cajaLegal("Obligatorio para la empresa", "Hay que registrar cada día la entrada y la salida de cada trabajador y guardarlo 4 años (art. 34.9 del Estatuto de los Trabajadores). No hacerlo es una infracción grave: multa de 751€ a 7.500€ por cada infracción (arts. 7.5 y 40 LISOS, importes vigentes), aparte de otras que la Inspección de Trabajo pueda detectar, como horas extra sin pagar o sin cotizar.")}
   </td></tr>
-  ${contacto}`, `Recibes este informe cada lunes porque ${esc(d.empresa)} tiene el registro de jornada en NomoTax · <a href="https://nomotax.io" style="color:#9a9a94">nomotax.io</a>`, d.prueba);
+  ${contacto}`, `Recibes este informe cada lunes porque ${esc(d.empresa)} tiene el registro de jornada en NomoTax - <a href="https://nomotax.io" style="color:#9a9a94">nomotax.io</a>`, d.prueba);
 }
 function textoInformeEquipo(d) {
 	return [
-		`Registro de jornada ${textoSemana(d.lunes)} · ${d.empresa}`,
+		`Registro de jornada ${textoSemana(d.lunes)} - ${d.empresa}`,
 		"",
-		...d.informes.map((i) => `· ${i.nombre}: ${duracionCorta(i.fichadoMin)} de ${duracionCorta(i.esperadoMin)}${i.sinFichar ? ` · ${i.sinFichar} sin fichar` : ""}${i.sinSalida ? ` · ${i.sinSalida} sin salida` : ""}`),
+		...d.informes.map((i) => `- ${i.nombre}: ${duracionCorta(i.fichadoMin)} de ${duracionCorta(i.esperadoMin)}${i.sinFichar ? ` - ${i.sinFichar} sin fichar` : ""}${i.sinSalida ? ` - ${i.sinSalida} sin salida` : ""}`),
 		"",
 		...d.correcciones.length || d.ausencias.length ? [
 			"Pendiente de tu aprobación:",
-			...[...d.correcciones, ...d.ausencias].map((p) => `· ${p.nombre}: ${p.texto}`),
+			...[...d.correcciones, ...d.ausencias].map((p) => `- ${p.nombre}: ${p.texto}`),
 			""
 		] : [],
 		`Revísalo en ${APP_URL}/laboral/fichajes`,
@@ -1903,7 +1903,7 @@ async function aviso(admin, asUser, userId, ausenciaId, evento) {
 				href: `${APP_URL}/laboral/ausencias`,
 				texto: aus.tipo === "baja" ? "Ver en Laboral" : "Revisar la solicitud"
 			},
-			pie: `Te llega porque llevas Laboral en ${esc(empresa)} · NomoTax`
+			pie: `Te llega porque llevas Laboral en ${esc(empresa)} - NomoTax`
 		};
 		for (const dest of destinatariosEmpresa(p, ms)) {
 			if (ms.some((m) => m.user_id === userId && m.email.toLowerCase() === dest.email.toLowerCase())) continue;
@@ -1960,7 +1960,7 @@ async function aviso(admin, asUser, userId, ausenciaId, evento) {
 				href: `${APP_URL}/laboral/ausencias`,
 				texto: "Ver en Laboral"
 			},
-			pie: `Te llega porque llevas Laboral en ${esc(empresa)} · NomoTax`
+			pie: `Te llega porque llevas Laboral en ${esc(empresa)} - NomoTax`
 		};
 		for (const dest of destinatariosEmpresa(p, ms)) {
 			const r = await enviar({

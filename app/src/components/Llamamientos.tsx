@@ -212,8 +212,8 @@ export function LlamamientosFijoDiscontinuo({
                   ))}
                 </p>
                 <p className="text-sm text-muted">
-                  {s.horas != null ? tr('{v1} h en total', { v1: num(Number(s.horas)) }) : ''} {tr('· pedida el')} {fecha(s.created_at)}
-                  {s.comentario ? ` · «${s.comentario}»` : ''}
+                  {s.horas != null ? tr('{v1} h en total', { v1: num(Number(s.horas)) }) : ''} {tr('- pedida el')} {fecha(s.created_at)}
+                  {s.comentario ? ` - «${s.comentario}»` : ''}
                 </p>
                 {s.fuera_plazo && <p className="mt-0.5 text-xs font-medium text-ambar">{tr('Pedida con menos de {h} h laborables', { h: PREAVISO_HORAS })}</p>}
               </div>
@@ -266,7 +266,7 @@ export function LlamamientosFijoDiscontinuo({
                   <div className="col-span-2 flex items-center justify-between gap-2 sm:col-span-1 sm:h-10">
                     <span className="num whitespace-nowrap text-sm text-muted">
                       {h ? `${num(h)} h` : ''}
-                      {cruzaMedianoche(d) ? tr(' · acaba al día siguiente') : ''}
+                      {cruzaMedianoche(d) ? tr(' - acaba al día siguiente') : ''}
                     </span>
                     {dias.length > 1 && (
                       <button className="rounded-full p-1.5 text-muted hover:bg-rojo/10 hover:text-rojo" onClick={() => setDias((ds) => ds.filter((_, j) => j !== i))} aria-label={tr('Quitar día')}>

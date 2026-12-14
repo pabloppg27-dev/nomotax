@@ -131,11 +131,11 @@ export function cobroPropuesto(cuentas: CuentaBancaria[], paisCliente: string | 
     : { moneda: 'EUR', cuentaLocal: null, cuentaEur: cuentaEur?.id ?? null }
 }
 
-/** Cómo se ve la cuenta en una lista: «BBVA · ES12 ···· 3456» */
+/** Cómo se ve la cuenta en una lista: «BBVA - ES12 ---- 3456» */
 export function resumenCuenta(c: CuentaBancaria): string {
   const id = c.iban?.replace(/\s+/g, '') || c.numero?.replace(/\s+/g, '') || ''
-  const cola = id ? `···· ${id.slice(-4)}` : ''
-  return [c.alias || c.banco || c.moneda, cola].filter(Boolean).join(' · ')
+  const cola = id ? `---- ${id.slice(-4)}` : ''
+  return [c.alias || c.banco || c.moneda, cola].filter(Boolean).join(' - ')
 }
 
 export const ibanBonito = (iban: string) =>

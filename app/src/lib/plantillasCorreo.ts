@@ -100,7 +100,7 @@ export const PLANTILLAS: DefPlantilla[] = [
       { id: 'empresa', detalle: 'Tu nombre o marca' },
     ],
     porDefecto: {
-      asunto: 'Tu nómina de {mes} · {empresa}',
+      asunto: 'Tu nómina de {mes} - {empresa}',
       mensaje:
         'Hola {trabajador}:\n\nTe adjuntamos tu nómina de {mes}. Si ves cualquier error o tienes alguna duda, responde a este correo y lo revisamos.\n\nUn saludo.',
     },
@@ -121,7 +121,7 @@ export const PLANTILLAS: DefPlantilla[] = [
       { id: 'empresa', detalle: 'Tu nombre o marca' },
     ],
     porDefecto: {
-      asunto: 'Presupuesto {numero} · {empresa}',
+      asunto: 'Presupuesto {numero} - {empresa}',
       mensaje:
         'Estimado cliente:\n\nLe enviamos el presupuesto {numero} por un importe de {total}, válido hasta el {validez}. Encontrará el PDF adjunto.\n\nQuedamos a su disposición para cualquier consulta.',
     },
@@ -152,7 +152,7 @@ export function correoDePlantilla(
 
 /** Correo del presupuesto a un cliente de fuera de España: la plantilla propia está en español, se usa esta */
 const PRESUPUESTO_EN = {
-  asunto: 'Quote {numero} · {empresa}',
+  asunto: 'Quote {numero} - {empresa}',
   mensaje: 'Dear Customer,\n\nPlease find attached quote {numero} for {total}, valid until {validez}.\n\nPlease let us know if you have any questions.',
 }
 
@@ -248,7 +248,7 @@ function cuadro(tipo: TipoCorreo, v: Record<string, string>, color: string, F = 
   } else if (tipo === 'nomina') {
     dentro = `${etiqueta('NÓMINA')}<strong style="font-size:17px">${esc(v.mes ?? '')}</strong><br><span style="color:#6b6b66">📎 ${esc(v.archivo ?? '')}</span>`
   } else {
-    dentro = `${etiqueta(F.etiqueta)}<strong style="font-size:17px">${esc(v.numero ?? '')}</strong> · <span style="color:#6b6b66">${esc(v.fecha ?? '')}</span><br>${F.total}: <strong style="font-family:Menlo,Consolas,monospace;background:${color};color:${textoSobre(color)};padding:2px 8px;border-radius:6px;white-space:nowrap">${esc(v.total ?? '')}</strong><br><span style="color:#6b6b66">${esc(F.valido(v.validez ?? ''))} · 📎 ${esc(v.archivo ?? '')}</span>`
+    dentro = `${etiqueta(F.etiqueta)}<strong style="font-size:17px">${esc(v.numero ?? '')}</strong> - <span style="color:#6b6b66">${esc(v.fecha ?? '')}</span><br>${F.total}: <strong style="font-family:Menlo,Consolas,monospace;background:${color};color:${textoSobre(color)};padding:2px 8px;border-radius:6px;white-space:nowrap">${esc(v.total ?? '')}</strong><br><span style="color:#6b6b66">${esc(F.valido(v.validez ?? ''))} - 📎 ${esc(v.archivo ?? '')}</span>`
   }
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f7f7f5;border-radius:14px;margin-top:8px"><tr><td style="padding:18px 20px;font:15px/1.7 ${FONT};color:#111110">${dentro}</td></tr></table>`
 }
@@ -301,7 +301,7 @@ export function htmlCorreoPlantilla(
     diseno.telefono ? `<a href="tel:${esc(diseno.telefono.replace(/[^\d+]/g, ''))}" style="color:#111110;font-weight:600">${esc(diseno.telefono)}</a>` : '',
   ]
     .filter(Boolean)
-    .join(' &nbsp;·&nbsp; ')
+    .join(' &nbsp;-&nbsp; ')
   const boton =
     tipo === 'acceso'
       ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0 8px 0"><tr><td style="background:${colorBoton};border-radius:999px"><a href="${APP_URL}" style="display:inline-block;padding:14px 28px;font:600 15px ${FONT};color:${textoSobre(colorBoton)};text-decoration:none">Entrar en el Área de clientes</a></td></tr></table>${v.contrasena ? `<p style="margin:0 0 10px 0;font-size:13px;color:#6b6b66">Al entrar, cambia la contraseña en «Mi perfil».</p>` : ''}<p style="margin:0 0 16px 0;font-size:13px;color:#6b6b66">📱 Tenla como app en tu móvil u ordenador: <a href="${GUIA_APP}" style="color:#111110;font-weight:600">así se hace, en 1 minuto</a>.</p>`
@@ -332,7 +332,7 @@ export function htmlCorreoPlantilla(
     <p style="margin:18px 0 0 0"><strong>${esc(diseno.empresa)}</strong></p>
   </td></tr>
 </table>
-<p style="font:12px ${FONT};color:#9a9a94;margin:16px 0 0 0">${F.enviado} NomoTax · <a href="https://nomotax.io" style="color:#9a9a94">nomotax.io</a></p>
+<p style="font:12px ${FONT};color:#9a9a94;margin:16px 0 0 0">${F.enviado} NomoTax - <a href="https://nomotax.io" style="color:#9a9a94">nomotax.io</a></p>
 </td></tr></table></body></html>`
 }
 
@@ -351,7 +351,7 @@ export function textoCorreoPlantilla(
         ? [`Accede a tu perfil: ${APP_URL}`, `Usuario: ${v.usuario ?? ''}`, v.contrasena ? `Contraseña provisional: ${v.contrasena}` : 'Contraseña: la que ya usas en NomoTax.']
       : tipo === 'nomina'
         ? [`Nómina: ${v.mes ?? ''}`, `Adjunto: ${v.archivo ?? ''}`]
-        : [`${F.etiqueta.charAt(0) + F.etiqueta.slice(1).toLowerCase()} ${v.numero ?? ''} · ${v.fecha ?? ''}`, `${F.total}: ${v.total ?? ''}`, F.valido(v.validez ?? '')]
+        : [`${F.etiqueta.charAt(0) + F.etiqueta.slice(1).toLowerCase()} ${v.numero ?? ''} - ${v.fecha ?? ''}`, `${F.total}: ${v.total ?? ''}`, F.valido(v.validez ?? '')]
   return [
     tipo === 'presupuesto' ? F.titulo(v.empresa ?? '') : TITULO[tipo](v),
     '',
@@ -361,10 +361,10 @@ export function textoCorreoPlantilla(
     '',
     ...extra,
     '',
-    [diseno.respuesta, diseno.telefono].filter(Boolean).join(' · '),
+    [diseno.respuesta, diseno.telefono].filter(Boolean).join(' - '),
     diseno.empresa,
     '',
-    `— ${F.enviado} NomoTax · nomotax.io`,
+    `— ${F.enviado} NomoTax - nomotax.io`,
   ]
     .filter((l, i, a) => !(l === '' && a[i - 1] === ''))
     .join('\n')

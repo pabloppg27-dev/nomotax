@@ -144,7 +144,7 @@ export function movimientosStock(gastos: Expense[], facturas: Invoice[], ajustes
         cantidad,
         coste: (Number(l.importe || 0) * factor) / cantidad,
         origen: 'compra',
-        documento: [g.numero, g.proveedor].filter(Boolean).join(' · ') || 'Factura de compra',
+        documento: [g.numero, g.proveedor].filter(Boolean).join(' - ') || 'Factura de compra',
         tercero: g.proveedor ?? undefined,
         orden: `${g.fecha}1${g.created_at}`,
         grupo: `g${g.id}`,
@@ -167,7 +167,7 @@ export function movimientosStock(gastos: Expense[], facturas: Invoice[], ajustes
         cantidad: -cantidad * signo,
         coste: null,
         origen: 'venta',
-        documento: [f.numero, f.cliente?.nombre].filter(Boolean).join(' · ') || 'Factura',
+        documento: [f.numero, f.cliente?.nombre].filter(Boolean).join(' - ') || 'Factura',
         tercero: f.cliente?.nombre ?? undefined,
         importe: r2(importeVenta(l) * factor),
         orden: `${f.fecha}2${f.created_at}`,
@@ -343,14 +343,14 @@ export function informeProducto(movs: Movimiento[], productoId: string, corte: s
     if (m.origen === 'venta') {
       ventas.push({
         fecha: m.fecha,
-        documento: m.documento.split(' · ')[0],
+        documento: m.documento.split(' - ')[0],
         cliente: m.tercero ?? 'Sin cliente',
         cantidad: -m.cantidad,
         importe: m.importe ?? 0,
         coste: r2(-m.cantidad * estado.coste),
       })
     } else if (m.origen === 'compra' && m.coste !== null) {
-      compras.push({ fecha: m.fecha, documento: m.documento.split(' · ')[0], proveedor: m.tercero ?? 'Sin proveedor', cantidad: m.cantidad, coste: r4(m.coste) })
+      compras.push({ fecha: m.fecha, documento: m.documento.split(' - ')[0], proveedor: m.tercero ?? 'Sin proveedor', cantidad: m.cantidad, coste: r4(m.coste) })
     }
     estado = aplicar(estado, m)
     finDe.set(m.fecha.slice(0, 7), estado)

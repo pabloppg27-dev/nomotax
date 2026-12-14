@@ -364,7 +364,7 @@ export default function ExpenseReview({
               <div className="mt-3 space-y-0.5 text-xs text-muted">
                 {ocr.desglose_iva.map((d, i) => (
                   <p key={i} className="num">
-                    IVA {num(d.tipo)}{tr('%: base')} {eur(d.base)} {tr('· cuota')} {eur(d.cuota)}
+                    IVA {num(d.tipo)}{tr('%: base')} {eur(d.base)} {tr('- cuota')} {eur(d.cuota)}
                   </p>
                 ))}
               </div>
@@ -469,7 +469,7 @@ export default function ExpenseReview({
                     <Input type="date" value={dec.fecha_inicio} onChange={(e) => setDec({ ...dec, fecha_inicio: e.target.value })} />
                   </Field>
                   <p className="text-sm text-muted sm:col-span-2">
-                    {tr('Valor')} {eur(form.base)} {tr('· cuota anual')} {eur(round2((form.base * dec.coeficiente) / 100))} {tr('· se amortiza en unos')}{' '}
+                    {tr('Valor')} {eur(form.base)} {tr('- cuota anual')} {eur(round2((form.base * dec.coeficiente) / 100))} {tr('- se amortiza en unos')}{' '}
                     {dec.coeficiente ? Math.ceil(100 / dec.coeficiente) : '–'} {tr('años')}
                   </p>
                 </div>

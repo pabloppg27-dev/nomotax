@@ -6,7 +6,7 @@
 //   1) A cada trabajador con usuario en NomoTax (miembros.trabajador_id), su nómina en PDF con la plantilla
 //      «Nóminas» de la empresa (profiles.nomina_asunto / nomina_mensaje; si están vacías, la de por defecto).
 //      Queda en nominas.enviada_at / enviada_a y no se vuelve a enviar.
-//   2) Al propietario (email de la cuenta) y a los administradores con Laboral, «Nóminas de {mes} · pendientes
+//   2) Al propietario (email de la cuenta) y a los administradores con Laboral, «Nóminas de {mes} - pendientes
 //      de pago»: neto e IBAN de cada trabajador, total a transferir, Seguridad Social e IRPF, y UN PDF con todas
 //      (se une aquí; el PDF original con todas no se guarda). Queda en nominas.resumen_enviado_at.
 //

@@ -116,7 +116,7 @@ type OpcionCuenta = {
 }
 
 /** Inicial de la cuenta para su circulito */
-const inicial = (s: string) => s.trim().charAt(0).toUpperCase() || '·'
+const inicial = (s: string) => s.trim().charAt(0).toUpperCase() || '?'
 
 /** Nombre y primer apellido: «Roger Franch Carreras» → «Roger Franch»; con 2 palabras o menos, tal cual */
 const nombreCorto = (s: string) => {
@@ -454,7 +454,7 @@ export default function Layout() {
           <div className="flex flex-wrap items-center justify-between gap-2 bg-ink px-4 py-2 text-sm text-white lg:px-10">
             <span>
               {t('Estás viendo lo que ve')} <strong>{viendoComo.nombre}</strong> ({t(NOMBRE_ROL[viendoComo.rol])}) {t('al entrar con su usuario')}
-              {!owner?.es_demo && (viendoComo.userId ? t(' · solo mirar: no se guarda nada en su nombre') : t(' · aún no tiene usuario: es lo que verá cuando entre'))}
+              {!owner?.es_demo && (viendoComo.userId ? t(' - solo mirar: no se guarda nada en su nombre') : t(' - aún no tiene usuario: es lo que verá cuando entre'))}
             </span>
             <button
               onClick={() => {

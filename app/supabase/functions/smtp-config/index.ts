@@ -216,9 +216,9 @@ Deno.serve(async (req) => {
 				address: c.remitente_email
 			},
 			to: destino,
-			subject: "Prueba de correo · NomoTax",
+			subject: "Prueba de correo - NomoTax",
 			text: `Tu correo está conectado.\n\nA partir de ahora, las facturas que envíes desde NomoTax saldrán desde ${c.remitente_email}.\n\n— NomoTax`,
-			html: `<div style="font:15px/1.6 Helvetica,Arial,sans-serif;color:#111110;max-width:520px"><p><strong>Tu correo está conectado.</strong></p><p>A partir de ahora, las facturas que envíes desde NomoTax saldrán desde <strong>${esc(c.remitente_email)}</strong>.</p><p style="color:#9a9a94;font-size:12px">NomoTax · nomotax.io</p></div>`
+			html: `<div style="font:15px/1.6 Helvetica,Arial,sans-serif;color:#111110;max-width:520px"><p><strong>Tu correo está conectado.</strong></p><p>A partir de ahora, las facturas que envíes desde NomoTax saldrán desde <strong>${esc(c.remitente_email)}</strong>.</p><p style="color:#9a9a94;font-size:12px">NomoTax - nomotax.io</p></div>`
 		});
 	} catch (e) {
 		console.error("smtp-config:", e instanceof Error ? e.message : e);

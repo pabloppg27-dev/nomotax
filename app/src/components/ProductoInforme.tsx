@@ -106,7 +106,7 @@ export default function ProductoInforme({
                 [`IVA ${num(iva, 0)}%`, precio ? eur((precio * iva) / 100) : '—'],
                 [t('Precio con IVA'), precio ? eur(precio * (1 + iva / 100)) : '—'],
                 [t('Coste medio'), eur(estado.coste)],
-                [t('Margen'), m ? `${num(m.pct, 1)}% · ${eur(m.euros)}` : '—'],
+                [t('Margen'), m ? `${num(m.pct, 1)}% - ${eur(m.euros)}` : '—'],
                 ...(inf.ultimoCoste !== null ? [[t('Último precio de compra'), eur(inf.ultimoCoste)]] : []),
               ] as [string, string][]
             ).map(([k, v]) => (
@@ -140,7 +140,7 @@ export default function ProductoInforme({
                     <>
                       <td className="px-4 py-3 text-right">{eur(precio)}</td>
                       <td className="px-4 py-3 text-right text-muted">
-                        {eur((precio * iva) / 100)} · {num(iva, 0)}%
+                        {eur((precio * iva) / 100)} - {num(iva, 0)}%
                       </td>
                       <td className="px-4 py-3 text-right font-medium">{eur(precio * (1 + iva / 100))}</td>
                     </>
@@ -153,7 +153,7 @@ export default function ProductoInforme({
                   )}
                   <td className="px-4 py-3 text-right">{eur(estado.coste)}</td>
                   <td className={cx('px-4 py-3 text-right font-medium', m && m.euros < 0 && 'text-rojo')}>
-                    {m ? `${num(m.pct, 1)}% · ${eur(m.euros)}` : '—'}
+                    {m ? `${num(m.pct, 1)}% - ${eur(m.euros)}` : '—'}
                   </td>
                 </tr>
                 {inf.ultimoCoste !== null && (
@@ -195,7 +195,7 @@ export default function ProductoInforme({
                     <li key={cliente} className="num flex items-center justify-between gap-3 px-4 py-2.5">
                       <span className="min-w-0 truncate font-medium">{cliente}</span>
                       <span className="shrink-0 text-right">
-                        {eur(x.importe)} <span className="text-muted">· {cant(x.cantidad)} {p.unidad}</span>
+                        {eur(x.importe)} <span className="text-muted">- {cant(x.cantidad)} {p.unidad}</span>
                       </span>
                     </li>
                   ))}
@@ -215,11 +215,11 @@ export default function ProductoInforme({
                       <span className="min-w-0">
                         <span className="block truncate font-medium">{c.proveedor}</span>
                         <span className="text-xs text-muted">
-                          {fecha(c.fecha)} · {c.documento}
+                          {fecha(c.fecha)} - {c.documento}
                         </span>
                       </span>
                       <span className="shrink-0 text-right">
-                        {eur(c.coste)}/{p.unidad} <span className="text-muted">· {cant(c.cantidad)}</span>
+                        {eur(c.coste)}/{p.unidad} <span className="text-muted">- {cant(c.cantidad)}</span>
                       </span>
                     </li>
                   ))}
@@ -315,7 +315,7 @@ function GraficoStock({ serie, unidad }: { serie: { mes: string; cantidad: numbe
             {MESES_CORTOS[Number(h.mes.slice(5, 7)) - 1]} {h.mes.slice(0, 4)}
           </p>
           <p>
-            {cant(h.cantidad)} {unidad} · {eur(h.valor)}
+            {cant(h.cantidad)} {unidad} - {eur(h.valor)}
           </p>
         </div>
       )}

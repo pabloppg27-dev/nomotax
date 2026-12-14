@@ -141,7 +141,7 @@ export default function ClientesAsesor() {
                           </Badge>
                         ))}
                       </p>
-                      <p className="truncate text-sm text-muted">{[c.nif, c.email].filter(Boolean).join(' · ')}</p>
+                      <p className="truncate text-sm text-muted">{[c.nif, c.email].filter(Boolean).join(' - ')}</p>
                       <p className="flex flex-wrap items-center gap-x-2 text-xs">
                         {c.bienvenida_enviada_at && (
                           <span className="text-verde">Bienvenida enviada el {fecha(c.bienvenida_enviada_at.slice(0, 10))}</span>
@@ -210,7 +210,7 @@ export default function ClientesAsesor() {
                             {cuotaCliente(c)!.personalizado ? ' (personalizado)' : ''}
                             {cuotaCliente(c)!.laboral ? ` + ${cuotaCliente(c)!.laboral!.texto}` : ''}
                             {cuotaCliente(c)!.laboral && cuotaCliente(c)!.totalMes !== null ? ` = ${importe(cuotaCliente(c)!.totalMes!)}/mes` : ''}
-                            {proximoCobro(c) ? ` · cobro ${fecha(proximoCobro(c))}` : ''}
+                            {proximoCobro(c) ? ` - cobro ${fecha(proximoCobro(c))}` : ''}
                           </span>
                         )}
                       </p>
@@ -292,7 +292,7 @@ function AccionesCliente({
     { icon: AtSign, label: 'Cambiar email', detalle: c.email ?? 'Email con el que entra', accion: onEmail, si: !titular },
     { icon: Building2, label: 'Otra empresa o actividad', detalle: 'Su SL, su actividad de autónomo…', accion: onOtra, si: !titular },
     { icon: Sparkles, label: c.plan ? 'Editar plan' : 'Asignar plan', detalle: cuotaCliente(c)?.texto ?? 'Sin plan todavía', accion: onPlan, si: true },
-    { icon: Scale, label: 'Régimen fiscal', detalle: etiquetasFiscal(c.fiscal).join(' · ') || (c.fiscal ? 'Régimen general' : 'Sin indicar'), accion: onFiscal, si: true },
+    { icon: Scale, label: 'Régimen fiscal', detalle: etiquetasFiscal(c.fiscal).join(' - ') || (c.fiscal ? 'Régimen general' : 'Sin indicar'), accion: onFiscal, si: true },
   ]
   return (
     <div className="fixed inset-0 z-50 md:hidden">
@@ -306,7 +306,7 @@ function AccionesCliente({
         <div className="mb-4 flex items-start gap-3 px-1">
           <div className="min-w-0 flex-1">
             <p className="truncate text-lg font-semibold">{c.nombre || 'Sin nombre'}</p>
-            <p className="truncate text-sm text-muted">{[c.nif, c.email].filter(Boolean).join(' · ')}</p>
+            <p className="truncate text-sm text-muted">{[c.nif, c.email].filter(Boolean).join(' - ')}</p>
             {titular && <p className="text-sm text-muted">Cuenta de {titular}</p>}
           </div>
           <button onClick={onClose} className="grid size-10 shrink-0 place-items-center rounded-full bg-paper" aria-label="Cerrar">

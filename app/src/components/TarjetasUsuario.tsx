@@ -94,7 +94,7 @@ export default function TarjetasUsuario({
                     )}
                     <div className="text-xs text-muted">
                       {t.limite_mensual === null ? tr('Sin límite al mes') : `${eur(t.limite_mensual)}/mes`}
-                      {t.limite_compra != null && tr(' · máx. {v1} por compra', { v1: eur(t.limite_compra) })}
+                      {t.limite_compra != null && tr(' - máx. {v1} por compra', { v1: eur(t.limite_compra) })}
                     </div>
                   </div>
                   <Button size="sm" variant="secondary" icon={<SlidersHorizontal className="size-3.5" />} onClick={() => setConfigDe(t)}>

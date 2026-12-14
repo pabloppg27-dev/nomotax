@@ -131,7 +131,7 @@ export default function Trabajadores() {
                       </td>
                       <td className="order-3 text-sm text-muted md:order-none md:px-4 md:py-3 md:text-[15px] md:text-ink">
                         {nombreContrato(w.tipo_contrato)}
-                        {w.jornada === 'parcial' && w.horas_semana ? <span className="text-muted"> · {Number(w.horas_semana)} h</span> : null}
+                        {w.jornada === 'parcial' && w.horas_semana ? <span className="text-muted"> - {Number(w.horas_semana)} h</span> : null}
                         {w.tipo_contrato === 'fijo_discontinuo' && w.estado !== 'baja' && (
                           <button
                             className="ml-2 inline-flex h-7 items-center rounded-full bg-lima px-2.5 text-xs font-medium text-ink hover:bg-lima-dark"

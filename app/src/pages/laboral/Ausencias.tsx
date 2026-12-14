@@ -189,7 +189,7 @@ export default function Ausencias() {
               <div className="mt-3 rounded-xl bg-paper px-4 py-3 text-sm">
                 <p className="font-medium">
                   {new Date(diaSel + 'T12:00:00').toLocaleDateString(localeApp(), { weekday: 'long', day: 'numeric', month: 'long' })}
-                  {cal.festivos.get(diaSel) ? ` · ${cal.festivos.get(diaSel)}` : ''}
+                  {cal.festivos.get(diaSel) ? ` - ${cal.festivos.get(diaSel)}` : ''}
                 </p>
                 {verDia.length === 0 ? (
                   <p className="text-muted">{tx('Todo el equipo trabaja.')}</p>

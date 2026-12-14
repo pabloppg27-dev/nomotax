@@ -258,7 +258,7 @@ export function SubirExtracto({ ownerId, meId, bancosUsados, existentes, onClose
         <Button className="mt-2" size="sm" variant="secondary" icon={<Upload className="size-4" />} onClick={() => inputRef.current?.click()}>
           {t('Elegir archivos')}
         </Button>
-        <p className="mt-2 text-xs text-muted">{t('PDF, CSV o Excel · hasta 15 MB · puedes subir varios a la vez')}</p>
+        <p className="mt-2 text-xs text-muted">{t('PDF, CSV o Excel - hasta 15 MB - puedes subir varios a la vez')}</p>
         <input
           ref={inputRef}
           type="file"
@@ -319,7 +319,7 @@ export function ExtractosVista({
   const cuentas = useMemo(() => {
     const m = new Map<string, ExtractoBancario[]>()
     for (const e of lista) {
-      const k = `${e.banco}${e.cuenta ? ` ·${e.cuenta}` : ''}`
+      const k = `${e.banco}${e.cuenta ? ` -${e.cuenta}` : ''}`
       m.set(k, [...(m.get(k) ?? []), e])
     }
     return [...m.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([nombre, xs]) => ({ nombre, meses: coberturaAnual(xs, anio) }))
@@ -404,13 +404,13 @@ export function ExtractosVista({
                   <span className="font-medium">{nombrePeriodo(e.desde, e.hasta)}</span>
                   <span className="text-ink/80">
                     {e.banco}
-                    {e.cuenta ? ` ·${e.cuenta}` : ''}
+                    {e.cuenta ? ` -${e.cuenta}` : ''}
                   </span>
                   <Badge tono="gris">{FORMATO[e.formato]}</Badge>
                   {e.conciliado && <Badge tono="verde">{t('Conciliado')}</Badge>}
                 </span>
                 <span className="block truncate text-sm text-muted">
-                  {[e.nombre_archivo, `subido el ${fecha(e.created_at)}`, e.notas].filter(Boolean).join(' · ')}
+                  {[e.nombre_archivo, `subido el ${fecha(e.created_at)}`, e.notas].filter(Boolean).join(' - ')}
                 </span>
               </span>
               <span className="flex items-center gap-1">

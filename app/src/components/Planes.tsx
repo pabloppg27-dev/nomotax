@@ -41,7 +41,7 @@ export function PlanLateral({ perfil }: { perfil: PerfilPlan | null }) {
       >
         <Sparkles className="size-[18px] shrink-0 text-lima" />
         <span className="min-w-0 flex-1">
-          <span className="block text-[11px] uppercase tracking-wider text-white/50">{t('Tu plan ·')} {cuota.periodo}</span>
+          <span className="block text-[11px] uppercase tracking-wider text-white/50">{t('Tu plan -')} {cuota.periodo}</span>
           <span className="block truncate text-[15px] font-medium text-white">{cuota.plan.nombre}</span>
           {cobro && <span className="block truncate text-xs text-white/50">{t('Próximo cobro:')} {fechaCorta(cobro)}</span>}
         </span>
@@ -82,7 +82,7 @@ export function PlanTarjeta({
             <>
               <p className="text-lg font-semibold leading-tight">{cuota.plan.nombre}</p>
               <p className="num text-sm text-muted">
-                {cuota.texto} {t('+ IVA')}{cuota.personalizado && editable ? t(' · precio personalizado') : ''}
+                {cuota.texto} {t('+ IVA')}{cuota.personalizado && editable ? t(' - precio personalizado') : ''}
               </p>
             </>
           ) : (
@@ -97,7 +97,7 @@ export function PlanTarjeta({
             <span className="num">{cuota.texto}</span>
           </div>
           <div className="flex justify-between gap-3">
-            <span className="text-muted">{t('Laboral ·')} {cuota.laboral.texto}</span>
+            <span className="text-muted">{t('Laboral -')} {cuota.laboral.texto}</span>
             <span className="num">{importe(cuota.laboral.total)}/mes</span>
           </div>
           {cuota.totalMes !== null && (
@@ -305,7 +305,7 @@ export function EditorPlan({
                       <span className="text-sm text-muted">{t('€ por nómina y mes sin IVA')}</span>
                     </div>
                   ) : (
-                    <p className="mt-1 text-sm text-muted">{t('Tarifa:')} {importe(tarifaNomina(n))} {t('por nómina (1 → 25€ · 2–9 → 18€ · 10+ → 12€)')}</p>
+                    <p className="mt-1 text-sm text-muted">{t('Tarifa:')} {importe(tarifaNomina(n))} {t('por nómina (1 → 25€ - 2–9 → 18€ - 10+ → 12€)')}</p>
                   )}
                   <p className="num mt-2 text-sm">
                     {t('Laboral:')} {n} × {importe(precioNomina)} = <strong>{importe(totalLaboral)}/mes</strong>
@@ -562,7 +562,7 @@ export function HistorialFacturacion({ perfil }: { perfil: PerfilPlan }) {
               <li key={c.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-3">
                 <span className="min-w-0 flex-1">
                   <span className="block font-medium">
-                    {c.expense?.numero ?? t('Factura')} · {fechaLarga(c.expense?.fecha ?? c.periodo)}
+                    {c.expense?.numero ?? t('Factura')} - {fechaLarga(c.expense?.fecha ?? c.periodo)}
                   </span>
                   <span className="block truncate text-sm text-muted">{c.expense?.concepto ?? ''}</span>
                   <span className={cx('block text-xs', c.enviada_at ? 'text-verde' : 'text-muted')}>
@@ -579,7 +579,7 @@ export function HistorialFacturacion({ perfil }: { perfil: PerfilPlan }) {
             ))}
           </ul>
           <p className="num mt-3 border-t border-line pt-3 text-right text-sm text-muted">
-            {cobros.length} {cobros.length === 1 ? 'factura' : 'facturas'} {t('· total facturado')} <strong className="text-ink">{eur(total)}</strong>
+            {cobros.length} {cobros.length === 1 ? 'factura' : 'facturas'} {t('- total facturado')} <strong className="text-ink">{eur(total)}</strong>
           </p>
         </>
       )}

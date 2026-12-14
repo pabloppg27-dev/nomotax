@@ -62,7 +62,7 @@ writeFileSync(
     parrafo: 'Pau ha pedido vacaciones del 21 al 31 de diciembre de 2026. Apruébalo o recházalo en NomoTax: le avisaremos por correo.',
     detalle: [['Tipo', 'Vacaciones'], ['Fechas', 'Del 21 al 31 de diciembre de 2026'], ['Días laborables', '8'], ['Comentario', 'Navidad en familia']],
     boton: { href: 'https://clientes.nomotax.io/laboral/ausencias', texto: 'Revisar la solicitud' },
-    pie: 'Te llega porque llevas Laboral en Nova Hiring, S.L. · NomoTax',
+    pie: 'Te llega porque llevas Laboral en Nova Hiring, S.L. - NomoTax',
   }),
 )
 writeFileSync(
@@ -82,9 +82,9 @@ writeFileSync(
     parrafo: 'Marc Fortuny ha aprobado las vacaciones de Pau Raset Valls del 21 al 31 de diciembre de 2026. Pau ya lo sabe: le hemos avisado por correo.',
     detalle: [['Tipo', 'Vacaciones'], ['Fechas', 'Del 21 al 31 de diciembre de 2026'], ['Días laborables', '8'], ['Comentario', 'Navidad en familia']],
     boton: { href: 'https://clientes.nomotax.io/laboral/ausencias', texto: 'Ver en Laboral' },
-    pie: 'Te llega porque llevas Laboral en Nova Hiring, S.L. · NomoTax',
+    pie: 'Te llega porque llevas Laboral en Nova Hiring, S.L. - NomoTax',
   }),
 )
 writeFileSync(`${out}/Muestra correo - novedad Ausencias.html`, htmlAnuncioAusencias({ empresa, nombre: 'Pau Raset Valls', diasContrato: 25 }))
 console.log('✓ test-data/Muestra correo jornada - (trabajador incompleto | trabajador completo | propietario | aviso vacaciones).html')
-for (const i of equipo) console.log(`  ${i.nombre}: ${i.estado} · ${i.fichadoMin} de ${i.esperadoMin} min · sin fichar ${i.sinFichar} · sin salida ${i.sinSalida} · correcciones ${i.correcciones}`)
+for (const i of equipo) console.log(`  ${i.nombre}: ${i.estado} - ${i.fichadoMin} de ${i.esperadoMin} min - sin fichar ${i.sinFichar} - sin salida ${i.sinSalida} - correcciones ${i.correcciones}`)

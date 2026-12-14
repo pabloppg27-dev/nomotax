@@ -2,11 +2,11 @@
 // `node scripts/empaquetar-facturar.mjs enviar-factura` genera index.ts (un solo archivo) y ese es el que se pega.
 //
 // Envía una factura emitida por email al cliente de la empresa:
-//   · Desde invoice@nomotax.io, con el nombre de la empresa («Empresa vía NomoTax»).
-//   · Responder a: el email de respuestas de la empresa (profiles.email_respuesta) o el de su cuenta.
+//   - Desde invoice@nomotax.io, con el nombre de la empresa («Empresa vía NomoTax»).
+//   - Responder a: el email de respuestas de la empresa (profiles.email_respuesta) o el de su cuenta.
 //     Así las respuestas le llegan a la empresa, no a NomoTax.
-//   · PDF adjunto, generado aquí con el mismo diseño que la app (src/lib/pdfFactura.ts).
-//   · Correo con el logo y el color de marca (src/lib/correoFactura.ts).
+//   - PDF adjunto, generado aquí con el mismo diseño que la app (src/lib/pdfFactura.ts).
+//   - Correo con el logo y el color de marca (src/lib/correoFactura.ts).
 //
 // Entrada (POST JSON, con la sesión del usuario):
 //   { invoice_id, para: string[], cc?: string[], asunto, mensaje }   → factura

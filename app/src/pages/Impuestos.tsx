@@ -121,7 +121,7 @@ export function AvisoPlazos({ lista, onVer }: { lista: DocArchivo[]; onVer: () =
       <AlertTriangle className="mt-0.5 size-4 shrink-0" />
       <span>
         <strong>{d.titulo}</strong>{t(': plazo')} {dias < 0 ? t('vencido hace {v1} día{v2}', { v1: -dias, v2: dias === -1 ? '' : 's' }) : dias === 0 ? 'hoy' : t('en {dias} día{v2}', { dias, v2: dias === 1 ? '' : 's' })} ({fecha(d.fecha_limite)})
-        {lista.length > 1 && t(' · y {v1} más', { v1: lista.length - 1 })}
+        {lista.length > 1 && t(' - y {v1} más', { v1: lista.length - 1 })}
       </span>
     </button>
   )
@@ -149,7 +149,7 @@ function ListaImpuestos({ lista, editable, onEditar }: { lista: Impuesto[]; edit
                 {t('Pagado')} <strong className="num text-ink">{eur(pagado)}</strong>
                 {devolver > 0 && (
                   <>
-                    {' '}{t('· a devolver')} <strong className="num text-ink">{eur(devolver)}</strong>
+                    {' '}{t('- a devolver')} <strong className="num text-ink">{eur(devolver)}</strong>
                   </>
                 )}
               </p>
@@ -162,11 +162,11 @@ function ListaImpuestos({ lista, editable, onEditar }: { lista: Impuesto[]; edit
                     <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-paper text-sm font-semibold">{i.modelo}</span>
                     <span className="min-w-0 flex-1 basis-40">
                       <span className="block font-medium">
-                        {t(nombreModelo(i.modelo))} · {t(nombrePeriodo(i.periodo))}
+                        {t(nombreModelo(i.modelo))} - {t(nombrePeriodo(i.periodo))}
                       </span>
                       <span className="block text-sm text-muted">
                         {i.fecha_presentacion ? t('Presentado el {v1}', { v1: fecha(i.fecha_presentacion) }) : t('Pendiente de presentar')}
-                        {i.notas ? ` · ${i.notas}` : ''}
+                        {i.notas ? ` - ${i.notas}` : ''}
                       </span>
                     </span>
                     <span className="ml-auto text-right">
@@ -236,13 +236,13 @@ function ListaArchivo({ lista, isAdvisor, onEditar, onChanged }: { lista: DocArc
                 {d.fecha_limite && d.atendida && <Badge tono="verde">{t('Atendida')}</Badge>}
               </span>
               <span className="block text-sm text-muted">
-                {[d.organismo, fecha(d.fecha)].filter(Boolean).join(' · ')}
-                {d.notas ? ` · ${d.notas}` : ''}
+                {[d.organismo, fecha(d.fecha)].filter(Boolean).join(' - ')}
+                {d.notas ? ` - ${d.notas}` : ''}
               </span>
               {d.fecha_limite && !d.atendida && (
                 <span className={cx('mt-0.5 block text-sm font-medium', urgente ? 'text-rojo' : 'text-ambar')}>
                   {t('Plazo:')} {fecha(d.fecha_limite)}
-                  {dias !== null && (dias < 0 ? t(' · vencido') : dias === 0 ? t(' · hoy') : t(' · quedan {dias} día{v2}', { dias, v2: dias === 1 ? '' : 's' }))}
+                  {dias !== null && (dias < 0 ? t(' - vencido') : dias === 0 ? t(' - hoy') : t(' - quedan {dias} día{v2}', { dias, v2: dias === 1 ? '' : 's' }))}
                 </span>
               )}
             </span>
@@ -376,7 +376,7 @@ function EditorImpuesto({ inicial, ownerId, onClose, onSaved }: { inicial: Parti
             <option value="">{t('Elige el modelo')}</option>
             {MODELOS.map((m) => (
               <option key={m.id} value={m.id}>
-                {m.id === 'otro' || m.id === 'CCAA' ? t(m.nombre) : `${m.id} · ${t(m.nombre)}`}
+                {m.id === 'otro' || m.id === 'CCAA' ? t(m.nombre) : `${m.id} - ${t(m.nombre)}`}
               </option>
             ))}
           </Select>

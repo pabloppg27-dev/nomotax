@@ -304,7 +304,7 @@ async function emitir(
       proveedor,
       proveedor_nif: emisor.nif,
       numero: factura.numero,
-      concepto: prueba ? `PRUEBA · ${f.resumen}` : f.resumen,
+      concepto: prueba ? `PRUEBA - ${f.resumen}` : f.resumen,
       categoria: "profesionales",
       base: t.base,
       iva_pct: 21,

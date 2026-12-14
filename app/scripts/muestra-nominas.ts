@@ -28,4 +28,4 @@ writeFileSync('test-data/Muestra correo nóminas - pendientes de pago (propietar
 const vars = { trabajador: 'Laura García Martín', mes: textoMes(2026, 11), empresa: diseno.empresa, archivo: 'Nomina-2026-11-Laura-Garcia-Martin.pdf' }
 const c = correoDePlantilla('nomina', {}, vars)
 writeFileSync('test-data/Muestra correo nóminas - trabajador.html', htmlCorreoPlantilla('nomina', c.mensaje, vars, diseno))
-console.log(`✓ test-data/Muestra correo nóminas - … (2 correos) · asunto trabajador: «${c.asunto}»`)
+console.log(`✓ test-data/Muestra correo nóminas - … (2 correos) - asunto trabajador: «${c.asunto}»`)

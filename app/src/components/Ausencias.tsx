@@ -328,7 +328,7 @@ export function ModalAusencia({
             {porAnio.length === 1 && !excesos.length && (
               <span className="text-muted">
                 {' '}
-                · {admin ? tr('le quedarán') : tr('te quedarán')} {porAnio[0].quedan - porAnio[0].dias} de {porAnio[0].derecho}
+                - {admin ? tr('le quedarán') : tr('te quedarán')} {porAnio[0].quedan - porAnio[0].dias} de {porAnio[0].derecho}
               </span>
             )}
           </p>
@@ -436,11 +436,11 @@ export function FilaAusencia({
         </span>
         <div className="min-w-0 flex-1">
           <p className="font-medium">
-            {nombre ? `${nombre} · ` : ''}
+            {nombre ? `${nombre} - ` : ''}
             {nombreAusencia(a)}
           </p>
           <p className="num text-sm text-muted">
-            {textoFechas(a, true)} · {dias} {dias === 1 ? tr('día laborable') : tr('días laborables')}
+            {textoFechas(a, true)} - {dias} {dias === 1 ? tr('día laborable') : tr('días laborables')}
             {bajaAbierta ? tr(' hasta hoy') : ''}
           </p>
           {a.motivo && <p className="mt-0.5 text-sm text-muted">«{a.motivo}»</p>}

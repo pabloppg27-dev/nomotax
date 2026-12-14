@@ -6,7 +6,7 @@ import TarjetaVisual from './TarjetaVisual'
 import { Button, Field, Input, Modal, Select, notify } from './ui'
 import { t as tr } from '../lib/i18n'
 
-/** Valor del desplegable «¿Quién la usa?»: '' empresa · u:<id> usuario · t:<id> trabajador · __otra nombre escrito */
+/** Valor del desplegable «¿Quién la usa?»: '' empresa - u:<id> usuario - t:<id> trabajador - __otra nombre escrito */
 function valorPersona(c: ConfigTarjeta, otra: boolean): string {
   if (c.user_id) return `u:${c.user_id}`
   if (c.trabajador_id) return `t:${c.trabajador_id}`
@@ -58,7 +58,7 @@ export function CamposTarjeta({ c, setC, personas }: { c: ConfigTarjeta; setC: (
               {usuarios.map((p) => (
                 <option key={p.id} value={`u:${p.id}`}>
                   {p.nombre}
-                  {p.detalle ? ` · ${p.detalle}` : ''}
+                  {p.detalle ? ` - ${p.detalle}` : ''}
                 </option>
               ))}
             </optgroup>

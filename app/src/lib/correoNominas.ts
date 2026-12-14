@@ -1,5 +1,5 @@
 /**
- * Correo «Nóminas de {mes} · pendientes de pago» al propietario y a quien lleva Laboral (Edge Function enviar-nominas):
+ * Correo «Nóminas de {mes} - pendientes de pago» al propietario y a quien lleva Laboral (Edge Function enviar-nominas):
  * qué hay que transferir a cada trabajador (IBAN y neto), el total y, aparte, lo que no se paga ahora
  * (Seguridad Social y IRPF retenido). Lleva adjunto un PDF con todas las nóminas.
  * Mismo diseño que los correos de las plantillas (cabecera con la marca de la empresa).
@@ -59,7 +59,7 @@ export function totalesPago(d: Pick<DatosPagoNominas, 'lineas' | 'bruto' | 'ssEm
 }
 
 export const asuntoPagoNominas = (d: Pick<DatosPagoNominas, 'empresa' | 'anio' | 'mes' | 'prueba'>) =>
-  `${d.prueba ? '[PRUEBA] ' : ''}Nóminas de ${textoMes(d.anio, d.mes)} · pendientes de pago · ${d.empresa}`
+  `${d.prueba ? '[PRUEBA] ' : ''}Nóminas de ${textoMes(d.anio, d.mes)} - pendientes de pago - ${d.empresa}`
 
 const n = (k: number) => `${k} nómina${k === 1 ? '' : 's'}`
 
@@ -76,7 +76,7 @@ export function htmlPagoNominas(d: DatosPagoNominas, diseno: DisenoPlantilla): s
       const iban = l.iban?.trim()
         ? `<span style="font:12px/1.5 ${MONO};color:${GRIS};white-space:nowrap">${esc(ibanBonito(l.iban))}</span>`
         : `<span style="display:inline-block;padding:1px 8px;border-radius:999px;background:#fff1d6;color:#8a5a00;font:600 11px/1.6 ${FONT}">Falta el IBAN</span>`
-      const tipo = TIPO[l.tipo] ? ` <span style="color:${GRIS};font-weight:400">· ${esc(TIPO[l.tipo])}</span>` : ''
+      const tipo = TIPO[l.tipo] ? ` <span style="color:${GRIS};font-weight:400">- ${esc(TIPO[l.tipo])}</span>` : ''
       return `<tr>
         <td style="padding:11px 0;${borde}font:15px/1.4 ${FONT};color:#111110;vertical-align:top"><strong style="font-weight:600">${esc(l.nombre)}</strong>${tipo}<br>${iban}</td>
         <td align="right" style="padding:11px 0 11px 12px;${borde}font:600 15px/1.4 ${MONO};color:#111110;white-space:nowrap;vertical-align:top">${esc(eur(l.neto))}</td>
@@ -116,7 +116,7 @@ export function htmlPagoNominas(d: DatosPagoNominas, diseno: DisenoPlantilla): s
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f7f7f5;border-radius:14px"><tr><td style="padding:6px 18px 4px 18px">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
         <tr>
-          <td style="padding:8px 0 4px 0;font:12px ${FONT};letter-spacing:1px;color:${GRIS}">TRABAJADOR · IBAN</td>
+          <td style="padding:8px 0 4px 0;font:12px ${FONT};letter-spacing:1px;color:${GRIS}">TRABAJADOR - IBAN</td>
           <td align="right" style="padding:8px 0 4px 12px;font:12px ${FONT};letter-spacing:1px;color:${GRIS}">NETO</td>
         </tr>
         ${filas}
@@ -144,7 +144,7 @@ export function htmlPagoNominas(d: DatosPagoNominas, diseno: DisenoPlantilla): s
     <p style="margin:16px 0 0 0">Te llega porque llevas la empresa o su área Laboral en NomoTax. Si ves algún importe que no cuadra, responde a este correo.</p>
   </td></tr>
 </table>
-<p style="font:12px ${FONT};color:#9a9a94;margin:16px 0 0 0">Enviado con NomoTax · <a href="https://nomotax.io" style="color:#9a9a94">nomotax.io</a></p>
+<p style="font:12px ${FONT};color:#9a9a94;margin:16px 0 0 0">Enviado con NomoTax - <a href="https://nomotax.io" style="color:#9a9a94">nomotax.io</a></p>
 </td></tr></table></body></html>`
 }
 
@@ -156,18 +156,18 @@ export function textoPagoNominas(d: DatosPagoNominas): string {
     '',
     `Ya están publicadas las ${n(d.lineas.length)} de ${mes}. Transferencias que hay que hacer:`,
     '',
-    ...d.lineas.map((l) => `· ${l.nombre}${TIPO[l.tipo] ? ` (${TIPO[l.tipo]})` : ''}: ${eur(l.neto)} → ${l.iban?.trim() ? ibanBonito(l.iban) : 'FALTA EL IBAN'}`),
+    ...d.lineas.map((l) => `- ${l.nombre}${TIPO[l.tipo] ? ` (${TIPO[l.tipo]})` : ''}: ${eur(l.neto)} → ${l.iban?.trim() ? ibanBonito(l.iban) : 'FALTA EL IBAN'}`),
     '',
     `Total a transferir: ${eur(t.neto)}`,
     '',
     'No se paga ahora:',
-    `· Seguridad Social: ${eur(t.seguridadSocial)} (empresa ${eur(d.ssEmpresa)} + trabajadores ${eur(d.ssTrabajador)}), se paga en el mes siguiente (si está domiciliada, el último día hábil).`,
-    `· IRPF retenido: ${eur(d.irpf)}, se ingresa con el modelo 111.`,
-    `· Coste total de empresa: ${eur(t.coste)}.`,
+    `- Seguridad Social: ${eur(t.seguridadSocial)} (empresa ${eur(d.ssEmpresa)} + trabajadores ${eur(d.ssTrabajador)}), se paga en el mes siguiente (si está domiciliada, el último día hábil).`,
+    `- IRPF retenido: ${eur(d.irpf)}, se ingresa con el modelo 111.`,
+    `- Coste total de empresa: ${eur(t.coste)}.`,
     '',
     `Adjunto: ${d.archivo}`,
     `Ver las nóminas: ${APP_URL}/laboral/nominas`,
     '',
-    `— ${d.empresa} · Enviado con NomoTax · nomotax.io`,
+    `— ${d.empresa} - Enviado con NomoTax - nomotax.io`,
   ].join('\n')
 }

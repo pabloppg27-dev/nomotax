@@ -205,7 +205,7 @@ function PerfilEmpresa({ esMiembro, irA }: { esMiembro: boolean; irA?: (s: IdSec
                     <p className="text-[13px] font-medium text-ink/80">{t('Cuentas para cobrar')}</p>
                     <p className="truncate text-sm text-muted">
                       {cuentas.length
-                        ? cuentas.map((c) => `${c.moneda} · ${resumenCuenta(c)}`).join('  ·  ')
+                        ? cuentas.map((c) => `${c.moneda} - ${resumenCuenta(c)}`).join('  -  ')
                         : t('Ninguna todavía: añade tu cuenta en euros y, si cobras fuera, en dólares o libras.')}
                     </p>
                   </div>

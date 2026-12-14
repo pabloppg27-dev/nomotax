@@ -118,7 +118,7 @@ export default function NominasAsesor() {
     () =>
       [...empresas]
         .sort((a, b) => Number(conTrabajadores.has(b.id)) - Number(conTrabajadores.has(a.id)))
-        .map((e) => ({ value: e.id, label: nombreEmpresa(e), detalle: [e.nif, conTrabajadores.has(e.id) ? null : 'sin trabajadores'].filter(Boolean).join(' · ') || undefined })),
+        .map((e) => ({ value: e.id, label: nombreEmpresa(e), detalle: [e.nif, conTrabajadores.has(e.id) ? null : 'sin trabajadores'].filter(Boolean).join(' - ') || undefined })),
     [empresas, conTrabajadores],
   )
   const nombreDe = (id: string) => {
@@ -376,9 +376,9 @@ export default function NominasAsesor() {
                 <span className="min-w-0">
                   <span className="font-medium">{l.archivo}</span>
                   <span className="text-muted">
-                    {l.estado === 'subiendo' && ' · subiendo…'}
-                    {l.estado === 'mapa' && ' · viendo qué páginas son de cada trabajador…'}
-                    {l.estado === 'partiendo' && ' · separando las nóminas…'}
+                    {l.estado === 'subiendo' && ' - subiendo…'}
+                    {l.estado === 'mapa' && ' - viendo qué páginas son de cada trabajador…'}
+                    {l.estado === 'partiendo' && ' - separando las nóminas…'}
                   </span>
                   {l.error && <span className="block text-rojo">{l.error}</span>}
                   {l.aviso && <span className="block text-ambar">{l.aviso}</span>}
@@ -435,7 +435,7 @@ export default function NominasAsesor() {
                     )}
                     <span className="font-medium">{nombreTrab(n.trabajador_id) ?? n.nombre_leido ?? 'Sin identificar'}</span>
                     <span className="text-muted">
-                      {[n.dni_leido, `pág. ${rangos(f.paginas)}`, n.tipo !== 'mensual' ? n.tipo : null, `${MESES[n.mes - 1]} ${n.anio}`].filter(Boolean).join(' · ')}
+                      {[n.dni_leido, `pág. ${rangos(f.paginas)}`, n.tipo !== 'mensual' ? n.tipo : null, `${MESES[n.mes - 1]} ${n.anio}`].filter(Boolean).join(' - ')}
                     </span>
                     {f.estado === 'leyendo' && <span className="text-muted">Leyendo importes…</span>}
                     {publicada && <Badge tono="verde">Publicada</Badge>}

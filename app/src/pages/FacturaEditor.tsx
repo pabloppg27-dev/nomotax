@@ -444,7 +444,7 @@ export default function FacturaEditor() {
                   <Select value={causa} disabled={bloqueada} onChange={(e) => setCausa(e.target.value as CausaRectificacion)}>
                     {CAUSAS_RECTIFICACION.map((c) => (
                       <option key={c.id} value={c.id}>
-                        {c.id} · {t(c.nombre)}
+                        {c.id} - {t(c.nombre)}
                       </option>
                     ))}
                   </Select>
@@ -518,7 +518,7 @@ export default function FacturaEditor() {
           </Field>
           <p className="col-span-2 text-sm text-muted">
             {t('Serie')} <strong className="text-ink">{factura?.serie ?? owner.serie_factura}</strong>{esRectificativa && t(' (rectificativas)')}
-            {factura?.numero ? t(' · Nº {numero}', { numero: factura.numero }) : t(' · el número se asigna al emitir')}
+            {factura?.numero ? t(' - Nº {numero}', { numero: factura.numero }) : t(' - el número se asigna al emitir')}
           </p>
         </div>
       }

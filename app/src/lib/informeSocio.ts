@@ -28,7 +28,7 @@ export function informeSocio(v: VistaSocio, empresa: string): Blob {
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(9.5)
   doc.setTextColor(...LIMA)
-  doc.text(tr('INFORME PARA SOCIOS · DEL {v1} AL {v2}', { v1: fecha(v.desde), v2: fecha(v.hasta) }), M, 22)
+  doc.text(tr('INFORME PARA SOCIOS - DEL {v1} AL {v2}', { v1: fecha(v.desde), v2: fecha(v.hasta) }), M, 22)
 
   let y = 42
   const titulo = (t: string) => {
@@ -99,7 +99,7 @@ export function informeSocio(v: VistaSocio, empresa: string): Blob {
   y = 20
   const filas = (ls: LineaInforme[]) => ls.map((l) => [l.nivel === 0 ? tr(l.nombre) : `   ${tr(l.nombre)}`, eur(l.importe)])
   const totales = (ls: LineaInforme[]) => ls.map((l, i) => (l.total ? i : -1)).filter((i) => i >= 0)
-  titulo(tr('Balance de situación a {v1} · Activo', { v1: fecha(v.hasta) }))
+  titulo(tr('Balance de situación a {v1} - Activo', { v1: fecha(v.hasta) }))
   tabla(['', tr('Importe')], [...filas(v.balance.activo), [tr('TOTAL ACTIVO'), eur(v.balance.totalActivo)]], [1], [...totales(v.balance.activo), v.balance.activo.length])
   titulo(tr('Patrimonio neto y pasivo'))
   tabla(['', tr('Importe')], [...filas(v.balance.pasivo), [tr('TOTAL PATRIMONIO NETO Y PASIVO'), eur(v.balance.totalPasivo)]], [1], [...totales(v.balance.pasivo), v.balance.pasivo.length])

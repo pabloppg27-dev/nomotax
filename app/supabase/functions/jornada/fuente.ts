@@ -477,7 +477,7 @@ async function aviso(admin: Cliente, asUser: Cliente, userId: string, ausenciaId
           : `${esc(pilaT)} ha pedido ${que} ${esc(textoFechas(aus, true))}. Apruébalo o recházalo en NomoTax: le avisaremos por correo.`,
       detalle,
       boton: { href: `${APP_URL}/laboral/ausencias`, texto: aus.tipo === "baja" ? "Ver en Laboral" : "Revisar la solicitud" },
-      pie: `Te llega porque llevas Laboral en ${esc(empresa)} · NomoTax`,
+      pie: `Te llega porque llevas Laboral en ${esc(empresa)} - NomoTax`,
     };
     for (const dest of destinatariosEmpresa(p, ms)) {
       if (ms.some((m) => m.user_id === userId && m.email.toLowerCase() === dest.email.toLowerCase())) continue;
@@ -552,7 +552,7 @@ async function aviso(admin: Cliente, asUser: Cliente, userId: string, ausenciaId
       }. ${avisado ? `${esc(pilaT)} ya lo sabe: le hemos avisado por correo.` : `${esc(pilaT)} no tiene usuario en NomoTax: díselo tú.`}`,
       detalle,
       boton: { href: `${APP_URL}/laboral/ausencias`, texto: "Ver en Laboral" },
-      pie: `Te llega porque llevas Laboral en ${esc(empresa)} · NomoTax`,
+      pie: `Te llega porque llevas Laboral en ${esc(empresa)} - NomoTax`,
     };
     for (const dest of destinatariosEmpresa(p, ms)) {
       const r = await enviar({ para: dest.email, asunto: tit2, html: htmlAviso(d2), texto: textoAviso(d2) });

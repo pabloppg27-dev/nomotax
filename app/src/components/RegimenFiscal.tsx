@@ -92,7 +92,7 @@ export function EditorFiscal({ perfil, onClose, onGuardado }: { perfil: PerfilFi
     <Modal
       open={Boolean(perfil)}
       onClose={onClose}
-      title={t('Régimen fiscal{v1}', { v1: perfil?.nombre ? ` · ${perfil.nombre}` : '' })}
+      title={t('Régimen fiscal{v1}', { v1: perfil?.nombre ? ` - ${perfil.nombre}` : '' })}
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>

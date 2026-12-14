@@ -121,12 +121,12 @@ export function finPrueba(inicio: string, meses: number): string {
   return f.toISOString().slice(0, 10)
 }
 
-/** «Superado» o «6 meses · hasta el 13/01/2027» */
+/** «Superado» o «6 meses - hasta el 13/01/2027» */
 export function textoPrueba(inicio: string, meses: number | null | undefined): string | null {
   if (!meses) return null
   const fin = finPrueba(inicio, meses)
   const [a, m, d] = fin.split('-')
-  return fin <= new Date().toISOString().slice(0, 10) ? t('Superado') : t('{meses} meses · hasta el {d}/{m}/{a}', { meses, d, m, a })
+  return fin <= new Date().toISOString().slice(0, 10) ? t('Superado') : t('{meses} meses - hasta el {d}/{m}/{a}', { meses, d, m, a })
 }
 
 /** «25 días laborables (24 + 1 por cumpleaños)» */

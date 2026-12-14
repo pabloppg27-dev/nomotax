@@ -149,7 +149,7 @@ export default function Nominas() {
                     {MESES[mes - 1]} {anio}
                   </h2>
                   <p className="num text-sm text-muted">
-                    {t('Bruto')} {eur(tot('bruto'))} {t('· SS empresa')} {eur(tot('ss_empresa'))} · <strong className="text-ink">{t('Coste')} {eur(tot('coste_total'))}</strong>
+                    {t('Bruto')} {eur(tot('bruto'))} {t('- SS empresa')} {eur(tot('ss_empresa'))} - <strong className="text-ink">{t('Coste')} {eur(tot('coste_total'))}</strong>
                   </p>
                 </div>
                 <ul className="divide-y divide-line">
@@ -158,7 +158,7 @@ export default function Nominas() {
                       <button onClick={() => abrirDocumento(n.file_path)} className="flex min-w-0 flex-1 items-center gap-2 text-left hover:underline">
                         <FileText className="size-4 shrink-0 text-muted" />
                         <span className="truncate font-medium">{(n.trabajador_id && nombreDe[n.trabajador_id]) || n.nombre_leido || t('Sin asignar')}</span>
-                        {n.tipo !== 'mensual' && <span className="text-sm text-muted">· {n.tipo}</span>}
+                        {n.tipo !== 'mensual' && <span className="text-sm text-muted">- {n.tipo}</span>}
                       </button>
                       {isAdvisor && n.estado === 'borrador' && <Badge tono="ambar">{t('Sin publicar')}</Badge>}
                       <span className="num text-sm text-muted">neto {eur(n.neto)}</span>
@@ -396,7 +396,7 @@ function SubirNominas({
                   <>
                     {(n.nombre_leido || n.dni_leido) && (
                       <p className="mb-2 text-sm text-muted">
-                        {t('Leído:')} {n.nombre_leido} {n.dni_leido && `· ${n.dni_leido}`}
+                        {t('Leído:')} {n.nombre_leido} {n.dni_leido && `- ${n.dni_leido}`}
                       </p>
                     )}
                     {periodoDistinto && (

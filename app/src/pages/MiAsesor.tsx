@@ -469,7 +469,7 @@ function ElegirHora({ onHecho }: { onHecho: () => void }) {
               </button>
             ))}
           </div>
-          <p className="mt-2 text-xs text-muted">{t('Horas en tu zona horaria · llamadas de 30 minutos.')}</p>
+          <p className="mt-2 text-xs text-muted">{t('Horas en tu zona horaria - llamadas de 30 minutos.')}</p>
         </div>
       )}
 
@@ -507,7 +507,7 @@ function ElegirHora({ onHecho }: { onHecho: () => void }) {
           </Field>
           <div className="sm:col-span-2">
             <Button type="submit" variant="accent" className="!h-auto w-full !whitespace-normal py-3 text-left sm:w-auto" icon={<CalendarClock className="size-4 shrink-0" />} loading={enviando}>
-              {t('Confirmar cita ·')} {fLargo.format(new Date(hora))}
+              {t('Confirmar cita -')} {fLargo.format(new Date(hora))}
             </Button>
           </div>
         </div>

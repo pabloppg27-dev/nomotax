@@ -97,9 +97,9 @@ export default function BandejaAsesor() {
             {b.notificaciones.map((d) => {
               const dias = diasHasta(d.fecha_limite)
               return (
-                <Fila key={d.id} onClick={() => ir(d.owner_id, '/impuestos')} titulo={d.titulo} detalle={`${nombre(d.owner_id)}${d.organismo ? ` · ${d.organismo}` : ''}`}>
+                <Fila key={d.id} onClick={() => ir(d.owner_id, '/impuestos')} titulo={d.titulo} detalle={`${nombre(d.owner_id)}${d.organismo ? ` - ${d.organismo}` : ''}`}>
                   <span className={cx('text-sm', dias <= 5 ? 'font-medium text-rojo' : 'text-muted')}>
-                    {dias < 0 ? `Venció el ${fecha(d.fecha_limite)}` : dias === 0 ? 'Vence hoy' : `Vence el ${fecha(d.fecha_limite)} · ${dias} día${dias === 1 ? '' : 's'}`}
+                    {dias < 0 ? `Venció el ${fecha(d.fecha_limite)}` : dias === 0 ? 'Vence hoy' : `Vence el ${fecha(d.fecha_limite)} - ${dias} día${dias === 1 ? '' : 's'}`}
                   </span>
                 </Fila>
               )
@@ -111,7 +111,7 @@ export default function BandejaAsesor() {
               <li key={p.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
                 <button onClick={() => ir(p.owner_id, '/')} className="min-w-0 flex-1 text-left">
                   <span className="block truncate font-medium">
-                    {nombre(p.owner_id)} · {TIPOS_PETICION[p.tipo] ?? p.tipo}
+                    {nombre(p.owner_id)} - {TIPOS_PETICION[p.tipo] ?? p.tipo}
                   </span>
                   {p.texto && <span className="block whitespace-pre-line text-sm text-ink/80">{p.texto}</span>}
                   <span className="block text-xs text-muted">Pedido {hace(p.created_at)}</span>
@@ -130,9 +130,9 @@ export default function BandejaAsesor() {
                   <span className="block truncate font-medium">{nombre(l.owner_id)}</span>
                   <span className="block truncate text-sm text-muted">
                     {l.tipo === 'cita' && l.inicio
-                      ? `Cita ${fCita(l.inicio)} · ${l.modalidad === 'meet' ? 'Google Meet' : 'llamarle'}`
-                      : `Pide que le llames · ${l.franja ?? 'cuando puedas'}`}
-                    {l.tema ? ` · ${l.tema}` : ''}
+                      ? `Cita ${fCita(l.inicio)} - ${l.modalidad === 'meet' ? 'Google Meet' : 'llamarle'}`
+                      : `Pide que le llames - ${l.franja ?? 'cuando puedas'}`}
+                    {l.tema ? ` - ${l.tema}` : ''}
                   </span>
                 </span>
                 {l.telefono && (
@@ -160,12 +160,12 @@ export default function BandejaAsesor() {
                   key={x.id}
                   onClick={() => ir(x.owner_id, `/laboral/trabajadores/${x.trabajador_id}`)}
                   titulo={`Alta por días de ${x.trabajador?.nombre ?? 'un fijo discontinuo'}`}
-                  detalle={`${nombre(x.owner_id)} · ${x.dias.map((d) => `${d.fecha.slice(8, 10)}/${d.fecha.slice(5, 7)} ${d.desde}–${d.hasta}`).join(', ')}${x.comentario ? ` · ${x.comentario}` : ''}`}
+                  detalle={`${nombre(x.owner_id)} - ${x.dias.map((d) => `${d.fecha.slice(8, 10)}/${d.fecha.slice(5, 7)} ${d.desde}–${d.hasta}`).join(', ')}${x.comentario ? ` - ${x.comentario}` : ''}`}
                   icono={<CalendarClock className="size-4 text-muted" />}
                 >
                   <span className={cx('text-sm', dias < 2 ? 'font-medium text-rojo' : 'text-muted')}>
                     Empieza el {fecha(x.primer_dia)}
-                    {dias < 2 ? ` · ${dias <= 0 ? '¡ya!' : '1 día hábil'}` : ''}
+                    {dias < 2 ? ` - ${dias <= 0 ? '¡ya!' : '1 día hábil'}` : ''}
                   </span>
                   {x.fuera_plazo && <Badge tono="ambar">Sin las 48 h</Badge>}
                 </Fila>
@@ -178,7 +178,7 @@ export default function BandejaAsesor() {
                 <Fila key={a.id} onClick={() => ir(a.owner_id, `/laboral/trabajadores/${a.id}`)} titulo={`Alta de ${a.nombre}`} detalle={nombre(a.owner_id)}>
                   <span className={cx('text-sm', dias < 3 ? 'font-medium text-rojo' : 'text-muted')}>
                     Empieza el {fecha(a.fecha_inicio)}
-                    {dias < 3 ? ` · ${dias <= 0 ? '¡ya!' : `${dias} día${dias === 1 ? '' : 's'} hábil${dias === 1 ? '' : 'es'}`}` : ''}
+                    {dias < 3 ? ` - ${dias <= 0 ? '¡ya!' : `${dias} día${dias === 1 ? '' : 's'} hábil${dias === 1 ? '' : 'es'}`}` : ''}
                   </span>
                   <Badge tono={est.tono}>{est.label}</Badge>
                 </Fila>
@@ -189,12 +189,12 @@ export default function BandejaAsesor() {
                 key={x.id}
                 onClick={() => ir(x.owner_id, '/laboral/ausencias')}
                 titulo={`Baja de ${x.trabajador?.nombre ?? 'un trabajador'}`}
-                detalle={`${nombre(x.owner_id)} · ${SUBTIPOS_BAJA.find((t) => t.id === x.subtipo)?.nombre ?? 'Baja'}`}
+                detalle={`${nombre(x.owner_id)} - ${SUBTIPOS_BAJA.find((t) => t.id === x.subtipo)?.nombre ?? 'Baja'}`}
                 icono={<Stethoscope className="size-4 text-muted" />}
               >
                 <span className="num text-sm">
                   Desde el {fecha(x.desde)}
-                  {x.hasta ? ` hasta el ${fecha(x.hasta)}` : ' · sin alta'}
+                  {x.hasta ? ` hasta el ${fecha(x.hasta)}` : ' - sin alta'}
                 </span>
                 {/* Dentro del botón de la fila: no puede ser otro <button> */}
                 <span
@@ -221,7 +221,7 @@ export default function BandejaAsesor() {
                 key={s.id}
                 onClick={() => ir(s.owner_id, `/laboral/trabajadores/${s.trabajador_id}`)}
                 titulo={`${s.trabajador?.nombre ?? 'Trabajador'} pide más retención`}
-                detalle={`${nombre(s.owner_id)}${s.comentario ? ` · ${s.comentario}` : ''}`}
+                detalle={`${nombre(s.owner_id)}${s.comentario ? ` - ${s.comentario}` : ''}`}
                 icono={<Percent className="size-4 text-muted" />}
               >
                 <span className="num text-sm">
@@ -245,7 +245,7 @@ export default function BandejaAsesor() {
                 key={a.id}
                 onClick={() => ir(a.owner_id, `/gastos?revisar=${a.id}`)}
                 titulo={`¿Inversión? ${a.concepto || a.proveedor || 'Gasto'}`}
-                detalle={`${nombre(a.owner_id)}${a.proveedor ? ` · ${a.proveedor}` : ''} · ${fecha(a.fecha)}`}
+                detalle={`${nombre(a.owner_id)}${a.proveedor ? ` - ${a.proveedor}` : ''} - ${fecha(a.fecha)}`}
                 icono={<TrendingUp className="size-4 text-muted" />}
               >
                 <span className="num font-medium">{eur(a.base)}</span>

@@ -16,7 +16,7 @@ import { lineasVentaExterna, vincularLineasCompra } from './productos'
 import { t as tr } from './i18n.ts'
 
 /**
- * gasto = Gastos · ticket = ticket de un empleado (Mi espacio) · factura = factura emitida con otro programa
+ * gasto = Gastos - ticket = ticket de un empleado (Mi espacio) - factura = factura emitida con otro programa
  * resumen = resumen de ventas sin factura (cierre de caja, ticketera, Stripe)
  */
 export type TipoSubida = 'gasto' | 'ticket' | 'factura' | 'resumen'
@@ -205,7 +205,7 @@ async function crearResumen(ownerId: string, path: string, avisar: Avisar) {
         cuota_irpf: 0,
         irpf_pct: 0,
         total: calc.total,
-        lineas: calc.partidas.map((p) => ({ concepto: calc.partidas.length > 1 ? `${concepto} · ${p.concepto}` : concepto, cantidad: 1, precio: p.base, iva: p.iva })),
+        lineas: calc.partidas.map((p) => ({ concepto: calc.partidas.length > 1 ? `${concepto} - ${p.concepto}` : concepto, cantidad: 1, precio: p.base, iva: p.iva })),
         resumen,
       })
       .select()

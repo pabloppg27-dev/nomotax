@@ -1506,7 +1506,7 @@ function cuotaLaboral(d) {
 		texto: `${nominas} ${nominas === 1 ? "nómina" : "nóminas"} × ${importe(precio)}`
 	};
 }
-/** 149 → "149€" · 1788.5 → "1.788,50€" */
+/** 149 → "149€" - 1788.5 → "1.788,50€" */
 function importe(n) {
 	const entero = Number.isInteger(n);
 	return `${n.toLocaleString("es-ES", {
@@ -1586,8 +1586,8 @@ function facturaDelDia(p, hoy) {
 		let titulo;
 		if (cuota.periodo === "anual") {
 			const fin = new Date(y, m - 1 + 11, 1);
-			titulo = `${cuota.plan.nombre} · anualidad ${MESES_CORTOS[m - 1]} ${String(y).slice(2)} – ${MESES_CORTOS[fin.getMonth()]} ${String(fin.getFullYear()).slice(2)}`;
-		} else titulo = `${cuota.plan.nombre} · ${mesCorto(y, m)}`;
+			titulo = `${cuota.plan.nombre} - anualidad ${MESES_CORTOS[m - 1]} ${String(y).slice(2)} – ${MESES_CORTOS[fin.getMonth()]} ${String(fin.getFullYear()).slice(2)}`;
+		} else titulo = `${cuota.plan.nombre} - ${mesCorto(y, m)}`;
 		lineas.push({
 			concepto: `Plan ${titulo}\nAsesoría fiscal y contable`,
 			cantidad: 1,
@@ -1596,7 +1596,7 @@ function facturaDelDia(p, hoy) {
 		});
 	}
 	if (cuota.laboral) lineas.push({
-		concepto: `Gestión laboral · ${mesCorto(y, m)}\nNóminas y seguros sociales`,
+		concepto: `Gestión laboral - ${mesCorto(y, m)}\nNóminas y seguros sociales`,
 		cantidad: cuota.laboral.nominas,
 		precio: cuota.laboral.precio,
 		iva: 21
@@ -1605,7 +1605,7 @@ function facturaDelDia(p, hoy) {
 	const resumen = [tocaPlan ? "Asesoría fiscal y contable" : null, cuota.laboral ? "gestión laboral" : null].filter(Boolean).join(" y ");
 	return {
 		lineas,
-		resumen: `${resumen.charAt(0).toUpperCase()}${resumen.slice(1)} · ${mesCorto(y, m)}`
+		resumen: `${resumen.charAt(0).toUpperCase()}${resumen.slice(1)} - ${mesCorto(y, m)}`
 	};
 }
 // supabase/functions/facturar-planes/correo.ts
@@ -1641,13 +1641,13 @@ function textoFactura(d) {
 		"",
 		`Te adjuntamos la factura ${d.numero} del ${fechaLarga(d.fecha)}.`,
 		"",
-		...d.lineas.map((l) => `· ${l.concepto.split("\n")[0]}: ${eur(l.cantidad * l.precio)}`),
+		...d.lineas.map((l) => `- ${l.concepto.split("\n")[0]}: ${eur(l.cantidad * l.precio)}`),
 		`Total: ${eur(d.total)} (IVA incluido, retención descontada)`,
 		"",
 		d.iban ? `Pago por transferencia a ${d.iban}, indicando ${d.numero}.` : "",
 		`También la tienes en NomoTax Business Hub, en Gastos: ${APP_URL}/gastos`,
 		"",
-		`¿Dudas? WhatsApp ${WHATSAPP} · ${TELEFONO} · info@nomotax.io`,
+		`¿Dudas? WhatsApp ${WHATSAPP} - ${TELEFONO} - info@nomotax.io`,
 		"",
 		"Un saludo,",
 		"El equipo de NomoTax"
@@ -1714,13 +1714,13 @@ function htmlFactura(d) {
   </td></tr>
   <tr><td style="padding:8px 32px 30px 32px;font:14px/1.6 Helvetica,Arial,sans-serif;color:#111110;border-top:1px solid #efefea">
     <p style="margin:18px 0 4px 0">¿Dudas con la factura? Estamos a un mensaje:</p>
-    <a href="${WHATSAPP}" style="color:#111110;font-weight:600">WhatsApp</a> &nbsp;·&nbsp;
-    <a href="tel:+34642757633" style="color:#111110;font-weight:600">${TELEFONO}</a> &nbsp;·&nbsp;
+    <a href="${WHATSAPP}" style="color:#111110;font-weight:600">WhatsApp</a> &nbsp;-&nbsp;
+    <a href="tel:+34642757633" style="color:#111110;font-weight:600">${TELEFONO}</a> &nbsp;-&nbsp;
     <a href="mailto:info@nomotax.io" style="color:#111110;font-weight:600">info@nomotax.io</a>
     <p style="margin:18px 0 0 0">Un saludo,<br><strong>El equipo de NomoTax</strong></p>
   </td></tr>
 </table>
-<p style="font:12px Helvetica,Arial,sans-serif;color:#9a9a94;margin:16px 0 0 0">NomoTax · <a href="https://nomotax.io" style="color:#9a9a94">nomotax.io</a></p>
+<p style="font:12px Helvetica,Arial,sans-serif;color:#9a9a94;margin:16px 0 0 0">NomoTax - <a href="https://nomotax.io" style="color:#9a9a94">nomotax.io</a></p>
 </td></tr></table></body></html>`;
 }
 // supabase/functions/facturar-planes/fuente.ts
@@ -2005,7 +2005,7 @@ async function emitir(db, emisor, cli, dia, hoy, f, t, destino, prueba = false, 
 		proveedor,
 		proveedor_nif: emisor.nif,
 		numero: factura.numero,
-		concepto: prueba ? `PRUEBA · ${f.resumen}` : f.resumen,
+		concepto: prueba ? `PRUEBA - ${f.resumen}` : f.resumen,
 		categoria: "profesionales",
 		base: t.base,
 		iva_pct: 21,

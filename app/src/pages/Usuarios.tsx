@@ -212,7 +212,7 @@ export default function Usuarios({ embebido = false }: { embebido?: boolean }) {
                     nombre={m.nombre || m.email}
                     email={m.nombre ? m.email : null}
                     apagado
-                    etiqueta={<Badge>{NOMBRE_ROL[m.rol]} {t('· desactivado')}</Badge>}
+                    etiqueta={<Badge>{NOMBRE_ROL[m.rol]} {t('- desactivado')}</Badge>}
                     acciones={
                       <>
                         <Button size="sm" variant="ghost" icon={<Pencil className="size-4" />} onClick={() => setEditando(aBorrador(m))}>
@@ -318,9 +318,9 @@ function detalle(m: Miembro, trabajador?: string): string {
   let base = ROLES.find((r) => r.id === m.rol)?.detalle ?? ''
   if (m.rol === 'admin') {
     const si = MODULOS.filter((x) => x.id !== 'tarjetas' || TARJETAS_PARA_CLIENTES).filter((x) => m.permisos?.[x.id]).map((x) => (x.id === 'ventas' ? t('Facturas') : x.id === 'empresa' ? t('Datos de la empresa') : x.nombre))
-    base = si.length ? si.join(' · ') : t('Ningún módulo activado')
+    base = si.length ? si.join(' - ') : t('Ningún módulo activado')
   }
-  return trabajador ? t('{base} · También trabajador: {trabajador}', { base, trabajador }) : base
+  return trabajador ? t('{base} - También trabajador: {trabajador}', { base, trabajador }) : base
 }
 
 function Fila({
@@ -504,7 +504,7 @@ function EditorAcceso({
                       <span className="block text-[15px]">{m.nombre}</span>
                       <span className="block text-xs text-muted">
                         {m.detalle}
-                        {forzado && t(' · Necesario para la contabilidad')}
+                        {forzado && t(' - Necesario para la contabilidad')}
                       </span>
                     </span>
                   </label>

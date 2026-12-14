@@ -346,7 +346,7 @@ const BIENVENIDA = {
     dudas: "¿Dudas? Estamos a un mensaje:",
     dudasTexto: "¿Dudas?",
     saludo: "Un saludo,",
-    cargo: "Tu asesor fiscal · NomoTax",
+    cargo: "Tu asesor fiscal - NomoTax",
   },
   en: {
     asunto: "Welcome to NomoTax Business Hub",
@@ -372,7 +372,7 @@ const BIENVENIDA = {
     dudas: "Questions? We're just a message away:",
     dudasTexto: "Questions?",
     saludo: "Best regards,",
-    cargo: "Your tax adviser · NomoTax",
+    cargo: "Your tax adviser - NomoTax",
   },
 } as const;
 
@@ -391,9 +391,9 @@ function texto(d: { nombre: string | null; email: string; password: string }, id
     "",
     `${T.app} ${GUIA_APP}`,
     "",
-    `${T.dudasTexto} WhatsApp ${WHATSAPP} · ${TELEFONO} · info@nomotax.io`,
+    `${T.dudasTexto} WhatsApp ${WHATSAPP} - ${TELEFONO} - info@nomotax.io`,
     "",
-    "Pablo Pérez del Pulgar · NomoTax",
+    "Pablo Pérez del Pulgar - NomoTax",
   ].join("\n");
 }
 
@@ -447,13 +447,13 @@ function html(d: { nombre: string | null; email: string; password: string }, idi
   </td></tr>
   <tr><td style="padding:8px 32px 30px 32px;font:14px/1.6 Helvetica,Arial,sans-serif;color:#111110;border-top:1px solid #efefea">
     <p style="margin:18px 0 4px 0">${T.dudas}</p>
-    <a href="${WHATSAPP}" style="color:#111110;font-weight:600">WhatsApp</a> &nbsp;·&nbsp;
-    <a href="tel:+34642757633" style="color:#111110;font-weight:600">${TELEFONO}</a> &nbsp;·&nbsp;
+    <a href="${WHATSAPP}" style="color:#111110;font-weight:600">WhatsApp</a> &nbsp;-&nbsp;
+    <a href="tel:+34642757633" style="color:#111110;font-weight:600">${TELEFONO}</a> &nbsp;-&nbsp;
     <a href="mailto:info@nomotax.io" style="color:#111110;font-weight:600">info@nomotax.io</a>
     <p style="margin:18px 0 0 0">${T.saludo}<br><strong>Pablo Pérez del Pulgar</strong><br><span style="color:#6b6b66">${T.cargo}</span></p>
   </td></tr>
 </table>
-<p style="font:12px Helvetica,Arial,sans-serif;color:#9a9a94;margin:16px 0 0 0">NomoTax · <a href="https://nomotax.io" style="color:#9a9a94">nomotax.io</a></p>
+<p style="font:12px Helvetica,Arial,sans-serif;color:#9a9a94;margin:16px 0 0 0">NomoTax - <a href="https://nomotax.io" style="color:#9a9a94">nomotax.io</a></p>
 </td></tr></table></body></html>`;
 }
 

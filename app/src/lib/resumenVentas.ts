@@ -185,7 +185,7 @@ export function siguienteNumero(existentes: (string | null)[], anio: number): st
 /** Nombre del «cliente» del resumen, para listas y contabilidad */
 export function clienteResumen(l: Pick<LecturaResumen, 'plataforma' | 'tipo_documento'>): string {
   const base = 'Ventas al público'
-  return l.plataforma ? `${base} · ${l.plataforma}` : base
+  return l.plataforma ? `${base} - ${l.plataforma}` : base
 }
 
 /** Concepto de la línea: «Liquidación UNPARDE Edició Tardor», «Cierre de caja 14/11/2026»… */

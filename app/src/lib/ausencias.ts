@@ -61,12 +61,12 @@ export const SUBTIPOS_BAJA: { id: string; nombre: string }[] = [
   { id: 'otro', nombre: 'Otra' },
 ]
 
-/** «Vacaciones», «Permiso · Traslado de domicilio», «Baja · Enfermedad común…» */
+/** «Vacaciones», «Permiso - Traslado de domicilio», «Baja - Enfermedad común…» */
 export function nombreAusencia(a: Pick<Ausencia, 'tipo' | 'subtipo'>, corto = false): string {
   const base = NOMBRE_TIPO_AUSENCIA[a.tipo]
   if (corto || !a.subtipo || a.subtipo === 'otro') return base
   const sub = (a.tipo === 'permiso' ? SUBTIPOS_PERMISO : a.tipo === 'baja' ? SUBTIPOS_BAJA : []).find((s) => s.id === a.subtipo)
-  return sub ? `${base} · ${sub.nombre}` : base
+  return sub ? `${base} - ${sub.nombre}` : base
 }
 
 /** Cuenta en el saldo, el calendario y el informe: pendiente o aprobada */

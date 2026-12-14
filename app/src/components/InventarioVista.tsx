@@ -141,7 +141,7 @@ export default function InventarioVista({
           <p className="text-sm text-muted">{tx('Existencias a')} {fecha(corte)}</p>
           <p className="num mt-1 text-xl font-semibold">{eur(total)}</p>
           <p className="mt-1 text-xs text-muted">
-            {tx('A coste medio de compra')}{valorVenta ? tx(' · valor de venta {v1}', { v1: eur(valorVenta) }) : ''}
+            {tx('A coste medio de compra')}{valorVenta ? tx(' - valor de venta {v1}', { v1: eur(valorVenta) }) : ''}
           </p>
         </Card>
         <Card className="p-4">
@@ -212,7 +212,7 @@ export default function InventarioVista({
                     {p.nombre} {!p.activo && <Badge>{tx('Archivado')}</Badge>}
                   </p>
                   <p className="mt-0.5 truncate text-xs text-muted">
-                    {[p.referencia, tx(TIPOS_EXISTENCIA.find((t) => t.id === p.tipo)?.nombre ?? '').split(' (')[0]].filter(Boolean).join(' · ')}
+                    {[p.referencia, tx(TIPOS_EXISTENCIA.find((t) => t.id === p.tipo)?.nombre ?? '').split(' (')[0]].filter(Boolean).join(' - ')}
                   </p>
                 </div>
                 <div className="num shrink-0 text-right">
@@ -221,7 +221,7 @@ export default function InventarioVista({
                   </p>
                   <p className="text-xs text-muted">
                     {eur(e.valor)}
-                    {e.cantidad ? ` · ${eur(e.coste)}/${p.unidad}` : ''}
+                    {e.cantidad ? ` - ${eur(e.coste)}/${p.unidad}` : ''}
                   </p>
                 </div>
                 <button
@@ -254,7 +254,7 @@ export default function InventarioVista({
           return (
             <div key={t.id} className="num flex justify-between gap-3 px-4 py-2.5 text-sm text-muted">
               <span>
-                {t.nombre.split(' (')[0]} · {t.cuenta}
+                {t.nombre.split(' (')[0]} - {t.cuenta}
               </span>
               <span className="font-medium text-ink">{eur(v)}</span>
             </div>
@@ -334,7 +334,7 @@ export default function InventarioVista({
               return (
                 <tr key={t.id} className="text-muted">
                   <td colSpan={7} className="px-3 py-2 text-right">
-                    {t.nombre.split(' (')[0]} {tx('· cuenta')} {t.cuenta}
+                    {t.nombre.split(' (')[0]} {tx('- cuenta')} {t.cuenta}
                   </td>
                   <td className="px-3 py-2 text-right font-medium text-ink">{eur(v)}</td>
                   <td />
@@ -393,7 +393,7 @@ function Movimientos({ movs, unidad }: { movs: Movimiento[]; unidad: string }) {
                 {m.coste !== null && <span className="font-normal text-muted"> a {eur(m.coste)}</span>}
               </p>
               <p className="text-xs text-muted">
-                {tx('Quedan')} {n(e.cantidad)} · {eur(e.valor)}
+                {tx('Quedan')} {n(e.cantidad)} - {eur(e.valor)}
               </p>
             </div>
           </li>
@@ -496,7 +496,7 @@ function ProductoModal({
           <Select value={f.tipo ?? 'mercaderias'} onChange={(e) => set('tipo', e.target.value as TipoExistencia)}>
             {TIPOS_EXISTENCIA.map((t) => (
               <option key={t.id} value={t.id}>
-                {t.nombre} · {t.cuenta}
+                {t.nombre} - {t.cuenta}
               </option>
             ))}
           </Select>
@@ -517,7 +517,7 @@ function ProductoModal({
           <p className="num text-sm text-muted sm:col-span-2">
             {tx('Con el coste medio actual (')}{eur(costeActual)}{tx('), el margen es')}{' '}
             <strong className={cx('text-ink', Number(f.precio_venta) < costeActual && 'text-rojo')}>
-              {num(margen(f.precio_venta, costeActual)!.pct, 1)}% · {eur(margen(f.precio_venta, costeActual)!.euros)}
+              {num(margen(f.precio_venta, costeActual)!.pct, 1)}% - {eur(margen(f.precio_venta, costeActual)!.euros)}
             </strong>{' '}
             por {f.unidad || 'ud'}.
           </p>
@@ -723,7 +723,7 @@ function RecuentoModal({
       footer={
         <>
           <span className="num mr-auto text-sm text-muted">
-            {diferencias.length ? tx('{length} diferencia{v2} · {v3}', { length: diferencias.length, v2: diferencias.length > 1 ? 's' : '', v3: eur(valorDif) }) : tx('Sin diferencias')}
+            {diferencias.length ? tx('{length} diferencia{v2} - {v3}', { length: diferencias.length, v2: diferencias.length > 1 ? 's' : '', v3: eur(valorDif) }) : tx('Sin diferencias')}
           </span>
           <Button variant="secondary" onClick={onClose}>
             {tx('Cancelar')}

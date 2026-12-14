@@ -1,8 +1,8 @@
 /**
  * Tarjetas de empresa (Stripe Connect + Issuing).
  * Dos modos (ver TARJETAS_MODO en config.ts):
- *  · real: llama a la Edge Function «tarjetas» de Supabase, que habla con Stripe.
- *  · demo: lo simula todo en el navegador (localStorage) para probar el flujo sin Stripe ni claves.
+ *  - real: llama a la Edge Function «tarjetas» de Supabase, que habla con Stripe.
+ *  - demo: lo simula todo en el navegador (localStorage) para probar el flujo sin Stripe ni claves.
  * La pantalla usa solo las funciones de aquí, así que no sabe en qué modo está.
  */
 import { invocar, supabase } from './supabase'

@@ -280,7 +280,7 @@ const PLANTILLAS = [
 			}
 		],
 		porDefecto: {
-			asunto: "Tu nómina de {mes} · {empresa}",
+			asunto: "Tu nómina de {mes} - {empresa}",
 			mensaje: "Hola {trabajador}:\n\nTe adjuntamos tu nómina de {mes}. Si ves cualquier error o tienes alguna duda, responde a este correo y lo revisamos.\n\nUn saludo."
 		},
 		enUso: true
@@ -318,7 +318,7 @@ const PLANTILLAS = [
 			}
 		],
 		porDefecto: {
-			asunto: "Presupuesto {numero} · {empresa}",
+			asunto: "Presupuesto {numero} - {empresa}",
 			mensaje: "Estimado cliente:\n\nLe enviamos el presupuesto {numero} por un importe de {total}, válido hasta el {validez}. Encontrará el PDF adjunto.\n\nQuedamos a su disposición para cualquier consulta."
 		},
 		enUso: true
@@ -374,7 +374,7 @@ function cuadro(tipo, v, color, F = FRASES.es) {
 		const clave = v.contrasena ? `Contraseña provisional: <strong style="font-family:Menlo,Consolas,monospace;font-size:16px;background:${color};color:${textoSobre(color)};padding:2px 6px;border-radius:6px">${esc(v.contrasena)}</strong>` : "Contraseña: <strong>la que ya usas en NomoTax</strong><br><span style=\"color:#6b6b66\">Arriba, en la barra lateral, podrás elegir la empresa.</span>";
 		dentro = `${etiqueta("TUS ACCESOS")}Usuario: <strong>${esc(v.usuario ?? "")}</strong><br>${clave}`;
 	} else if (tipo === "nomina") dentro = `${etiqueta("NÓMINA")}<strong style="font-size:17px">${esc(v.mes ?? "")}</strong><br><span style="color:#6b6b66">📎 ${esc(v.archivo ?? "")}</span>`;
-	else dentro = `${etiqueta(F.etiqueta)}<strong style="font-size:17px">${esc(v.numero ?? "")}</strong> · <span style="color:#6b6b66">${esc(v.fecha ?? "")}</span><br>${F.total}: <strong style="font-family:Menlo,Consolas,monospace;background:${color};color:${textoSobre(color)};padding:2px 8px;border-radius:6px;white-space:nowrap">${esc(v.total ?? "")}</strong><br><span style="color:#6b6b66">${esc(F.valido(v.validez ?? ""))} · 📎 ${esc(v.archivo ?? "")}</span>`;
+	else dentro = `${etiqueta(F.etiqueta)}<strong style="font-size:17px">${esc(v.numero ?? "")}</strong> - <span style="color:#6b6b66">${esc(v.fecha ?? "")}</span><br>${F.total}: <strong style="font-family:Menlo,Consolas,monospace;background:${color};color:${textoSobre(color)};padding:2px 8px;border-radius:6px;white-space:nowrap">${esc(v.total ?? "")}</strong><br><span style="color:#6b6b66">${esc(F.valido(v.validez ?? ""))} - 📎 ${esc(v.archivo ?? "")}</span>`;
 	return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f7f7f5;border-radius:14px;margin-top:8px"><tr><td style="padding:18px 20px;font:15px/1.7 ${FONT$1};color:#111110">${dentro}</td></tr></table>`;
 }
 const TITULO = {
@@ -404,7 +404,7 @@ function htmlCorreoPlantilla(tipo, mensaje, v, diseno) {
 	const titulo = tipo === "presupuesto" ? F.titulo(v.empresa ?? "") : TITULO[tipo](v);
 	const parrafos = tipo === "equipo" ? cuerpoEquipo(v, color) : mensaje.trim().split(/\n{2,}/).map((p) => `<p style="margin:0 0 14px 0">${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
 	const logo = diseno.logo ? `<td style="padding-right:14px" valign="middle"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:#ffffff;border-radius:10px;padding:6px 8px"><img src="${esc(diseno.logo)}" alt="" height="32" style="display:block;height:32px;width:auto;max-width:150px;border:0"></td></tr></table></td>` : "";
-	const contacto = [diseno.respuesta ? `<a href="mailto:${esc(diseno.respuesta)}" style="color:#111110;font-weight:600">${esc(diseno.respuesta)}</a>` : "", diseno.telefono ? `<a href="tel:${esc(diseno.telefono.replace(/[^\d+]/g, ""))}" style="color:#111110;font-weight:600">${esc(diseno.telefono)}</a>` : ""].filter(Boolean).join(" &nbsp;·&nbsp; ");
+	const contacto = [diseno.respuesta ? `<a href="mailto:${esc(diseno.respuesta)}" style="color:#111110;font-weight:600">${esc(diseno.respuesta)}</a>` : "", diseno.telefono ? `<a href="tel:${esc(diseno.telefono.replace(/[^\d+]/g, ""))}" style="color:#111110;font-weight:600">${esc(diseno.telefono)}</a>` : ""].filter(Boolean).join(" &nbsp;-&nbsp; ");
 	const boton = tipo === "acceso" ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0 8px 0"><tr><td style="background:${colorBoton};border-radius:999px"><a href="${APP_URL$1}" style="display:inline-block;padding:14px 28px;font:600 15px ${FONT$1};color:${textoSobre(colorBoton)};text-decoration:none">Entrar en el Área de clientes</a></td></tr></table>${v.contrasena ? `<p style="margin:0 0 10px 0;font-size:13px;color:#6b6b66">Al entrar, cambia la contraseña en «Mi perfil».</p>` : ""}<p style="margin:0 0 16px 0;font-size:13px;color:#6b6b66">📱 Tenla como app en tu móvil u ordenador: <a href="${GUIA_APP}" style="color:#111110;font-weight:600">así se hace, en 1 minuto</a>.</p>` : tipo === "equipo" ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0 8px 0"><tr><td style="background:${colorBoton};border-radius:999px"><a href="${APP_URL$1}" style="display:inline-block;padding:14px 28px;font:600 15px ${FONT$1};color:${textoSobre(colorBoton)};text-decoration:none">Acceder a mi perfil</a></td></tr></table>${v.contrasena ? `<p style="margin:0 0 16px 0;font-size:13px;color:#6b6b66">Por seguridad, cambia la contraseña la primera vez que accedas.</p>` : ""}` : "";
 	return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"></head><body style="margin:0;padding:0;background:#f7f7f5">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f7f7f5;padding:32px 12px"><tr><td align="center">
@@ -429,7 +429,7 @@ function htmlCorreoPlantilla(tipo, mensaje, v, diseno) {
     <p style="margin:18px 0 0 0"><strong>${esc(diseno.empresa)}</strong></p>
   </td></tr>
 </table>
-<p style="font:12px ${FONT$1};color:#9a9a94;margin:16px 0 0 0">${F.enviado} NomoTax · <a href="https://nomotax.io" style="color:#9a9a94">nomotax.io</a></p>
+<p style="font:12px ${FONT$1};color:#9a9a94;margin:16px 0 0 0">${F.enviado} NomoTax - <a href="https://nomotax.io" style="color:#9a9a94">nomotax.io</a></p>
 </td></tr></table></body></html>`;
 }
 /** Versión en texto plano */
@@ -446,7 +446,7 @@ function textoCorreoPlantilla(tipo, mensaje, v, diseno) {
 		`Usuario: ${v.usuario ?? ""}`,
 		v.contrasena ? `Contraseña provisional: ${v.contrasena}` : "Contraseña: la que ya usas en NomoTax."
 	] : tipo === "nomina" ? [`Nómina: ${v.mes ?? ""}`, `Adjunto: ${v.archivo ?? ""}`] : [
-		`${F.etiqueta.charAt(0) + F.etiqueta.slice(1).toLowerCase()} ${v.numero ?? ""} · ${v.fecha ?? ""}`,
+		`${F.etiqueta.charAt(0) + F.etiqueta.slice(1).toLowerCase()} ${v.numero ?? ""} - ${v.fecha ?? ""}`,
 		`${F.total}: ${v.total ?? ""}`,
 		F.valido(v.validez ?? "")
 	];
@@ -465,15 +465,15 @@ function textoCorreoPlantilla(tipo, mensaje, v, diseno) {
 		"",
 		...extra,
 		"",
-		[diseno.respuesta, diseno.telefono].filter(Boolean).join(" · "),
+		[diseno.respuesta, diseno.telefono].filter(Boolean).join(" - "),
 		diseno.empresa,
 		"",
-		`— ${F.enviado} NomoTax · nomotax.io`
+		`— ${F.enviado} NomoTax - nomotax.io`
 	].filter((l, i, a) => !(l === "" && a[i - 1] === "")).join("\n");
 }
 // src/lib/correoNominas.ts
 /**
-* Correo «Nóminas de {mes} · pendientes de pago» al propietario y a quien lleva Laboral (Edge Function enviar-nominas):
+* Correo «Nóminas de {mes} - pendientes de pago» al propietario y a quien lleva Laboral (Edge Function enviar-nominas):
 * qué hay que transferir a cada trabajador (IBAN y neto), el total y, aparte, lo que no se paga ahora
 * (Seguridad Social y IRPF retenido). Lleva adjunto un PDF con todas las nóminas.
 * Mismo diseño que los correos de las plantillas (cabecera con la marca de la empresa).
@@ -517,7 +517,7 @@ function totalesPago(d) {
 		coste: suma([d.bruto, d.ssEmpresa])
 	};
 }
-const asuntoPagoNominas = (d) => `${d.prueba ? "[PRUEBA] " : ""}Nóminas de ${textoMes(d.anio, d.mes)} · pendientes de pago · ${d.empresa}`;
+const asuntoPagoNominas = (d) => `${d.prueba ? "[PRUEBA] " : ""}Nóminas de ${textoMes(d.anio, d.mes)} - pendientes de pago - ${d.empresa}`;
 const n = (k) => `${k} nómina${k === 1 ? "" : "s"}`;
 function htmlPagoNominas(d, diseno) {
 	const color = colorValido(diseno.color);
@@ -528,7 +528,7 @@ function htmlPagoNominas(d, diseno) {
 	const filas = d.lineas.map((l, i) => {
 		const borde = i ? `border-top:1px solid ${LINEA};` : "";
 		const iban = l.iban?.trim() ? `<span style="font:12px/1.5 ${MONO};color:${GRIS};white-space:nowrap">${esc(ibanBonito(l.iban))}</span>` : `<span style="display:inline-block;padding:1px 8px;border-radius:999px;background:#fff1d6;color:#8a5a00;font:600 11px/1.6 ${FONT}">Falta el IBAN</span>`;
-		const tipo = TIPO[l.tipo] ? ` <span style="color:${GRIS};font-weight:400">· ${esc(TIPO[l.tipo])}</span>` : "";
+		const tipo = TIPO[l.tipo] ? ` <span style="color:${GRIS};font-weight:400">- ${esc(TIPO[l.tipo])}</span>` : "";
 		return `<tr>
         <td style="padding:11px 0;${borde}font:15px/1.4 ${FONT};color:#111110;vertical-align:top"><strong style="font-weight:600">${esc(l.nombre)}</strong>${tipo}<br>${iban}</td>
         <td align="right" style="padding:11px 0 11px 12px;${borde}font:600 15px/1.4 ${MONO};color:#111110;white-space:nowrap;vertical-align:top">${esc(eur(l.neto))}</td>
@@ -559,7 +559,7 @@ function htmlPagoNominas(d, diseno) {
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f7f7f5;border-radius:14px"><tr><td style="padding:6px 18px 4px 18px">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
         <tr>
-          <td style="padding:8px 0 4px 0;font:12px ${FONT};letter-spacing:1px;color:${GRIS}">TRABAJADOR · IBAN</td>
+          <td style="padding:8px 0 4px 0;font:12px ${FONT};letter-spacing:1px;color:${GRIS}">TRABAJADOR - IBAN</td>
           <td align="right" style="padding:8px 0 4px 12px;font:12px ${FONT};letter-spacing:1px;color:${GRIS}">NETO</td>
         </tr>
         ${filas}
@@ -587,7 +587,7 @@ function htmlPagoNominas(d, diseno) {
     <p style="margin:16px 0 0 0">Te llega porque llevas la empresa o su área Laboral en NomoTax. Si ves algún importe que no cuadra, responde a este correo.</p>
   </td></tr>
 </table>
-<p style="font:12px ${FONT};color:#9a9a94;margin:16px 0 0 0">Enviado con NomoTax · <a href="https://nomotax.io" style="color:#9a9a94">nomotax.io</a></p>
+<p style="font:12px ${FONT};color:#9a9a94;margin:16px 0 0 0">Enviado con NomoTax - <a href="https://nomotax.io" style="color:#9a9a94">nomotax.io</a></p>
 </td></tr></table></body></html>`;
 }
 function textoPagoNominas(d) {
@@ -598,19 +598,19 @@ function textoPagoNominas(d) {
 		"",
 		`Ya están publicadas las ${n(d.lineas.length)} de ${mes}. Transferencias que hay que hacer:`,
 		"",
-		...d.lineas.map((l) => `· ${l.nombre}${TIPO[l.tipo] ? ` (${TIPO[l.tipo]})` : ""}: ${eur(l.neto)} → ${l.iban?.trim() ? ibanBonito(l.iban) : "FALTA EL IBAN"}`),
+		...d.lineas.map((l) => `- ${l.nombre}${TIPO[l.tipo] ? ` (${TIPO[l.tipo]})` : ""}: ${eur(l.neto)} → ${l.iban?.trim() ? ibanBonito(l.iban) : "FALTA EL IBAN"}`),
 		"",
 		`Total a transferir: ${eur(t.neto)}`,
 		"",
 		"No se paga ahora:",
-		`· Seguridad Social: ${eur(t.seguridadSocial)} (empresa ${eur(d.ssEmpresa)} + trabajadores ${eur(d.ssTrabajador)}), se paga en el mes siguiente (si está domiciliada, el último día hábil).`,
-		`· IRPF retenido: ${eur(d.irpf)}, se ingresa con el modelo 111.`,
-		`· Coste total de empresa: ${eur(t.coste)}.`,
+		`- Seguridad Social: ${eur(t.seguridadSocial)} (empresa ${eur(d.ssEmpresa)} + trabajadores ${eur(d.ssTrabajador)}), se paga en el mes siguiente (si está domiciliada, el último día hábil).`,
+		`- IRPF retenido: ${eur(d.irpf)}, se ingresa con el modelo 111.`,
+		`- Coste total de empresa: ${eur(t.coste)}.`,
 		"",
 		`Adjunto: ${d.archivo}`,
 		`Ver las nóminas: ${APP_URL}/laboral/nominas`,
 		"",
-		`— ${d.empresa} · Enviado con NomoTax · nomotax.io`
+		`— ${d.empresa} - Enviado con NomoTax - nomotax.io`
 	].join("\n");
 }
 // supabase/functions/enviar-nominas/fuente.ts

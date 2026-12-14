@@ -143,12 +143,12 @@ Reglas:
 - tipo_documento "resumen_ventas": si NO es una factura a un cliente sino un resumen de ventas agregadas sin cliente (cierre de caja o informe Z de un TPV, liquidación de una plataforma de venta de entradas, informe de pagos de Stripe, PayPal, SumUp…). En ese caso rellena lo que puedas y es_factura true.
 - es_factura: false si el documento no es una factura ni un ticket (por ejemplo, un presupuesto, un albarán o una foto sin relación). Explica el motivo en "notas".
 - lineas: SOLO en facturas recibidas de categoria "compras" y en facturas EMITIDAS; en cualquier otro caso, [] (lista vacía). Una entrada por cada línea de artículo de la factura, en el mismo orden:
-  · referencia: el código del artículo tal como aparece (Ref., Código, Art., SKU, EAN…); "" si no tiene.
-  · descripcion: el nombre del artículo, sin la referencia.
-  · cantidad: unidades (o kg, litros… lo que indique la línea). Si no aparece, 1.
-  · precio_unitario: precio por unidad sin IVA, antes de descuentos.
-  · importe: base de la línea sin IVA, después de sus descuentos (en la moneda de la factura).
-  · es_existencia: true si es un bien físico que la empresa compra para revender o para fabricar (mercaderías, materias primas, envases y embalajes) o que vende; false para portes, transporte, servicios, mano de obra, tasas, recargos, gastos de envío y descuentos sueltos.
+  - referencia: el código del artículo tal como aparece (Ref., Código, Art., SKU, EAN…); "" si no tiene.
+  - descripcion: el nombre del artículo, sin la referencia.
+  - cantidad: unidades (o kg, litros… lo que indique la línea). Si no aparece, 1.
+  - precio_unitario: precio por unidad sin IVA, antes de descuentos.
+  - importe: base de la línea sin IVA, después de sus descuentos (en la moneda de la factura).
+  - es_existencia: true si es un bien físico que la empresa compra para revender o para fabricar (mercaderías, materias primas, envases y embalajes) o que vende; false para portes, transporte, servicios, mano de obra, tasas, recargos, gastos de envío y descuentos sueltos.
   Una línea de portes o de descuento general también va, con es_existencia false.
 - notas: solo si hay algo que deba revisar una persona (datos ilegibles, sumas que no cuadran, factura que parece emitida y no recibida…). Una sola frase corta y directa, máximo 15 palabras, sin repetir importes ni NIF. Ej.: "Parece una factura emitida, no recibida." "" si no hay dudas.`;
 

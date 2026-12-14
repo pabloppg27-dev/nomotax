@@ -105,7 +105,7 @@ export default function MiTarjeta() {
                               <div className="truncate text-[15px] font-medium">{m.comercio ?? tr('Compra')}</div>
                               <div className="truncate text-xs text-muted">
                                 {fecha(m.fecha)}
-                                {m.motivo ? ` · ${m.motivo}` : ''}
+                                {m.motivo ? ` - ${m.motivo}` : ''}
                               </div>
                             </div>
                             <div className="text-right">

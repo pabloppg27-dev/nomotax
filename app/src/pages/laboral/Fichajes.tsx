@@ -105,7 +105,7 @@ export default function Fichajes() {
             <div key={f.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
               <div className="min-w-0">
                 <p className="font-medium">
-                  {nombre(f.trabajador_id)} · {NOMBRE_TIPO[f.tipo]} {fecha(f.momento)} {hora(f.momento)}
+                  {nombre(f.trabajador_id)} - {NOMBRE_TIPO[f.tipo]} {fecha(f.momento)} {hora(f.momento)}
                 </p>
                 <p className="text-sm text-muted">{f.motivo}</p>
               </div>
@@ -170,7 +170,7 @@ export default function Fichajes() {
               <div>
                 <h2 className="font-semibold">{actual.nombre}</h2>
                 <p className="text-sm text-muted">
-                  {actual.dni} · {MESES[m - 1]} {a} {tr('· total')} <span className="num">{num(dias.reduce((s, x) => s + x.trabajadoMin, 0) / 60)} h</span>
+                  {actual.dni} - {MESES[m - 1]} {a} {tr('- total')} <span className="num">{num(dias.reduce((s, x) => s + x.trabajadoMin, 0) / 60)} h</span>
                 </p>
               </div>
               <div className="flex gap-2 print:hidden">
@@ -195,8 +195,8 @@ export default function Fichajes() {
                     <p className="num font-medium">{duracion(d.trabajadoMin)}</p>
                   </div>
                   <p className="num text-sm text-muted">
-                    {d.fichajes.map((f) => `${NOMBRE_TIPO[f.tipo]} ${hora(f.momento)}${f.origen === 'correccion' ? ' (corregido)' : ''}`).join(' · ')}
-                    {d.abierto ? tr(' · sin cerrar') : ''}
+                    {d.fichajes.map((f) => `${NOMBRE_TIPO[f.tipo]} ${hora(f.momento)}${f.origen === 'correccion' ? ' (corregido)' : ''}`).join(' - ')}
+                    {d.abierto ? tr(' - sin cerrar') : ''}
                   </p>
                 </div>
               ))

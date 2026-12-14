@@ -37,7 +37,7 @@ function contenido(d: DatosAvisoCliente): Contenido {
     const res = RESULTADOS[i.resultado]?.label ?? i.resultado
     const conImporte = ['ingresar', 'devolver', 'compensar'].includes(i.resultado)
     const detalle: [string, string][] = [
-      ['Impuesto', i.modelo === 'otro' || i.modelo === 'CCAA' ? nombreModelo(i.modelo) : `${i.modelo} · ${nombreModelo(i.modelo)}`],
+      ['Impuesto', i.modelo === 'otro' || i.modelo === 'CCAA' ? nombreModelo(i.modelo) : `${i.modelo} - ${nombreModelo(i.modelo)}`],
       ['Periodo', `${nombrePeriodo(i.periodo)} ${i.anio}`],
       ['Resultado', conImporte ? `${res}: ${eur(i.importe)}` : res],
     ]
@@ -46,8 +46,8 @@ function contenido(d: DatosAvisoCliente): Contenido {
     return {
       etiqueta: 'IMPUESTOS',
       asunto: presentado
-        ? `Presentado tu ${modelo(i.modelo)} · ${periodo(i)}`
-        : `Preparado tu ${modelo(i.modelo)} · ${periodo(i)}`,
+        ? `Presentado tu ${modelo(i.modelo)} - ${periodo(i)}`
+        : `Preparado tu ${modelo(i.modelo)} - ${periodo(i)}`,
       titulo: presentado ? `Hemos presentado tu ${modelo(i.modelo)}` : `Tu ${modelo(i.modelo)} está preparado`,
       parrafo: presentado
         ? `Ya lo tienes en tu área de clientes${i.file_path ? ', con el justificante de presentación' : ''}.`
@@ -100,7 +100,7 @@ export function htmlAvisoCliente(d: DatosAvisoCliente): string {
   </td></tr>
   <tr><td style="padding:14px 28px 26px 28px;font:13px/1.6 ${F};color:#111110;border-top:1px solid #efefea">
     <p style="margin:12px 0 4px 0">¿Alguna duda? Contesta a este correo o escríbenos:</p>
-    <a href="https://wa.me/34642757633" style="color:#111110;font-weight:600">WhatsApp</a> &nbsp;·&nbsp;
+    <a href="https://wa.me/34642757633" style="color:#111110;font-weight:600">WhatsApp</a> &nbsp;-&nbsp;
     <a href="tel:+34642757633" style="color:#111110;font-weight:600">+34 642 75 76 33</a>
   </td></tr>`,
     `Te escribimos porque tu asesor ha subido esto a la cuenta de ${esc(d.empresa)} en NomoTax.`,
